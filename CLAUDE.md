@@ -1,6 +1,6 @@
 # R-Ders — SPSS tarzı, R motorlu istatistik öğretim aracı
 
-> **Durum (2026-12-04): v1.1 — ders paketleri + İST377/İST367 kapsamı. Sonraki adımlar: docs/ROADMAP.md (onay bekliyor, başlanmadı).** v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
+> **Durum (2026-12-05): v1.5 tamam — ROADMAP Faz A–D uygulandı (docs/ROADMAP.md).** v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
 
 > Çalışma adı: **R-Ders** (değiştirilebilir). Bu dosya projenin "beyni": her ajan/oturum işe başlamadan önce okur.
 
@@ -58,6 +58,12 @@ Tek kod tabanından **web** (sıfır kurulum) ve **Windows .exe** (kurulumsuz/ta
 - **K27 Ders paketi:** `.rders` içinde `"format": "rders-ders"` = soru + veri + adım + hocanın R kodu + beklenen değerler tek dosyada (bkz. docs/ders-paketi.md). Hazır paketler `app/public/dersler/` (index.json). Pakette R kodu yalnızca gösterilir, asla otomatik çalışmaz; action'lar katalogla doğrulanır.
 - **K28 Pilot dersler:** İST377 (Uygulama 1–3, SPSS notları) ve İST367 (Uygulama 1–7, SPSS çözümleri) paketleri hocanın kendi verisi/.sav dosyalarıyla üretilir (`/home/claude/build/build_packs.py`, `build_ist367.py`). Kabul ölçütü: hocanın R kodundaki ve SPSS çözümündeki her sayı R-Ders'te birebir (r/tests/test_ist377.R, test_ist367.R; app/scripts/run-lessons.mjs).
 - **K29:** SPSS ile R'ın farklı sonuç verdiği yerlerde (süreklilik düzeltmesi, kesin/asimptotik p) ikisi de gösterilir (`rstyle`, `continuity` seçenekleri); paket notu farkı açıklar.
+
+### v1.5 kararları (2026-12-05, roadmap A–D)
+- **K30 Ağırlık ve bölme R'da:** `rders_run` önce `rders_apply_weight` (tamsayı satır tekrarı), sonra Split File varsa `rders_run_split` ile her alt grubu çalıştırıp çıktıyı birleştirir. Böylece editörde çalıştırılan kod da aynı sonucu verir. `.weight/.split/.split_mode` seçeneklerini yalnızca motor ekler; paket/kullanıcı veremez.
+- **K31 Kapsam Hacettepe müfredatına göre:** İST366/467/477/405/432 + kategorik veri için analizler eklendi (c_*.R, d_*.R). Bayesci, sinir ağları, OMS vb. bilinçli olarak kapsam dışı (ROADMAP "Yapılmayacaklar").
+- **K32 Plot sözleşmesi v0.3:** errorbar, xy, acf, dendrogram, scattermatrix (docs/json-sozlesmesi.md). Yeni analizler grafiklerini bu türlerle üretir; UI yalnızca bunları çizer.
+- **Test komutu notu:** R testleri `LANG=C.UTF-8 LC_ALL=C.UTF-8 Rscript r/tests/test_*.R` ile çalıştırılmalı (yoksa UTF-8 kaynak hatası).
 
 ## Performans bütçesi (hedef cihaz: 4 GB RAM, çift çekirdek eski laptop)
 - İlk açılış: ilerleme çubuklu yükleme ekranı, arayüz < 1 sn'de etkileşimli (R arka planda yüklenir); önbellekten sonra R hazır < 3 sn — Hf 3'te ölçülüp kesinleşecek

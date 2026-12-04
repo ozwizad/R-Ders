@@ -83,10 +83,10 @@ export async function buildDocx(items: OutputItem[], plotPng?: PlotPng): Promise
 }
 
 export async function exportDocx(items: OutputItem[], name: string) {
-  const { plotToSvgString, svgToPngBlob, PLOT_SIZE } = await import('../output/exportPlot');
+  const { plotToSvgString, svgToPngBlob, plotPixelSize } = await import('../output/exportPlot');
   const doc = await buildDocx(items, async (block, n) => {
     const blob = await svgToPngBlob(await plotToSvgString(block, n), 2);
-    return { data: new Uint8Array(await blob.arrayBuffer()), width: PLOT_SIZE.width, height: PLOT_SIZE.height };
+    return { data: new Uint8Array(await blob.arrayBuffer()), ...plotPixelSize(block) };
   });
   downloadBlob(await Packer.toBlob(doc), `${safeFileName(name, 'cikti')}.docx`);
 }

@@ -55,7 +55,8 @@ function assign(a) {
   const used = new Set();
   const out = {};
   for (const s of a.slots) {
-    const need = Math.max(s.min, s.min === 0 ? 0 : 1);
+    // Katalogda min 0 olup "birlikte en az biri" kuralı olan slotlar (ör. glm_univariate factors/random)
+    const need = Math.max(s.min, s.min === 0 ? (a.slots.some((x) => x.id === 'random') && s.id === 'factors' ? 1 : 0) : 1);
     if (need === 0) continue;
     let cand = eligible(s.measure).filter((x) => !used.has(x.j));
     // 'any' ve çok değişken isteyen slotlar: scale'leri tercih et

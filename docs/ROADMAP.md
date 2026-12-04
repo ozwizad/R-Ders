@@ -1,6 +1,6 @@
 # R-Ders Yol Haritası (v1.2 → v2.0)
 
-> Durum: **plan**. 2026-12-04'te yazıldı; hiçbiri başlamadı. Başlamadan önce sahibinin onayı gerekir.
+> Durum: **Faz A–D tamamlandı (2026-12-05)**; sürüm notu FINAL.md'de. Faz C kapsamı Hacettepe İstatistik lisans programına göre belirlendi (aşağıda).
 > Ölçüt: Bir özellik ancak **lisans istatistik derslerinde gerçekten kullanılıyorsa** eklenir. SPSS'in her menüsü kopyalanmaz (K26: sade öğretim aracı).
 > Kural (CLAUDE.md'den): Her yeni analiz için R fonksiyonu, katalog girdisi, kod üreteci ve test birlikte yazılır. Kabul ölçütü: hocanın SPSS/R çıktısıyla aynı sonuç.
 
@@ -56,7 +56,16 @@ Yalnızca öğrencinin/hocanın dersleri gerektirirse yapılır.
 | Örnekleme / kategorik veri | Loglinear (hiyerarşik), genelleştirilmiş doğrusal modeller (Poisson, binom). |
 | Zaman serisi | Forecasting: ACF/PACF, basit ARIMA, üstel düzeltme. |
 
-**Ön koşul:** Hangi derslerin alındığı netleşmeli. Her ders için yine hocanın materyalinden bir ders paketi yazılır (K28 yöntemi).
+**Kapsam kararı (2026-12-05):** Hacettepe İstatistik lisans programında SPSS/R uygulaması olan dersler esas alındı: İST366 Regresyon Çözümlemesi, İST467 Çok Değişkenli Çözümleme (zorunlu), İST477 Zaman Dizileri Çözümlemesi, İST405 Veri Madenciliği, İST432 Grafiksel Veri Analizi, olumsallık tabloları / kategorik veri (seçmeli). Sağkalım (Yaşam Çözümlemesi) ve kalite kontrol kartları lisansüstü/seçmeli düzeyde; hafif sürümleri eklenir. Bayesci İstatistik (İST333) ayrı yazılımla işlendiği için yine kapsam dışı.
+
+| Ajan | Kapsam | Dosya sahipliği |
+|---|---|---|
+| Veri | A1–A4, B1, "Tablodan veri gir" | app/src/data/*, app/src/features/data diyalogları, engine (ağırlık + bölme), r/R/blocks.R (`rders_apply_weight`) |
+| Grafik | B2, tüm yeni plot türlerinin çizimi (errorbar, xy, acf, dendrogram, scattermatrix) | r/R/b_graphs*.R, app/src/output/plots.tsx, exportPlot.ts, grafik oluşturucu |
+| Analiz-1 | B3, regresyon ekleri (ordinal, eğri tahmini), kategorik (loglinear, GLM), zaman dizileri | r/R/c_*.R |
+| Analiz-2 | Çok değişkenli (k-ortalamalar, hiyerarşik, diskriminant, MANOVA, kanonik), kalite kontrol kartları, sağkalım (KM, log-rank, Cox) | r/R/d_*.R |
+| Ders | Faz D | app/src/features/Lesson*, app/src/data/lesson.ts |
+Ortak dosyalar (shared/katalog.json, MenuBar.tsx, store.ts): yalnızca kendi bölümüne, düzenlemeden hemen önce yeniden okuyarak, küçük hedefli değişiklik.
 
 ---
 

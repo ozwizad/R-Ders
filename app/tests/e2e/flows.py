@@ -446,3 +446,542 @@ def f_ders_paketi(pw):
         pr.append(str(s.errors)[:300])
     s.close()
     return pr
+
+
+# ---------- Faz D: ders paketi ekosistemi (alıştırma modu, kalıcılık, yazdırma, düzenleyiciye veri) ----------
+ALISTIRMA_FIXTURE = Path(__file__).resolve().parents[1] / 'fixtures' / 'ornek-alistirma.rders'
+FIX = Path(__file__).resolve().parents[1] / 'fixtures'
+
+
+def _open_item(p, item):
+    p.get_by_role('tab', name='Ders', exact=True).click()
+    p.locator(f'[data-lesson-item={item}]').click()
+
+
+@flow
+def f_ders_alistirma(pw):
+    s = Session(pw).goto(); pr = []
+    p = s.page
+    load_file(s, ALISTIRMA_FIXTURE)
+    s.wait_ready()
+    p.get_by_role('heading', name='Örnek Alıştırma · Uygulama 1').wait_for()
+    p.locator('[data-lesson-item=soru_1]').click()
+    chk = lambda i: p.locator(f'[data-check-index="{i}"] [data-check-status]')
+    chk(0).wait_for()
+    if chk(0).get_attribute('data-check-status') != 'pending' or 'çalıştırmadınız' not in chk(0).inner_text():
+        pr.append('çalıştırmadan önce "pending" durumu yok')
+    # elle yazılan cevap: yanlış, sonra doğru; geçersiz giriş
+    box = p.get_by_label('Cevabın: Ortalama (çıktıdan)')
+    st = p.locator('[data-check-index="0"] [data-answer-status]')
+    box.fill('5'); box.press('Enter')
+    if st.get_attribute('data-answer-status') != 'wrong' or '✗' not in st.inner_text():
+        pr.append('yanlış cevap ✗ göstermedi')
+    box.fill('abc'); box.press('Enter')
+    if st.get_attribute('data-answer-status') != 'invalid':
+        pr.append('geçersiz sayı uyarısı yok')
+    box.fill('18,67'); box.press('Enter')
+    if st.get_attribute('data-answer-status') != 'ok' or '✓' not in st.inner_text():
+        pr.append('doğru cevap ✓ göstermedi')
+    # beklenen değer tablosundaki cevap kutusu
+    eb = p.get_by_label('Cevabın: Ortalama', exact=True)
+    eb.fill('18.67'); eb.press('Tab')
+    if p.locator('[data-answer-input=exp-0]').locator('xpath=ancestor::td//*[@data-answer-status]').get_attribute('data-answer-status') != 'ok':
+        pr.append('expected cevap kutusu ✓ vermedi')
+    # öğrenci beklenen değeri çıktı olmadan göremez (check.value arayüzde yok)
+    if '0,001' in p.locator('[aria-label=Kontrol]').inner_text():
+        pr.append('check toleransı arayüzde görünüyor')
+    # analizi çalıştır: çıktıdaki hücre ✓ / ✗
+    p.get_by_role('button', name=re.compile('Betimsel diyaloğunu aç')).click()
+    dlg = p.get_by_role('dialog'); dlg.wait_for()
+    n = s.outputs().count()
+    s.ok(dlg); s.wait_new_output(n)
+    p.get_by_role('tab', name='Ders', exact=True).click()
+    for _ in range(40):
+        if chk(0).get_attribute('data-check-status') != 'pending':
+            break
+        time.sleep(0.25)
+    a, b = chk(0).get_attribute('data-check-status'), chk(1).get_attribute('data-check-status')
+    if a != 'ok' or '✓' not in chk(0).inner_text():
+        pr.append(f'çıktıdaki doğru hücre ✓ olmadı ({a})')
+    if b != 'wrong' or '✗' not in chk(1).inner_text() or 'İpucu' not in chk(1).inner_text():
+        pr.append(f'çıktıdaki yanlış hücre ✗ + ipucu olmadı ({b})')
+    s.shot('flow-ders-alistirma.png')
+    # klavye: Alt+→ sonraki soru, Alt+← önceki
+    p.keyboard.press('Alt+ArrowRight')
+    p.get_by_role('heading', name=re.compile('Örnek 2')).wait_for()
+    p.keyboard.press('Alt+ArrowLeft')
+    p.get_by_role('heading', name=re.compile('Soru 1')).wait_for()
+    # kalıcılık: sayfayı yenile, paketi yeniden aç → ✓ geri gelir
+    p.reload(); load_file(s, ALISTIRMA_FIXTURE)
+    p.get_by_role('heading', name='Örnek Alıştırma · Uygulama 1').wait_for()
+    if p.locator('[data-lesson-item=soru_1] [aria-label="Tamamlandı"]').count() != 1:
+        pr.append('tamamlanma işareti yenilemeden sonra kalıcı değil')
+    # sıfırla
+    p.get_by_role('button', name='İlerlemeyi sıfırla').click()
+    p.wait_for_selector('[data-lesson-item=soru_1] [aria-label="Henüz yapılmadı"]')
+    p.reload(); load_file(s, ALISTIRMA_FIXTURE)
+    p.get_by_role('heading', name='Örnek Alıştırma · Uygulama 1').wait_for()
+    if p.locator('[data-lesson-item=soru_1] [aria-label="Tamamlandı"]').count() != 0:
+        pr.append('sıfırlama kalıcı olmadı')
+    if s.errors:
+        pr.append(str(s.errors)[:300])
+    s.close()
+    return pr
+
+
+@flow
+def f_ders_yazdir(pw):
+    s = Session(pw).goto(); pr = []
+    p = s.page
+    load_file(s, ALISTIRMA_FIXTURE)
+    s.wait_ready()
+    p.get_by_role('heading', name='Örnek Alıştırma · Uygulama 1').wait_for()
+
+    def sheet(mode_label):
+        s.menu('Dosya', 'Ders Paketini Yazdır / PDF…')
+        dlg = p.get_by_role('dialog'); dlg.wait_for()
+        dlg.get_by_label(mode_label).check()
+        with p.expect_download() as d:
+            dlg.get_by_role('button', name='HTML olarak indir').click()
+        html = Path(d.value.path()).read_text(encoding='utf-8')
+        p.keyboard.press('Escape')
+        return html
+
+    foy = sheet('Öğrenci föyü')
+    for need in ['Öğrenci föyü', 'Soru 1 · Betimsel istatistikler', 'Sınav puanlarının ortalamasını', 'Grup dağılımları aynı.', 'Ad Soyad', '<table']:
+        if need not in foy:
+            pr.append(f'föy eksik: {need}')
+    for leak in ['Ortalama yaklaşık 18,67.', 'mean(d$puan)', 'Eksik değer yok.', 'Çözüm anahtarı', '18,67']:
+        if leak in foy:
+            pr.append(f'föyde cevap sızıntısı: {leak}')
+    sol = sheet('Çözüm anahtarı')
+    for need in ['Çözüm anahtarı', 'Ortalama yaklaşık 18,67.', 'mean(d$puan)', 'Eksik değer yok.', '18,67']:
+        if need not in sol:
+            pr.append(f'çözüm anahtarı eksik: {need}')
+    if '<script' in foy.lower() or '<script' in sol.lower():
+        pr.append('yazdırma çıktısında script var')
+    # Yazdır: gizli iframe (srcdoc)
+    s.menu('Dosya', 'Ders Paketini Yazdır / PDF…')
+    dlg = p.get_by_role('dialog'); dlg.wait_for()
+    dlg.get_by_role('button', name='Yazdır / PDF').click()
+    p.wait_for_selector('iframe[data-lesson-print]', state='attached', timeout=10000)
+    src = p.locator('iframe[data-lesson-print]').get_attribute('srcdoc') or ''
+    if 'Öğrenci föyü' not in src or 'Ortalama yaklaşık' in src:
+        pr.append('yazdırma iframe içeriği yanlış')
+    if s.errors:
+        pr.append(str(s.errors)[:300])
+    s.close()
+    return pr
+
+
+@flow
+def f_ders_editor_veri(pw):
+    s = Session(pw).goto(); pr = []
+    p = s.page
+    load_file(s, ALISTIRMA_FIXTURE)
+    s.wait_ready()
+    p.get_by_role('heading', name='Örnek Alıştırma · Uygulama 1').wait_for()
+    # çıktı üret (hücre seçici için)
+    p.locator('[data-lesson-item=soru_1]').click()
+    p.get_by_role('button', name=re.compile('Betimsel diyaloğunu aç')).click()
+    dlg = p.get_by_role('dialog'); dlg.wait_for()
+    n = s.outputs().count(); s.ok(dlg); s.wait_new_output(n)
+    s.menu('Dosya', 'Ders Paketini Düzenle…')
+    ed = p.get_by_role('dialog'); ed.wait_for()
+    ed.get_by_role('button', name='+ Soru ekle').click()
+    ed.get_by_label('Başlık').fill('Dosyadan veri sorusu')
+    # dosyadan veri ekle (.csv ve .xlsx)
+    ed.locator('[data-editor-file]').set_input_files(str(FIX / 'tr_semicolon.csv'))
+    ed.locator('[data-editor-info]').wait_for(timeout=20000)
+    if 'tr_semicolon' not in ed.locator('[data-editor-info]').inner_text():
+        pr.append('veri ekleme bilgisi yok')
+    sel = ed.locator('label:has-text("Soru açılınca") select')
+    if 'tr_semicolon' not in sel.evaluate('e => e.options[e.selectedIndex].text'):
+        pr.append('eklenen veri soruya atanmadı')
+    opts = sel.locator('option').all_inner_texts()
+    if not any('tr_semicolon' in o for o in opts):
+        pr.append('veri açılır listede yok')
+    ed.locator('[data-editor-file]').set_input_files(str(FIX / 'basic.xlsx'))
+    ed.locator('[data-editor-info]:has-text("basic")').wait_for(timeout=20000)
+    # hücre seçici: son çıktıdan hücre → kontrol
+    ed.get_by_role('button', name='Son çıktıdan hücre seç').click()
+    cell = ed.locator('[data-cell-picker] [data-pick-cell]').first
+    cell.wait_for()
+    cell.click()
+    if ed.locator('[data-editor-check]').count() != 1:
+        pr.append('hücre tıklanınca kontrol satırı eklenmedi')
+    s.shot('flow-ders-editor-veri.png')
+    with p.expect_download() as d:
+        ed.get_by_role('button', name=re.compile('Kaydet')).click()
+    saved = json.loads(Path(d.value.path()).read_text(encoding='utf-8'))
+    if len(saved['items']) != 3:
+        pr.append('soru kaydedilmedi')
+    else:
+        it = saved['items'][2]
+        ds = saved['datasets'].get(it.get('dataset', ''))
+        if not ds or ds.get('sourceFile') != 'basic.xlsx':
+            pr.append(f'dosyadan gelen veri pakette yok: {it.get("dataset")} / {list(saved["datasets"])}')
+        elif len(ds['rows']) < 1:
+            pr.append('eklenen veri boş')
+        chk = it.get('check') or []
+        if len(chk) != 1 or chk[0]['analysis'] != 'descriptives' or not isinstance(chk[0]['value'], (int, float)):
+            pr.append(f'check kaydedilmedi: {chk}')
+    # kaydedilen paket yeniden açılabilmeli (doğrulayıcı)
+    out = Path('/tmp/rders-e2e/kayit-ders.rders'); out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(saved, ensure_ascii=False), encoding='utf-8')
+    p.reload(); load_file(s, out)
+    p.get_by_role('heading', name=re.compile('Örnek Alıştırma')).wait_for()
+    if s.errors:
+        pr.append(str(s.errors)[:300])
+    s.close()
+    return pr
+
+
+@flow
+def f_chart_builder(pw):
+    """Grafik Oluşturucu: tür galerisi, alanlara değişken taşıma, Tamam -> ilgili graph_* çıktısı (açık + koyu tema)."""
+    pr = []
+    for dark in (False, True):
+        s = Session(pw, dark=dark).goto().sample()
+        p = s.page
+        s.menu('Grafikler', 'Grafik Oluşturucu…')
+        dlg = p.get_by_role('dialog'); dlg.wait_for()
+        gal = dlg.get_by_role('radiogroup', name='Grafik türü').get_by_role('radio')
+        if gal.count() != 8:
+            pr.append(f'tür sayısı {gal.count()}')
+        ok = dlg.get_by_role('button', name='Tamam', exact=True)
+        if not ok.is_disabled():
+            pr.append('boşken Tamam etkin')
+        # hata çubuğu: X, Y, Renk
+        gal.filter(has_text='Hata çubuğu').click()
+        for name, lab in [('bolum', 'X Ekseni (kategori)'), ('final_notu', 'Y Ekseni (değer)'), ('cinsiyet', 'Renk (ayrı seriler)')]:
+            dlg.locator(f'[data-var="{name}"]').first.click()
+            dlg.get_by_role('button', name=re.compile(f'"{re.escape(lab)}" kutusuna taşı')).click()
+        if 'graph_errorbar' not in dlg.locator('pre').inner_text():
+            pr.append('kod önizlemesi graph_errorbar değil')
+        s.shot(f'flow-grafik-olusturucu{"-koyu" if dark else ""}.png')
+        n = s.outputs().count(); ok.click(); s.wait_new_output(n)
+        it = s.outputs().last
+        if it.locator('figure svg').count() < 1:
+            pr.append('hata çubuğu grafiği çizilmedi')
+        # tür değiştir: Q-Q (sürükle-bırak yerine çift tık)
+        s.menu('Grafikler', 'Grafik Oluşturucu…')
+        dlg = p.get_by_role('dialog'); dlg.wait_for()
+        dlg.get_by_role('radiogroup', name='Grafik türü').get_by_role('radio').filter(has_text='Q-Q').click()
+        dlg.locator('[data-var="final_notu"]').first.dblclick()
+        n = s.outputs().count(); dlg.get_by_role('button', name='Tamam', exact=True).click(); s.wait_new_output(n)
+        pj = s.project_json()
+        kinds = [b['kind'] for b in pj['outputs'][-1]['result']['blocks'] if b['type'] == 'plot']
+        if kinds != ['qq']:
+            pr.append(f'Q-Q çıktısı {kinds}')
+        if [o['analysisId'] for o in pj['outputs'][-2:]] != ['graph_errorbar', 'graph_qq']:
+            pr.append('analiz kimlikleri yanlış')
+        s.shot(f'flow-grafik-olusturucu-cikti{"-koyu" if dark else ""}.png')
+        s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+# ======================= Veri ajanı (v1.2): ağırlık, yapılandırma, bölme, sıralama, toplulaştırma, tablodan veri =======================
+def _csv_rows():
+    import csv
+    with open(APP / 'public' / 'ornek-veri.csv', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def _chk(dlg, group_re, name, on=True):
+    """VarChecks grubunda değişken onay kutusu: ad tam eşleşir (son_test ≠ on_test), seçim sırası rakamı olabilir."""
+    grp = dlg.get_by_role('group', name=re.compile(group_re))
+    lab = grp.locator('label').filter(has_text=re.compile(r'^\s*' + re.escape(name) + r'\s*\d*\s*$')).first
+    lab.locator('input').set_checked(on)
+
+
+def _dlg(s):
+    d = s.page.get_by_role('dialog'); d.wait_for(); return d
+
+
+def _ok(s, d):
+    d.get_by_role('button', name='Tamam', exact=True).click(); d.wait_for(state='detached')
+
+
+def _cell(s, r, c):
+    return s.page.locator(f'[role=gridcell][data-r="{r}"][data-c="{c}"]').inner_text()
+
+
+@flow
+def f_veri_tablodan_agirlik_kikare(pw):
+    """Tablodan Veri Gir (2x2) -> otomatik ağırlık -> çapraz tablo + ki-kare: SPSS ile aynı N ve istatistik; proje kaydı ağırlığı korur."""
+    s = Session(pw).goto(); pr = []; p = s.page
+    s.menu('Veri', 'Tablodan veri gir…')
+    d = _dlg(s)
+    d.get_by_label('Satır değişkeni adı').fill('once'); d.get_by_label('Sütun değişkeni adı').fill('sonra'); d.get_by_label('Frekans değişkeni adı').fill('frekans')
+    for i, c in enumerate(['Evet', 'Hayır']):
+        d.get_by_label(f'Satır {i + 1} kategorisi').fill(c); d.get_by_label(f'Sütun {i + 1} kategorisi').fill(c)
+    for (r, c), v in {('Evet', 'Evet'): 30, ('Evet', 'Hayır'): 11, ('Hayır', 'Evet'): 20, ('Hayır', 'Hayır'): 52}.items():
+        d.get_by_label(f'Frekans: {r} {c}').fill(str(v))
+    # boş hücre bırakılırsa anlamlı hata
+    d.get_by_label('Frekans: Hayır Hayır').fill('')
+    d.get_by_role('button', name='Tamam', exact=True).click()
+    if 'Boş hücre' not in d.inner_text():
+        pr.append('boş hücre uyarısı yok')
+    d.get_by_label('Frekans: Hayır Hayır').fill('52')
+    d.get_by_role('button', name='Tamam', exact=True).click(); d.wait_for(state='detached')
+    p.get_by_test_id('weight-status').wait_for()
+    if 'frekans' not in p.get_by_test_id('weight-status').inner_text():
+        pr.append('Durum çubuğunda "Ağırlık: frekans" yok')
+    g = grid_info(s)
+    if g != {'cols': 3, 'rows': 4}:
+        pr.append(f'tablo boyutu {g}')
+    s.wait_ready()
+    dlg = s.open_analysis('crosstabs'); s.assign(dlg, 'crosstabs', {'row': ['once'], 'col': ['sonra']})
+    if 'veri_a <- veri[rep(' not in dlg.locator('pre').inner_text():
+        pr.append('kod önizlemesinde ağırlık (rep) satırı yok')
+    s.ok(dlg); s.wait_new_output(0)
+    txt = s.outputs().last.inner_text()
+    O = [[30, 11], [20, 52]]; n = 113
+    rt = [sum(r) for r in O]; ct = [O[0][j] + O[1][j] for j in range(2)]
+    chi = sum((O[i][j] - rt[i] * ct[j] / n) ** 2 / (rt[i] * ct[j] / n) for i in range(2) for j in range(2))
+    if '113' not in txt:
+        pr.append('toplam N = 113 yok')
+    if f'{chi:.3f}' not in txt:
+        pr.append(f'ki-kare {chi:.3f} çıktıda yok')
+    pj = s.project_json()
+    if pj['dataset'].get('weightVar') != 'frekans':
+        pr.append('proje dosyasında weightVar yok')
+    if 'weight' in json.dumps(pj['outputs'][-1].get('opts', {})).lower():
+        pr.append('.weight kullanıcı seçeneği olarak kaydedildi')
+    s.shot('flow-veri-tablodan-kikare.png')
+    # proje yeniden yüklenince ağırlık korunur
+    path = SHOTS / 'agirlik.rders'; path.write_text(json.dumps(pj), encoding='utf-8')
+    s2 = Session(pw).goto(); load_file(s2, path)
+    s2.page.get_by_test_id('weight-status').wait_for()
+    s2.close()
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_veri_agirlik_dialogu_ve_geri_al(pw):
+    """Olguları Ağırlıklandır: betimsel N = ağırlık toplamı; Kaldır / Geri al çalışır."""
+    s = Session(pw).goto().sample(); pr = []; p = s.page
+    rows = _csv_rows()
+    N = sum(round(float(r['madde1'])) for r in rows)
+    s.menu('Veri', 'Olguları ağırlıklandır…')
+    d = _dlg(s)
+    d.get_by_label('Frekans (ağırlık) değişkeni').select_option('madde1')
+    _ok(s, d)
+    if 'madde1' not in p.get_by_test_id('weight-status').inner_text():
+        pr.append('ağırlık durumu görünmüyor')
+    dlg = s.open_analysis('descriptives'); s.assign(dlg, 'descriptives', {'vars': ['final_notu']}); s.ok(dlg)
+    s.wait_new_output(0)
+    m = re.search(r'final_notu\s+(\d+)', s.outputs().last.inner_text())
+    if not m or int(m.group(1)) != N:
+        pr.append(f'ağırlıklı N={m and m.group(1)} beklenen {N}')
+    p.get_by_test_id('weight-status').get_by_role('button', name='Kaldır').click()
+    if p.get_by_test_id('weight-status').count():
+        pr.append('Kaldır sonrası durum çubuğu duruyor')
+    p.get_by_role('menuitem', name='Düzenle').click(); p.get_by_role('menuitem', name='Geri al').click()
+    p.get_by_test_id('weight-status').wait_for()  # geri al: ağırlık geri geldi
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_veri_yapilandir_iki_yon(pw):
+    """Yeniden Yapılandır: geniş -> uzun (300 satır) -> geniş (100 satır) gidiş-dönüş; geri al."""
+    s = Session(pw).goto().sample(); pr = []; p = s.page
+    rows = _csv_rows(); base_cols = grid_info(s)['cols']
+    s.menu('Veri', 'Yeniden yapılandır…')
+    d = _dlg(s)
+    for v in ['on_test', 'son_test', 'takip']:
+        _chk(d, 'Tek sütuna', v)
+    d.get_by_label('Kimlik değişkeni adı').fill('kimlik')
+    d.get_by_label('İndeks değişkeni adı').fill('zaman'); d.get_by_label('Değer değişkeni adı').fill('puan')
+    d.get_by_label('on_test için etiket', exact=True).fill('Ön'); d.get_by_label('son_test için etiket', exact=True).fill('Son'); d.get_by_label('takip için etiket', exact=True).fill('Takip')
+    _ok(s, d)
+    g = grid_info(s)
+    if g != {'cols': 3, 'rows': 300}:
+        pr.append(f'uzun biçim boyutu {g}')
+    if _cell(s, 0, 2) != f"{float(rows[0]['on_test']):g}" and abs(float(_cell(s, 0, 2)) - float(rows[0]['on_test'])) > 1e-6:
+        pr.append('uzun: ilk değer on_test değil')
+    if abs(float(_cell(s, 1, 2)) - float(rows[0]['son_test'])) > 1e-6:
+        pr.append('uzun: ikinci satır son_test değil')
+    # uzun -> geniş
+    s.menu('Veri', 'Yeniden yapılandır…')
+    d = _dlg(s)
+    d.get_by_label('Olguları değişkenlere çevir').check()
+    _chk(d, 'kimlik değişkeni', 'kimlik')
+    d.get_by_label('İndeks değişkeni (yeni sütunların').select_option('zaman')
+    _chk(d, 'Sütunlara yayılacak', 'puan')
+    _ok(s, d)
+    g = grid_info(s)
+    if g != {'cols': 4, 'rows': 100}:
+        pr.append(f'geniş biçim boyutu {g}')
+    for j, k in enumerate(['on_test', 'son_test', 'takip']):
+        if abs(float(_cell(s, 5, 1 + j)) - float(rows[5][k])) > 1e-6:
+            pr.append(f'gidiş-dönüş: puan_{j + 1} ≠ {k}')
+    for _ in range(2):
+        p.get_by_role('menuitem', name='Düzenle').click(); p.get_by_role('menuitem', name='Geri al').click()
+    if grid_info(s) != {'cols': base_cols, 'rows': 100}:
+        pr.append(f'geri al sonrası {grid_info(s)}')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_veri_bol_betimsel(pw):
+    """Dosyayı Böl: her grup için ayrı betimsel, "cinsiyet = X" başlıkları; compare kipi; kaldır."""
+    s = Session(pw).goto().sample(); pr = []; p = s.page
+    rows = _csv_rows()
+    for mode_label, mode in [('Çıktıyı gruplara göre düzenle', 'organize'), ('Grupları karşılaştır', 'compare')]:
+        s.menu('Veri', 'Dosyayı böl…')
+        d = _dlg(s)
+        d.get_by_label(re.compile(mode_label)).check()
+        _chk(d, 'Grupları şu değişkenlere', 'cinsiyet')
+        if '2 grup' not in d.locator('[role=status]').inner_text():
+            pr.append('grup önizlemesi yok')
+        _ok(s, d)
+        if 'cinsiyet' not in p.get_by_test_id('split-status').inner_text():
+            pr.append('Durum çubuğunda "Bölünmüş: cinsiyet" yok')
+        n = s.outputs().count()
+        dlg = s.open_analysis('descriptives')
+        if 'final_notu' not in dlg.locator('pre').inner_text():  # diyalog önceki seçimi hatırlar
+            s.assign(dlg, 'descriptives', {'vars': ['final_notu']})
+        if '.split = c("cinsiyet")' not in dlg.locator('pre').inner_text():
+            pr.append('kod önizlemesinde .split yok')
+        s.ok(dlg); s.wait_new_output(n)
+        txt = s.outputs().last.inner_text()
+        for g in ['Erkek', 'Kadın']:
+            if f'cinsiyet = {g}' not in txt:
+                pr.append(f'{mode}: başlık "cinsiyet = {g}" yok')
+            cnt = sum(1 for r in rows if r['cinsiyet'] == g)
+            if not re.search(rf'cinsiyet = {g}[\s\S]*?final_notu\s+{cnt}\b', txt):
+                pr.append(f'{mode}: {g} N={cnt} bulunamadı')
+        pj = s.project_json()
+        if pj['dataset'].get('splitBy') != {'vars': ['cinsiyet'], 'mode': mode}:
+            pr.append(f'splitBy kaydı {pj["dataset"].get("splitBy")}')
+    s.shot('flow-veri-bol.png')
+    p.get_by_test_id('split-status').get_by_role('button', name='Kaldır').click()
+    n = s.outputs().count()
+    dlg = s.open_analysis('descriptives')
+    if 'final_notu' not in dlg.locator('pre').inner_text():
+        s.assign(dlg, 'descriptives', {'vars': ['final_notu']})
+    s.ok(dlg); s.wait_new_output(n)
+    if 'cinsiyet = ' in s.outputs().last.inner_text():
+        pr.append('bölme kaldırıldıktan sonra grup başlığı çıktı')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_veri_olgulari_sirala_rank(pw):
+    """Olguları Sırala: R<ad> değişkeni; ortalama sıra = R rank(); gruplara göre."""
+    s = Session(pw).goto().sample(); pr = []; p = s.page
+    rows = _csv_rows(); base_cols = grid_info(s)['cols']
+    s.menu('Dönüştür', 'Olguları sırala…')
+    d = _dlg(s)
+    _chk(d, 'Sıralanacak', 'final_notu')
+    _ok(s, d)
+    if grid_info(s)['cols'] != base_cols + 1:
+        pr.append('sıra değişkeni eklenmedi')
+    vals = [float(r['final_notu']) for r in rows]
+    exp = (sum(1 for v in vals if v < vals[0]) + (sum(1 for v in vals if v == vals[0]) + 1) / 2)
+    got = float(_cell(s, 0, base_cols))
+    if abs(got - exp) > 0.06:
+        pr.append(f'Rfinal_notu[0]={got} beklenen {exp}')
+    # gruplara göre, azalan, sıralı
+    s.menu('Dönüştür', 'Olguları sırala…')
+    d = _dlg(s)
+    _chk(d, 'Sıralanacak', 'on_test'); _chk(d, 'Gruplara göre', 'cinsiyet')
+    d.locator('select').nth(1).select_option('desc')
+    _ok(s, d)
+    grp = [float(r['on_test']) for r in rows if r['cinsiyet'] == rows[0]['cinsiyet']]
+    exp2 = sum(1 for v in grp if v > float(rows[0]['on_test'])) + (sum(1 for v in grp if v == float(rows[0]['on_test'])) + 1) / 2
+    got2 = float(_cell(s, 0, base_cols + 1))
+    if abs(got2 - exp2) > 0.06:
+        pr.append(f'Ron_test[0]={got2} beklenen {exp2}')
+    p.get_by_role('menuitem', name='Düzenle').click(); p.get_by_role('menuitem', name='Geri al').click()
+    if grid_info(s)['cols'] != base_cols + 1:
+        pr.append('geri al sonrası sütun sayısı yanlış')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_veri_toplulastir(pw):
+    """Toplulaştır: cinsiyete göre ortalama + N, yeni veri kümesi; geri al; 'ekle' kipi."""
+    s = Session(pw).goto().sample(); pr = []; p = s.page
+    rows = _csv_rows(); base_cols = grid_info(s)['cols']
+    s.menu('Veri', 'Toplulaştır…')
+    d = _dlg(s)
+    _chk(d, 'Kırılma', 'cinsiyet'); _chk(d, 'Özetlenecek', 'final_notu')
+    d.get_by_label('Özet işlevi').select_option('mean')
+    d.get_by_role('button', name='Özet ekle').click()
+    _ok(s, d)
+    g = grid_info(s)
+    if g != {'cols': 3, 'rows': 2}:
+        pr.append(f'toplulaştırılmış boyut {g}')
+    for r in range(2):
+        grp = _cell(s, r, 0)
+        xs = [float(x['final_notu']) for x in rows if x['cinsiyet'] == grp]
+        if abs(float(_cell(s, r, 1)) - sum(xs) / len(xs)) > 0.06 or int(float(_cell(s, r, 2))) != len(xs):
+            pr.append(f'grup {grp}: ortalama/N yanlış ({_cell(s, r, 1)}, {_cell(s, r, 2)})')
+    p.get_by_role('menuitem', name='Düzenle').click(); p.get_by_role('menuitem', name='Geri al').click()
+    if grid_info(s) != {'cols': base_cols, 'rows': 100}:
+        pr.append('geri al sonrası veri eski haline dönmedi')
+    s.menu('Veri', 'Toplulaştır…')
+    d = _dlg(s)
+    _chk(d, 'Kırılma', 'bolum'); _chk(d, 'Özetlenecek', 'final_notu')
+    d.get_by_role('button', name='Özet ekle').click()
+    d.get_by_label('Özetleri mevcut veriye değişken olarak ekle').check()
+    _ok(s, d)
+    if grid_info(s) != {'cols': base_cols + 2, 'rows': 100}:
+        pr.append(f'ekle kipi boyutu {grid_info(s)}')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_veri_diger_diyaloglar(pw):
+    """Yinelenen olgular, Devrik, Görsel Gruplama, Değişken Özellikleri: temel akış + geri al."""
+    s = Session(pw).goto().sample(); pr = []; p = s.page
+    rows = _csv_rows(); base_cols = grid_info(s)['cols']
+    # Görsel gruplama: eşit genişlik, 3 grup
+    s.menu('Dönüştür', 'Görsel gruplama…')
+    d = _dlg(s)
+    d.get_by_label('Gruplanacak değişken').select_option('final_notu')
+    d.get_by_label('Grup sayısı').fill('3'); d.get_by_role('button', name='Kesim noktalarını hesapla').click()
+    if not d.get_by_placeholder('örn. 50, 70, 85').input_value().count(',') == 1:
+        pr.append('2 kesim noktası hesaplanmadı')
+    if d.locator('svg[aria-label^="Histogram"]').count() != 1:
+        pr.append('histogram önizlemesi yok')
+    _ok(s, d)
+    xs = [float(r['final_notu']) for r in rows]; lo, hi = min(xs), max(xs); c1, c2 = lo + (hi - lo) / 3, lo + 2 * (hi - lo) / 3
+    exp = 1 if xs[0] <= c1 else 2 if xs[0] <= c2 else 3
+    if int(float(_cell(s, 0, base_cols))) != exp:
+        pr.append(f'final_notu_grup[0]={_cell(s, 0, base_cols)} beklenen {exp}')
+    # Yinelenen olgular
+    s.menu('Veri', 'Yinelenen olguları bul…')
+    d = _dlg(s); _chk(d, 'Eşleşme', 'cinsiyet'); _chk(d, 'Eşleşme', 'bolum')
+    _ok(s, d)
+    if grid_info(s)['cols'] != base_cols + 2:
+        pr.append('birincil göstergesi eklenmedi')
+    # Değişken özellikleri
+    s.menu('Veri', 'Değişken özelliklerini tanımla…')
+    d = _dlg(s); _chk(d, '^Değişkenler$', 'cinsiyet')
+    d.get_by_label('Erkek etiketi').fill('E') if d.get_by_label('Erkek etiketi').count() else None
+    d.get_by_label('Değişken etiketi').fill('Cinsiyet (tanımlı)')
+    _ok(s, d)
+    s.page.get_by_role('tab', name='Değişken Görünümü').click()
+    s.page.wait_for_selector('.panel-data table input', timeout=15000)
+    if 'Cinsiyet (tanımlı)' not in p.evaluate("() => Array.from(document.querySelectorAll('.panel-data input')).map(i => i.value).join('|')"):
+        pr.append('değişken etiketi uygulanmadı')
+    s.page.get_by_role('tab', name='Veri Görünümü').click()
+    # Devrik (ilk 3 sayısal değişken; 100 gözlem -> 100 sütun)
+    s.menu('Veri', 'Devrik…')
+    d = _dlg(s); _chk(d, 'Devriği alınacak', 'on_test'); _chk(d, 'Devriği alınacak', 'son_test')
+    _ok(s, d)
+    g = grid_info(s)
+    if g != {'cols': 101, 'rows': 2}:
+        pr.append(f'devrik boyutu {g}')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr

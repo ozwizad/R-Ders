@@ -35,6 +35,7 @@ interface LessonItem {
   rCode?: { title: string; code: string }[];   // hocanın R kodu (yalnızca gösterilir)
   notes?: string[];              // "Dikkat" kutuları
   expected?: { label: string; value: string }[]; // "Kontrol": SPSS notlarındaki / hocanın değerleri
+  check?: LessonCheck[];         // 0..50, isteğe bağlı (v1'e geriye uyumlu ek): alıştırma modu, bkz. aşağıda
   answer?: string;               // gizli "Yorum" — öğrenci düğmeyle açar
 }
 
@@ -47,6 +48,28 @@ interface LessonStep {
   };
 }
 ```
+
+```ts
+interface LessonCheck {          // öğrencinin son çıktısındaki bir tablo hücresi otomatik denetlenir
+  analysis: string;              // katalog id'si (katalogda yoksa kontrol atılır + uyarı)
+  table?: string;                // tablo id'si ya da başlığında geçen metin; boş = ilk tablo
+  row?: string;                  // satırı tanımlayan metin (_group ya da metin hücresi); boş = ilk satır
+  column: string;                // sütun anahtarı ya da başlığı
+  value: number;                 // doğru değer (|değer| ≤ 1e12)
+  tol?: number;                  // mutlak tolerans 0..1e6, varsayılan 0,01
+  label: string;                 // öğrenciye görünen ad (≤ 300); doğru değer arayüzde GÖSTERİLMEZ
+}
+```
+`version` 1 kalır: `check` olmayan paketler aynen açılır; eski sürüm uygulamalar `check`i bilinmeyen alan diye reddeder.
+
+## Alıştırma modu (öğrenci)
+"Kontrol" bölümünde her `check` için: ilgili analiz çalıştırılınca son (gizli/hatasız) çıktıdaki hücre okunur,
+✓ ya da ✗ (+ ipucu: hangi tablo/satır/sütun, değer verilmez) gösterilir; çalıştırılmadıysa "henüz çalıştırmadınız".
+Her `check` ve sayı olarak okunabilen her `expected` değeri için "Cevabın" kutusu: Enter/odak kaybında
+karşılaştırılır (virgül ya da nokta; `expected` toleransı yazıldığı ondalık sayısının yarısı). Soru, adım
+analizlerinden biri ya da `check.analysis` çalışınca "tamamlandı" olur; işaret yerel depolamada
+(`rders-ders-ilerleme:<paket başlığı>` → soru kimlikleri; yoksa/hata verirse yalnızca bellek) saklanır,
+"İlerlemeyi sıfırla" siler. Mantık: `src/data/lessonCheck.ts`, `src/data/lessonProgress.ts`.
 
 ## Arayüz (öğrenci)
 - Paket açılınca sol panelin üstüne **Ders** sekmesi eklenir (Veri / Değişken / **Ders**), ders sekmesi seçili açılır.
@@ -65,8 +88,19 @@ interface LessonStep {
 - "Soru ekle": başlık, bölüm, metin, H0, H1, α, notlar, R kodu (metin alanları).
   Veri = o anki veri kümesi (kopyası pakete eklenir). Adım = "Son çalıştırılan analizi ekle" (çıktı panelindeki
   son analiz öğesinin analysisId + opts'u) + serbest metin adımı.
+- **Dosyadan veri ekle (.sav/.xlsx/.csv)**: mevcut içe aktarıcılarla okunur, pakete otomatik anahtarla eklenir ve
+  seçili soruya atanır (soru için veri açılır listesi de var). Paket sınırları (≤ 50 veri kümesi, hücre tavanı) denetlenir.
+- **Alıştırma kontrolleri**: "Son çıktıdan hücre seç" son analizin tablolarını gösterir; hücreye tıklamak
+  `check` satırı üretir (tolerans = gösterilen basamağın yarısı). Elle ekleme formu da var.
+- **Dosya → Ders Paketini Yazdır / PDF…**: "Öğrenci föyü" (soru, hipotez, veri tablosu ≤ 50 satır — fazlası özet —,
+  adımlar; cevap/yorum/kod/beklenen YOK) ya da "Çözüm anahtarı" (artı expected, check, yorum, notlar, R kodu).
+  Gizli iframe (srcdoc) ile yazdırır ya da HTML indirir; metin React ile kaçışlanır (HTML enjeksiyonu yok). `src/export/lessonSheet.tsx`.
 - Soruları yukarı/aşağı taşıma, silme. **Kaydet** → `.rders` (format rders-ders).
 - Açık bir paketi düzenlemek de aynı ekran.
+
+## Ders paneli
+≥ 20 soruluk pakette arama kutusu (başlık/bölüm/metin; Türkçe harf duyarsız) ve bölüm katlama (varsayılan kapalı,
+aramada açık). Soru açıkken **Alt+←/→** önceki/sonraki soru (diyalog açıkken çalışmaz).
 
 ## Güvenlik (K25)
 Paket güvenilmeyen girdidir:
@@ -76,4 +110,5 @@ Paket güvenilmeyen girdidir:
   option tipine uymalı (enum/multi seçenekleri choices içinde); slot değişkenleri veri kümesinde yoksa
   düğme devre dışı + uyarı. Uymayan action atılır, paket yine açılır (uyarı listesi).
 - `rCode` asla otomatik çalıştırılmaz; yalnızca gösterilir / kullanıcı isterse editöre kopyalanır.
+- `check`: sayı/uzunluk sınırları (value ≤ 1e12, tol ≤ 1e6, metinler ≤ 200/300), bilinmeyen alan reddi, `analysis` katalogda olmalı.
 - id/anahtar desenleri, dizi uzunluk sınırları, metin uzunluk sınırı (soru metni ≤ 20 000 karakter).

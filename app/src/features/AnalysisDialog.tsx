@@ -11,7 +11,7 @@ import { getState, useStore } from '../state/store';
 
 type Slots = Record<string, string[]>;
 
-function defaults(id: string): AnalysisOptions {
+export function defaults(id: string): AnalysisOptions {
   const o: AnalysisOptions = {};
   for (const op of catalog.analyses[id].options) o[op.id] = op.default as AnalysisOptions[string];
   return o;
@@ -40,7 +40,7 @@ export function validate(id: string, slots: Slots, opts: AnalysisOptions): strin
   return out;
 }
 
-function VarChip({ v, slot, selected, onClick, onDouble, onKey, draggable, onDragStart, label }: {
+export function VarChip({ v, slot, selected, onClick, onDouble, onKey, draggable, onDragStart, label }: {
   v: Variable; slot?: CatalogSlot; selected: boolean; onClick: (e: React.MouseEvent) => void; onDouble: () => void; onKey: (e: React.KeyboardEvent) => void;
   draggable?: boolean; onDragStart?: (e: React.DragEvent) => void; label?: string;
 }) {
@@ -56,7 +56,7 @@ function VarChip({ v, slot, selected, onClick, onDouble, onKey, draggable, onDra
   );
 }
 
-function focusSibling(e: React.KeyboardEvent, dir: 1 | -1) {
+export function focusSibling(e: React.KeyboardEvent, dir: 1 | -1) {
   const list = (e.currentTarget as HTMLElement).parentElement!;
   const items = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
   const i = items.indexOf(e.currentTarget as HTMLElement);
@@ -270,7 +270,7 @@ export function AnalysisDialog({ id, init }: { id: string; init?: AnalysisOption
   );
 }
 
-function OptionField({ o, value, onChange }: { o: CatalogOption; value: AnalysisOptions[string]; onChange: (v: AnalysisOptions[string]) => void }) {
+export function OptionField({ o, value, onChange }: { o: CatalogOption; value: AnalysisOptions[string]; onChange: (v: AnalysisOptions[string]) => void }) {
   const inputId = `opt-${o.id}`;
   if (o.type === 'bool') {
     return <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--accent)]" checked={!!value} onChange={(e) => onChange(e.target.checked)} />{o.label}</label>;

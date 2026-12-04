@@ -65,6 +65,8 @@ rders_error_list <- function(code, message, trMessage, fix = "") {
 
 # Bir ifadeyi çalıştırır; hata olursa sözleşmedeki hata JSON'unu döndürür.
 rders_safe <- function(expr) {
+  # Dosya bölme/ağırlık sırasında (rders_run içinde) hata koşulları dışarı geçer: grup bazında yakalanır (blocks.R)
+  if (isTRUE(.rders_state$list_mode)) return(expr)
   tryCatch(expr,
     rders_error = function(e) {
       rders_to_json(rders_error_list(e$code, conditionMessage(e), e$trMessage, e$fix))

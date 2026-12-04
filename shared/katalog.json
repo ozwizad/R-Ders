@@ -4,13 +4,20 @@
   "menus": [
     { "id": "betimsel", "label": "Betimsel İstatistikler", "items": ["frequencies", "descriptives", "explore", "crosstabs"] },
     { "id": "ortalama", "label": "Ortalamaları Karşılaştır", "items": ["means", "ttest_one", "ttest_ind", "ttest_paired", "anova_oneway"] },
-    { "id": "glm", "label": "Genel Doğrusal Model", "items": ["glm_univariate", "varcomp", "anova_rm"] },
-    { "id": "korelasyon", "label": "Korelasyon", "items": ["correlation", "partial_cor"] },
-    { "id": "regresyon", "label": "Regresyon", "items": ["linreg", "logreg"] },
+    { "id": "glm", "label": "Genel Doğrusal Model", "items": ["glm_univariate", "varcomp", "anova_rm", "manova"] },
+    { "id": "korelasyon", "label": "Korelasyon", "items": ["correlation", "partial_cor", "cancor"] },
+    { "id": "regresyon", "label": "Regresyon", "items": ["linreg", "logreg", "ordreg", "curvefit"] },
+    { "id": "loglineer", "label": "Loglineer", "items": ["loglinear"] },
+    { "id": "gzlm", "label": "Genelleştirilmiş Doğrusal Modeller", "items": ["genlin"] },
+    { "id": "zaman", "label": "Zaman Dizileri", "items": ["ts_acf", "ts_arima", "ts_expsmooth", "ts_decompose"] },
+    { "id": "tablolar", "label": "Tablolar", "items": ["custom_tables"] },
     { "id": "olcek", "label": "Ölçek", "items": ["reliability"] },
     { "id": "boyut", "label": "Boyut İndirgeme", "items": ["factor"] },
+    { "id": "siniflandir", "label": "Sınıflandır", "items": ["kmeans", "hcluster", "discrim"] },
     { "id": "nonpar", "label": "Parametrik Olmayan Testler", "items": ["np_one_sample", "chisq_gof", "binomial", "runs", "ks_one", "np_two_independent", "np_k_independent", "np_two_related", "np_k_related"] },
-    { "id": "grafik", "label": "Grafikler", "items": ["graph_histogram", "graph_bar", "graph_box", "graph_scatter", "graph_line", "graph_pie"] }
+    { "id": "yasam", "label": "Yaşam Çözümlemesi", "items": ["km", "cox", "lifetable"] },
+    { "id": "kalite", "label": "Kalite Kontrol", "items": ["qc_charts"] },
+    { "id": "grafik", "label": "Grafikler", "items": ["graph_histogram", "graph_bar", "graph_box", "graph_scatter", "graph_line", "graph_pie", "graph_errorbar", "graph_scattermatrix", "graph_qq"] }
   ],
   "analyses": {
     "frequencies": {
@@ -204,6 +211,124 @@
         { "id": "save", "label": "Kaydet", "type": "multi", "default": [], "group": "Kaydet", "choices": [ ["prob","Tahmin olasılıkları"], ["group","Tahmin edilen grup"] ] }
       ]
     },
+    "ordreg": {
+      "title": "Sıralı (Ordinal) Regresyon", "help": "Sıralı kategorili bir değişkeni (ör. memnuniyet: düşük/orta/yüksek) kümülatif bağ modeliyle (SPSS PLUM) yordar: eşikler, konum parametreleri, model uyumu ve paralel çizgiler testi.",
+      "slots": [ { "id": "dv", "label": "Bağımlı Değişken (sıralı)", "min": 1, "max": 1, "measure": "any" },
+                 { "id": "ivs", "label": "Faktör(ler) ve Ortak Değişkenler", "min": 1, "max": 30, "measure": "any" } ],
+      "options": [
+        {"id": "link", "label": "Bağ fonksiyonu", "type": "enum", "default": "logit", "group": "Model", "choices": [["logit", "Logit"], ["probit", "Probit"], ["cloglog", "Tamamlayıcı log-log"], ["nloglog", "Negatif log-log"], ["cauchit", "Cauchit"]]},
+        {"id": "parallel", "label": "Paralel çizgiler testi", "type": "bool", "default": true, "group": "İstatistikler"},
+        {"id": "gof", "label": "Uyum iyiliği (Pearson, sapma)", "type": "bool", "default": true, "group": "İstatistikler"},
+        {"id": "pseudo", "label": "Sözde R kare (Cox-Snell, Nagelkerke, McFadden)", "type": "bool", "default": true, "group": "İstatistikler"},
+        {"id": "expb", "label": "Exp(B) göster (yalnızca logit bağda)", "type": "bool", "default": true, "group": "İstatistikler"},
+        {"id": "conf", "label": "Güven düzeyi (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "İstatistikler"}
+      ]
+    },
+    "curvefit": {
+      "title": "Eğri Tahmini", "help": "Bağımlı değişken için doğrusal, logaritmik, ters, ikinci/üçüncü derece, bileşik, kuvvet, S, büyüme, üstel ve lojistik eğrileri uydurur ve karşılaştırır (SPSS CURVEFIT). Bağımsız değişken seçilmezse olgu sırası (zaman) kullanılır.",
+      "slots": [ { "id": "dv", "label": "Bağımlı Değişken", "min": 1, "max": 1, "measure": "scale" },
+                 { "id": "x", "label": "Bağımsız Değişken (boşsa: olgu sırası)", "min": 0, "max": 1, "measure": "scale" } ],
+      "options": [
+        {"id": "models", "label": "Modeller", "type": "multi", "default": ["linear", "quadratic"], "group": "Modeller", "choices": [["linear", "Doğrusal"], ["logarithmic", "Logaritmik"], ["inverse", "Ters"], ["quadratic", "İkinci derece"], ["cubic", "Üçüncü derece"], ["compound", "Bileşik"], ["power", "Kuvvet"], ["s", "S"], ["growth", "Büyüme"], ["exponential", "Üstel"], ["logistic", "Lojistik"]]},
+        {"id": "upper", "label": "Lojistik model için üst sınır (u)", "type": "number", "default": 99999, "min": 1e-06, "max": 1000000000000.0, "group": "Modeller"},
+        {"id": "detail", "label": "Her model için ANOVA ve katsayı tabloları", "type": "bool", "default": true, "group": "Çıktı"},
+        {"id": "plot", "label": "Gözlenen noktalar ve uydurulan eğriler grafiği", "type": "bool", "default": true, "group": "Grafikler"}
+      ]
+    },
+    "loglinear": {
+      "title": "Loglineer Model Seçimi (Hiyerarşik)", "help": "2–4 kategorik değişkenin ilişkisini loglineer modellerle inceler: K-yönlü etki testleri, kısmi ilişkiler ve geriye doğru eleme ile final model (SPSS HILOGLINEAR).",
+      "slots": [ { "id": "factors", "label": "Faktörler", "min": 2, "max": 4, "measure": ["nominal","ordinal"] } ],
+      "options": [
+        {"id": "method", "label": "Model seçimi", "type": "enum", "default": "backward", "group": "Model", "choices": [["backward", "Geriye doğru eleme"], ["enter", "Tek adımda gir (belirtilen dereceye kadar tüm etkiler)"]]},
+        {"id": "alpha", "label": "Silme ölçütü (p)", "type": "number", "default": 0.05, "min": 0.001, "max": 0.5, "group": "Model"},
+        {"id": "enter_order", "label": "Tek adımda: en yüksek etki derecesi (faktör sayısı = doymuş model)", "type": "number", "default": 4, "min": 1, "max": 4, "group": "Model"},
+        {"id": "kway", "label": "K-yönlü ve daha yüksek dereceli etki testleri", "type": "bool", "default": true, "group": "Çıktı"},
+        {"id": "partial", "label": "Kısmi ilişki testleri", "type": "bool", "default": true, "group": "Çıktı"},
+        {"id": "steps", "label": "Eleme adımları", "type": "bool", "default": true, "group": "Çıktı"},
+        {"id": "cells", "label": "Gözlenen ve beklenen frekanslar, artıklar", "type": "bool", "default": true, "group": "Çıktı"}
+      ]
+    },
+    "genlin": {
+      "title": "Genelleştirilmiş Doğrusal Modeller", "help": "Normal, Poisson, binom ya da gamma dağılımı ve uygun bağ fonksiyonuyla (ör. Poisson-log, binom-logit) model kurar; SPSS GENLIN tablolarını verir. Kategorik yordayıcılar faktör, sayısal olanlar kovaryat sayılır.",
+      "slots": [ { "id": "dv", "label": "Bağımlı Değişken", "min": 1, "max": 1, "measure": "any" },
+                 { "id": "ivs", "label": "Faktör(ler) ve Kovaryatlar", "min": 1, "max": 30, "measure": "any" },
+                 { "id": "offset", "label": "Offset (isteğe bağlı)", "min": 0, "max": 1, "measure": "scale" } ],
+      "options": [
+        {"id": "dist", "label": "Olasılık dağılımı", "type": "enum", "default": "normal", "group": "Model", "choices": [["normal", "Normal"], ["poisson", "Poisson"], ["binomial", "Binom (iki düzeyli yanıt)"], ["gamma", "Gamma"]]},
+        {"id": "link", "label": "Bağ fonksiyonu", "type": "enum", "default": "auto", "group": "Model", "choices": [["auto", "Dağılıma göre varsayılan (normal: özdeşlik, Poisson: log, binom: logit, gamma: log)"], ["identity", "Özdeşlik"], ["log", "Log"], ["logit", "Logit"], ["probit", "Probit"], ["cloglog", "Tamamlayıcı log-log"], ["inverse", "Ters"]]},
+        {"id": "event", "label": "Binom: modellenen olay", "type": "enum", "default": "last", "group": "Model", "choices": [["last", "Son (yüksek) düzey"], ["first", "İlk (düşük) düzey"]]},
+        {"id": "scale", "label": "Ölçek parametresi", "type": "enum", "default": "auto", "group": "İstatistikler", "choices": [["auto", "Varsayılan (normal/gamma: maks. olabilirlik, Poisson/binom: 1)"], ["ml", "Maksimum olabilirlik"], ["pearson", "Pearson ki-kare / sd"], ["deviance", "Sapma / sd"], ["one", "Sabit 1"]]},
+        {"id": "conf", "label": "Güven düzeyi (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "İstatistikler"},
+        {"id": "expb", "label": "Exp(B) göster (log ve logit bağlarda)", "type": "bool", "default": true, "group": "İstatistikler"},
+        {"id": "save", "label": "Kaydet", "type": "multi", "default": [], "group": "Kaydet", "choices": [["pred", "Tahmin edilen ortalama"], ["linpred", "Doğrusal yordayıcı"], ["resid", "Pearson artığı"]]}
+      ]
+    },
+    "ts_acf": {
+      "title": "Otokorelasyonlar (ACF/PACF)", "help": "Zaman serisinin otokorelasyon ve kısmi otokorelasyon katsayıları, Box-Ljung testi ve grafikleri. Zaman değişkeni yoksa olgu sırası zaman kabul edilir.",
+      "slots": [ { "id": "var", "label": "Zaman Serisi Değişkeni", "min": 1, "max": 1, "measure": "scale" } ],
+      "options": [
+        {"id": "lags", "label": "En çok gecikme sayısı", "type": "number", "default": 16, "min": 1, "max": 100, "group": "Seçenekler"},
+        {"id": "se_method", "label": "Std. hata yöntemi", "type": "enum", "default": "bartlett", "group": "Seçenekler", "choices": [["bartlett", "Bartlett yaklaşımı"], ["independence", "Bağımsızlık modeli (1/√n)"]]},
+        {"id": "pacf", "label": "Kısmi otokorelasyonları (PACF) da göster", "type": "bool", "default": true, "group": "Seçenekler"},
+        {"id": "log", "label": "Doğal logaritma dönüşümü", "type": "bool", "default": false, "group": "Dönüşüm"},
+        {"id": "diff", "label": "Fark derecesi", "type": "number", "default": 0, "min": 0, "max": 3, "group": "Dönüşüm"},
+        {"id": "sdiff", "label": "Mevsimsel fark derecesi", "type": "number", "default": 0, "min": 0, "max": 2, "group": "Dönüşüm"},
+        {"id": "period", "label": "Periyot (mevsim uzunluğu; aylık: 12, üç aylık: 4, yoksa 1)", "type": "number", "default": 1, "min": 1, "max": 366, "group": "Zaman"}
+      ]
+    },
+    "ts_arima": {
+      "title": "ARIMA", "help": "ARIMA(p,d,q)(P,D,Q)s modelini en çok olabilirlikle tahmin eder; parametreler, model uyumu (AIC, BIC, RMSE, MAPE, durağan R²), artıkların Ljung-Box testi ve öngörüler. Zaman değişkeni yoksa olgu sırası zaman kabul edilir.",
+      "slots": [ { "id": "var", "label": "Zaman Serisi Değişkeni", "min": 1, "max": 1, "measure": "scale" } ],
+      "options": [
+        {"id": "p", "label": "AR derecesi (p)", "type": "number", "default": 1, "min": 0, "max": 5, "group": "Model"},
+        {"id": "d", "label": "Fark derecesi (d)", "type": "number", "default": 0, "min": 0, "max": 2, "group": "Model"},
+        {"id": "q", "label": "MA derecesi (q)", "type": "number", "default": 0, "min": 0, "max": 5, "group": "Model"},
+        {"id": "sp", "label": "Mevsimsel AR (P)", "type": "number", "default": 0, "min": 0, "max": 2, "group": "Mevsimsel"},
+        {"id": "sd", "label": "Mevsimsel fark (D)", "type": "number", "default": 0, "min": 0, "max": 1, "group": "Mevsimsel"},
+        {"id": "sq", "label": "Mevsimsel MA (Q)", "type": "number", "default": 0, "min": 0, "max": 2, "group": "Mevsimsel"},
+        {"id": "period", "label": "Periyot (mevsim uzunluğu; aylık: 12, üç aylık: 4, yoksa 1)", "type": "number", "default": 1, "min": 1, "max": 366, "group": "Zaman"},
+        {"id": "const", "label": "Modele sabit (ortalama) ekle (yalnızca d = D = 0 iken)", "type": "bool", "default": true, "group": "Model"},
+        {"id": "method", "label": "Tahmin yöntemi", "type": "enum", "default": "ML", "group": "Model", "choices": [["ML", "Maksimum olabilirlik"], ["CSS-ML", "CSS başlangıcı + maksimum olabilirlik"], ["CSS", "Koşullu en küçük kareler"]]},
+        {"id": "h", "label": "Öngörü ufku (gözlem sayısı)", "type": "number", "default": 10, "min": 0, "max": 200, "group": "Öngörü"},
+        {"id": "conf", "label": "Güven düzeyi (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "Öngörü"},
+        {"id": "lb_lags", "label": "Ljung-Box gecikme sayısı", "type": "number", "default": 16, "min": 1, "max": 60, "group": "İstatistikler"},
+        {"id": "plots", "label": "Grafikler (gözlenen/uyum/öngörü, artık ACF)", "type": "bool", "default": true, "group": "Grafikler"},
+        {"id": "save", "label": "Uyum değerlerini ve artıkları kaydet", "type": "bool", "default": false, "group": "Kaydet"}
+      ]
+    },
+    "ts_expsmooth": {
+      "title": "Üstel Düzeltme", "help": "Basit, Holt (doğrusal eğilim) ve Holt-Winters (toplamsal/çarpımsal mevsimsel) üstel düzeltme; parametreler en küçük SSE ile tahmin edilir, öngörü ve güven aralığı verilir.",
+      "slots": [ { "id": "var", "label": "Zaman Serisi Değişkeni", "min": 1, "max": 1, "measure": "scale" } ],
+      "options": [
+        {"id": "type", "label": "Model", "type": "enum", "default": "simple", "group": "Model", "choices": [["simple", "Basit"], ["holt", "Holt (doğrusal eğilim)"], ["hw_add", "Holt-Winters toplamsal"], ["hw_mult", "Holt-Winters çarpımsal"]]},
+        {"id": "period", "label": "Periyot (mevsimsel modeller için en az 2; aylık: 12, üç aylık: 4)", "type": "number", "default": 1, "min": 1, "max": 366, "group": "Zaman"},
+        {"id": "h", "label": "Öngörü ufku (gözlem sayısı)", "type": "number", "default": 6, "min": 0, "max": 200, "group": "Öngörü"},
+        {"id": "conf", "label": "Güven düzeyi (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "Öngörü"},
+        {"id": "lb_lags", "label": "Ljung-Box gecikme sayısı", "type": "number", "default": 16, "min": 1, "max": 60, "group": "İstatistikler"},
+        {"id": "plots", "label": "Grafik (gözlenen/düzeltilmiş/öngörü)", "type": "bool", "default": true, "group": "Grafikler"},
+        {"id": "save", "label": "Uyum değerlerini ve artıkları kaydet", "type": "bool", "default": false, "group": "Kaydet"}
+      ]
+    },
+    "ts_decompose": {
+      "title": "Mevsimsel Ayrıştırma", "help": "Seriyi trend-döngü, mevsimsel ve düzensiz bileşenlere ayırır (toplamsal ya da çarpımsal); mevsimsel faktörler tablosu ve bileşen grafikleri verir. En az iki tam periyot gerekir.",
+      "slots": [ { "id": "var", "label": "Zaman Serisi Değişkeni", "min": 1, "max": 1, "measure": "scale" } ],
+      "options": [
+        {"id": "type", "label": "Model", "type": "enum", "default": "additive", "group": "Model", "choices": [["additive", "Toplamsal"], ["multiplicative", "Çarpımsal"]]},
+        {"id": "period", "label": "Periyot (mevsim uzunluğu; aylık: 12, üç aylık: 4)", "type": "number", "default": 12, "min": 1, "max": 366, "group": "Zaman"},
+        {"id": "plots", "label": "Bileşen grafikleri", "type": "bool", "default": true, "group": "Grafikler"},
+        {"id": "save", "label": "Bileşenleri yeni değişken olarak kaydet (SAF, SAS, STC, ERR)", "type": "bool", "default": false, "group": "Kaydet"}
+      ]
+    },
+    "custom_tables": {
+      "title": "Özel Tablolar (sade)", "help": "Bir ya da iki katmanlı satır değişkeni (iç içe), isteğe bağlı sütun değişkeni ve isteğe bağlı özet değişkeniyle tek bir SPSS benzeri tablo: hücrede N, yüzdeler, ortalama, std. sapma, ortanca.",
+      "slots": [ { "id": "rows", "label": "Satırlar (1–2 katman)", "min": 1, "max": 2, "measure": ["nominal","ordinal"] },
+                 { "id": "col", "label": "Sütun (isteğe bağlı)", "min": 0, "max": 1, "measure": ["nominal","ordinal"] },
+                 { "id": "summary", "label": "Özet Değişkeni (ortalama/SS/ortanca için)", "min": 0, "max": 1, "measure": "scale" } ],
+      "options": [
+        {"id": "stats", "label": "Hücre istatistikleri", "type": "multi", "default": ["n", "col_pct"], "group": "Hücreler", "choices": [["n", "N"], ["row_pct", "Satır %"], ["col_pct", "Sütun %"], ["total_pct", "Toplam %"], ["mean", "Ortalama (özet değişkeni)"], ["sd", "Std. sapma (özet değişkeni)"], ["median", "Ortanca (özet değişkeni)"]]},
+        {"id": "totals", "label": "Toplam satırı ve sütunu", "type": "bool", "default": true, "group": "Hücreler"}
+      ]
+    },
     "reliability": {
       "title": "Güvenilirlik Analizi", "help": "Bir ölçeğin maddelerinin iç tutarlılığı (Cronbach alfa).",
       "slots": [ { "id": "items", "label": "Maddeler", "min": 2, "max": 100, "measure": ["scale","ordinal"] } ],
@@ -344,6 +469,149 @@
       "title": "Pasta Grafik", "help": "Kategorilerin toplam içindeki payı.",
       "slots": [ { "id": "var", "label": "Değişken", "min": 1, "max": 1, "measure": ["nominal","ordinal"] } ],
       "options": []
+    },
+    "graph_errorbar": {
+      "title": "Hata Çubuğu", "help": "Her kategorinin ortalamasını ve belirsizliğini (güven aralığı, standart hata ya da standart sapma) gösterir.",
+      "slots": [ { "id": "x", "label": "Kategori Ekseni", "min": 1, "max": 1, "measure": ["nominal","ordinal"] }, { "id": "y", "label": "Değer", "min": 1, "max": 1, "measure": "scale" }, { "id": "group", "label": "Ayrı seriler (isteğe bağlı)", "min": 0, "max": 1, "measure": ["nominal","ordinal"] } ],
+      "options": [
+        { "id": "stat", "label": "Çubuklar", "type": "enum", "default": "ci", "group": "Çubuk", "choices": [ ["ci","Ortalama ± güven aralığı"], ["se","Ortalama ± k × standart hata"], ["sd","Ortalama ± k × standart sapma"] ] },
+        { "id": "level", "label": "Güven düzeyi (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "Çubuk" },
+        { "id": "mult", "label": "Çarpan k (SH ve SS için)", "type": "number", "default": 2, "min": 0.1, "max": 10, "group": "Çubuk" }
+      ]
+    },
+    "graph_scattermatrix": {
+      "title": "Matris Saçılım", "help": "Birkaç sayısal değişkenin tüm ikili ilişkilerini tek grafikte gösterir (en çok 6 değişken).",
+      "slots": [ { "id": "vars", "label": "Matris Değişkenleri", "min": 2, "max": 6, "measure": "scale" } ],
+      "options": []
+    },
+    "graph_qq": {
+      "title": "Q-Q / P-P Grafiği", "help": "Bir değişkenin seçilen dağılıma uyup uymadığını görsel olarak sınar. Noktalar çizgi (Q-Q) ya da köşegen (P-P) üzerindeyse dağılım uygundur.",
+      "slots": [ { "id": "vars", "label": "Değişkenler", "min": 1, "max": 10, "measure": "scale" } ],
+      "options": [
+        { "id": "type", "label": "Grafik türü", "type": "enum", "default": "qq", "group": "Grafik", "choices": [ ["qq","Q-Q (kuantil)"], ["pp","P-P (olasılık)"] ] },
+        { "id": "dist", "label": "Sınanan dağılım", "type": "enum", "default": "normal", "group": "Grafik", "choices": [ ["normal","Normal"], ["exponential","Üstel"], ["uniform","Düzgün"] ] },
+        { "id": "detrend", "label": "Eğilimden arındırılmış (sapma) grafiği", "type": "bool", "default": false, "group": "Grafik" },
+        { "id": "prop", "label": "Oran tahmini", "type": "enum", "default": "ppoints", "group": "Gelişmiş", "choices": [ ["ppoints","R qqnorm (ppoints)"], ["blom","Blom (SPSS varsayılanı)"], ["rankit","Rankit"], ["tukey","Tukey"], ["vdw","van der Waerden"] ] }
+      ]
+    },
+    "kmeans": {
+      "title": "K-Ortalamalar Kümeleme", "help": "Gözlemleri, değişkenlerdeki benzerliklerine göre önceden belirlenen sayıda (k) gruba ayırır. Büyük veri kümeleri için hızlıdır.",
+      "slots": [ { "id": "vars", "label": "Değişkenler", "min": 1, "max": 50, "measure": "scale" },
+                 { "id": "labels", "label": "Gözlemleri Etiketle (isteğe bağlı)", "min": 0, "max": 1, "measure": "any" } ],
+      "options": [
+        { "id": "k", "label": "Küme sayısı", "type": "number", "default": 3, "min": 2, "max": 50, "group": "Küme" },
+        { "id": "init", "label": "Başlangıç merkezleri", "type": "enum", "default": "spss", "group": "Küme", "choices": [ ["spss","SPSS yöntemi (ilk k gözlem, uzak gözlemlerle değiştirilir)"], ["first","İlk k farklı gözlem"], ["random","Rasgele (tohumlu)"] ] },
+        { "id": "seed", "label": "Rasgele tohum (yalnızca 'Rasgele' için)", "type": "number", "default": 1, "group": "Küme" },
+        { "id": "standardize", "label": "Standartlaştırma", "type": "enum", "default": "none", "group": "Küme", "choices": [ ["none","Yok (ham değerler)"], ["z","z puanı (değişkenleri aynı ölçeğe getir)"] ] },
+        { "id": "maxit", "label": "En çok yineleme", "type": "number", "default": 10, "min": 1, "max": 1000, "group": "Yineleme" },
+        { "id": "conv", "label": "Yakınsama ölçütü (başlangıç merkezleri arası en küçük uzaklığın oranı)", "type": "number", "default": 0, "min": 0, "max": 1, "group": "Yineleme" },
+        { "id": "membership", "label": "Küme üyeliği tablosu (en çok 200 gözlem)", "type": "bool", "default": false, "group": "Çıktı" },
+        { "id": "plot", "label": "Dağılım grafiği (ilk iki değişken)", "type": "bool", "default": true, "group": "Çıktı" },
+        { "id": "save", "label": "Veriye kaydet", "type": "multi", "default": [], "group": "Kaydet", "choices": [ ["cluster","Küme üyeliği"], ["dist","Küme merkezine uzaklık"] ] }
+      ]
+    },
+    "hcluster": {
+      "title": "Hiyerarşik Kümeleme", "help": "Gözlemleri en benzer olanları adım adım birleştirerek kümeler; sonuç dendrogram ve birleşme çizelgesiyle gösterilir. Küçük/orta veri için (en çok 1500 gözlem).",
+      "slots": [ { "id": "vars", "label": "Değişkenler", "min": 1, "max": 50, "measure": "scale" },
+                 { "id": "labels", "label": "Gözlemleri Etiketle (isteğe bağlı)", "min": 0, "max": 1, "measure": "any" } ],
+      "options": [
+        { "id": "link", "label": "Küme yöntemi (bağlantı)", "type": "enum", "default": "average", "group": "Yöntem", "choices": [ ["average","Gruplar arası bağlantı (ortalama)"], ["single","Tek bağlantı (en yakın komşu)"], ["complete","Tam bağlantı (en uzak komşu)"], ["ward","Ward yöntemi"], ["centroid","Merkez (centroid) bağlantısı"], ["median","Medyan bağlantısı"] ] },
+        { "id": "measure", "label": "Uzaklık ölçüsü", "type": "enum", "default": "sqeuclid", "group": "Yöntem", "choices": [ ["sqeuclid","Kare Öklid uzaklığı (SPSS varsayılanı)"], ["euclid","Öklid uzaklığı"], ["manhattan","Manhattan (blok) uzaklığı"], ["pearson","Pearson korelasyonu (1 - r)"] ] },
+        { "id": "standardize", "label": "Standartlaştırma", "type": "enum", "default": "none", "group": "Yöntem", "choices": [ ["none","Yok"], ["z","z puanı"] ] },
+        { "id": "members", "label": "Küme üyeliği", "type": "enum", "default": "single", "group": "Küme Üyeliği", "choices": [ ["none","Yok"], ["single","Tek çözüm"], ["range","Çözüm aralığı"] ] },
+        { "id": "k1", "label": "Küme sayısı (tek çözüm) / en az küme sayısı (aralık)", "type": "number", "default": 3, "min": 2, "max": 200, "group": "Küme Üyeliği" },
+        { "id": "k2", "label": "En çok küme sayısı (aralık için)", "type": "number", "default": 4, "min": 2, "max": 200, "group": "Küme Üyeliği" },
+        { "id": "save", "label": "Küme üyeliğini veriye kaydet", "type": "bool", "default": false, "group": "Kaydet" },
+        { "id": "proximity", "label": "Yakınlık matrisi (en çok 30 gözlem)", "type": "bool", "default": false, "group": "Çıktı" },
+        { "id": "dendrogram", "label": "Dendrogram", "type": "bool", "default": true, "group": "Çıktı" }
+      ]
+    },
+    "discrim": {
+      "title": "Ayırma (Diskriminant) Analizi", "help": "Gözlemleri bilinen gruplara en iyi ayıran değişken bileşimlerini (ayırma fonksiyonlarını) bulur ve yeni gözlemleri sınıflandırır.",
+      "slots": [ { "id": "group", "label": "Gruplama Değişkeni", "min": 1, "max": 1, "measure": "any" },
+                 { "id": "vars", "label": "Bağımsız Değişkenler", "min": 1, "max": 30, "measure": "scale" } ],
+      "options": [
+        { "id": "prior", "label": "Önsel olasılıklar", "type": "enum", "default": "equal", "group": "Sınıflandırma", "choices": [ ["equal","Tüm gruplar eşit"], ["size","Grup büyüklüklerinden hesapla"] ] },
+        { "id": "group_stats", "label": "Grup istatistikleri (ortalama, std. sapma)", "type": "bool", "default": true, "group": "İstatistikler" },
+        { "id": "box", "label": "Box M testi", "type": "bool", "default": true, "group": "İstatistikler" },
+        { "id": "unstd", "label": "Standartlaştırılmamış fonksiyon katsayıları", "type": "bool", "default": true, "group": "İstatistikler" },
+        { "id": "fisher", "label": "Fisher sınıflandırma fonksiyonu katsayıları", "type": "bool", "default": true, "group": "İstatistikler" },
+        { "id": "loo", "label": "Çapraz geçerlilik (leave-one-out)", "type": "bool", "default": true, "group": "Sınıflandırma" },
+        { "id": "plot", "label": "Ayırma skorları grafiği (en az 2 fonksiyon)", "type": "bool", "default": true, "group": "Grafikler" },
+        { "id": "save", "label": "Veriye kaydet", "type": "multi", "default": [], "group": "Kaydet", "choices": [ ["pred","Öngörülen grup"], ["scores","Ayırma skorları"], ["probs","Sonsal grup olasılıkları"] ] }
+      ]
+    },
+    "manova": {
+      "title": "Çok Değişkenli (MANOVA)", "help": "Birden fazla bağımlı değişkenin gruplara göre birlikte farklı olup olmadığını sınar (Pillai, Wilks, Hotelling, Roy). Box M ve Levene varsayım testleri dahil.",
+      "slots": [ { "id": "dvs", "label": "Bağımlı Değişkenler", "min": 2, "max": 20, "measure": "scale" },
+                 { "id": "factors", "label": "Sabit Faktör(ler)", "min": 1, "max": 4, "measure": ["nominal","ordinal"] },
+                 { "id": "covariates", "label": "Ortak Değişken(ler) (isteğe bağlı)", "min": 0, "max": 5, "measure": "scale" } ],
+      "options": [
+        { "id": "interactions", "label": "Tam faktöriyel model (tüm etkileşimler)", "type": "bool", "default": true, "group": "Model" },
+        { "id": "report", "label": "Raporlama cümlesinde kullanılacak test", "type": "enum", "default": "wilks", "group": "Model", "choices": [ ["wilks","Wilks Lambda"], ["pillai","Pillai izi"], ["hotelling","Hotelling izi"], ["roy","Roy en büyük kökü"] ] },
+        { "id": "descriptives", "label": "Betimsel istatistikler", "type": "bool", "default": true, "group": "Seçenekler" },
+        { "id": "effect", "label": "Kısmi eta kare", "type": "bool", "default": true, "group": "Seçenekler" },
+        { "id": "homogeneity", "label": "Box M ve Levene testleri", "type": "bool", "default": true, "group": "Seçenekler" }
+      ]
+    },
+    "cancor": {
+      "title": "Kanonik Korelasyon", "help": "İki değişken kümesi arasındaki ilişkiyi, her kümeden türetilen doğrusal bileşimlerin (kanonik değişkenlerin) korelasyonlarıyla inceler.",
+      "slots": [ { "id": "set1", "label": "1. Küme (ör. bağımsız değişkenler)", "min": 1, "max": 15, "measure": "scale" },
+                 { "id": "set2", "label": "2. Küme (ör. bağımlı değişkenler)", "min": 1, "max": 15, "measure": "scale" } ],
+      "options": [
+        { "id": "plot", "label": "İlk kanonik değişken çifti grafiği", "type": "bool", "default": true, "group": "Grafikler" },
+        { "id": "save", "label": "Kanonik değişken skorlarını veriye kaydet", "type": "bool", "default": false, "group": "Kaydet" }
+      ]
+    },
+    "km": {
+      "title": "Kaplan-Meier", "help": "Olayın (ölüm, arıza vb.) gerçekleşmesine kadar geçen süre için sağkalım eğrisini tahmin eder; sansürlü gözlemleri doğru işler. Faktör verilirse log-rank ile gruplar karşılaştırılır.",
+      "slots": [ { "id": "time", "label": "Süre", "min": 1, "max": 1, "measure": "scale" },
+                 { "id": "status", "label": "Durum", "min": 1, "max": 1, "measure": "any" },
+                 { "id": "factor", "label": "Faktör (isteğe bağlı)", "min": 0, "max": 1, "measure": ["nominal","ordinal"] } ],
+      "options": [
+        { "id": "event", "label": "Olay değeri (durum değişkeninde olayı gösteren değer; birden fazlaysa virgülle)", "type": "text", "default": "1", "group": "Durum" },
+        { "id": "table", "label": "Sağkalım tablosu", "type": "bool", "default": true, "group": "Çıktı" },
+        { "id": "conf", "label": "Güven aralığı (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "Çıktı" },
+        { "id": "pairwise", "label": "İkili karşılaştırmalar (faktörün 2'den fazla düzeyi varsa)", "type": "bool", "default": false, "group": "Karşılaştırma" },
+        { "id": "plot", "label": "Grafik", "type": "enum", "default": "survival", "group": "Grafikler", "choices": [ ["survival","Sağkalım fonksiyonu"], ["onems","1 - Sağkalım (birikimli olay)"], ["hazard","Kümülatif hazard"], ["none","Yok"] ] }
+      ]
+    },
+    "cox": {
+      "title": "Cox Regresyonu", "help": "Olaya kadar geçen sürenin birden çok ortak değişkenle ilişkisini (orantılı hazlar modeli) tahmin eder; Exp(B) hazard oranını verir.",
+      "slots": [ { "id": "time", "label": "Süre", "min": 1, "max": 1, "measure": "scale" },
+                 { "id": "status", "label": "Durum", "min": 1, "max": 1, "measure": "any" },
+                 { "id": "covariates", "label": "Ortak Değişkenler (kategorikler gösterge değişkene çevrilir)", "min": 1, "max": 20, "measure": "any" } ],
+      "options": [
+        { "id": "event", "label": "Olay değeri (birden fazlaysa virgülle)", "type": "text", "default": "1", "group": "Durum" },
+        { "id": "ties", "label": "Bağ (eşit süre) düzeltmesi", "type": "enum", "default": "breslow", "group": "Model", "choices": [ ["breslow","Breslow (SPSS varsayılanı)"], ["efron","Efron"] ] },
+        { "id": "ref", "label": "Kategorik değişkenlerde referans kategori", "type": "enum", "default": "last", "group": "Model", "choices": [ ["last","Son kategori (SPSS varsayılanı)"], ["first","İlk kategori"] ] },
+        { "id": "conf", "label": "Exp(B) için güven aralığı (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "Seçenekler" },
+        { "id": "plot", "label": "Ortalama ortak değişken değerlerinde sağkalım eğrisi", "type": "bool", "default": false, "group": "Grafikler" }
+      ]
+    },
+    "lifetable": {
+      "title": "Yaşam Tabloları", "help": "Süreleri eşit genişlikte aralıklara bölerek aktüeryal (yaşam tablosu) yöntemiyle sağkalım, yoğunluk ve hazard tahmin eder. Çok sayıda gözlem ve gruplanmış süreler için uygundur.",
+      "slots": [ { "id": "time", "label": "Süre", "min": 1, "max": 1, "measure": "scale" },
+                 { "id": "status", "label": "Durum (boşsa tüm gözlemler olay)", "min": 0, "max": 1, "measure": "any" },
+                 { "id": "factor", "label": "Faktör (isteğe bağlı)", "min": 0, "max": 1, "measure": ["nominal","ordinal"] } ],
+      "options": [
+        { "id": "width", "label": "Aralık genişliği (süre birimiyle)", "type": "number", "default": 1, "min": 0.000001, "group": "Aralıklar" },
+        { "id": "event", "label": "Olay değeri (birden fazlaysa virgülle)", "type": "text", "default": "1", "group": "Durum" },
+        { "id": "plot", "label": "Grafik", "type": "enum", "default": "survival", "group": "Grafikler", "choices": [ ["survival","Sağkalım fonksiyonu"], ["hazard","Hazard fonksiyonu"], ["density","Olasılık yoğunluğu"], ["none","Yok"] ] }
+      ]
+    },
+    "qc_charts": {
+      "title": "Kontrol Kartları", "help": "Bir sürecin kontrol altında olup olmadığını izler: ölçümler için X̄-R, X̄-S, I-MR; sayımlar için p, np, c, u kartları. Kontrol dışı noktaları ve Western Electric kurallarını bildirir.",
+      "slots": [ { "id": "var", "label": "Değişken (ölçüm ya da sayım)", "min": 1, "max": 1, "measure": "scale" },
+                 { "id": "subgroup", "label": "Alt grup değişkeni (X̄ kartları için; boşsa sabit büyüklük)", "min": 0, "max": 1, "measure": "any" },
+                 { "id": "size", "label": "Alt grup büyüklüğü değişkeni (p, np, u kartları için; boşsa sabit büyüklük)", "min": 0, "max": 1, "measure": "scale" } ],
+      "options": [
+        { "id": "type", "label": "Kart türü", "type": "enum", "default": "xbar_r", "group": "Kart", "choices": [ ["xbar_r","X̄-R (ortalama ve aralık)"], ["xbar_s","X̄-S (ortalama ve std. sapma)"], ["imr","I-MR (bireysel ve hareketli aralık)"], ["p","p (kusurlu oranı)"], ["np","np (kusurlu sayısı)"], ["c","c (kusur sayısı)"], ["u","u (birim başına kusur)"] ] },
+        { "id": "subgroup_size", "label": "Sabit alt grup büyüklüğü (alt grup/büyüklük değişkeni yoksa)", "type": "number", "default": 5, "min": 1, "max": 1000, "group": "Kart" },
+        { "id": "sigma", "label": "Kontrol sınırı genişliği (sigma)", "type": "number", "default": 3, "min": 0.5, "max": 6, "group": "Kart" },
+        { "id": "we_rules", "label": "Western Electric kurallarının tümü (2, 3, 4)", "type": "bool", "default": false, "group": "Kurallar" },
+        { "id": "points_table", "label": "Alt grup değer tabloları (en çok 60 nokta)", "type": "bool", "default": true, "group": "Çıktı" }
+      ]
     }
   }
 }

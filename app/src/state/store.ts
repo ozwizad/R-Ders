@@ -4,10 +4,13 @@ import type { AnalysisOptions, Dataset, EngineStatus, LessonPack, OutputItem } f
 export type Sel = { kind: 'cell'; row: number; col: number } | { kind: 'row'; row: number } | { kind: 'col'; col: number } | null;
 export type DialogState =
   | { kind: 'analysis'; id: string; init?: AnalysisOptions }
-  | { kind: 'lessonlist' } | { kind: 'lessoneditor' }
+  | { kind: 'chartbuilder' }
+  | { kind: 'lessonlist' } | { kind: 'lessoneditor' } | { kind: 'lessonprint' }
   | { kind: 'compute' } | { kind: 'recode'; same: boolean } | { kind: 'filter' } | { kind: 'sort' } | { kind: 'random' }
   | { kind: 'wizard' } | { kind: 'shortcuts' } | { kind: 'about' } | { kind: 'help'; id: string }
   | { kind: 'valuelabels'; col: number } | { kind: 'missing'; col: number }
+  | { kind: 'weight' } | { kind: 'split' } | { kind: 'restructure' } | { kind: 'aggregate' } | { kind: 'transpose' } | { kind: 'duplicates' }
+  | { kind: 'defprops' } | { kind: 'tableentry' } | { kind: 'rank' } | { kind: 'binning' }
   | null;
 export interface Toast { id: number; text: string; tone: 'info' | 'ok' | 'warn' | 'error' }
 export interface DialogMemory { slots: Record<string, string[]>; opts: AnalysisOptions }

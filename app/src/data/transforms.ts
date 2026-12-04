@@ -5,6 +5,7 @@ import { checkCells } from './limits.ts';
 import { compileExpression, ExprError, type Val } from './expr.ts';
 import { defaultVariable, makeVarName, uniqueName, validateVarName } from './names.ts';
 import { guessMeasure } from './text.ts';
+import { dropRefs, renameRefs } from './refs.ts';
 
 export class DataError extends Error {
   constructor(message: string) {
@@ -260,7 +261,7 @@ export function insertVariable(ds: Dataset, index: number, spec: Partial<Variabl
 
 export function deleteVariable(ds: Dataset, index: number): Dataset {
   if (!Number.isInteger(index) || index < 0 || index >= ds.variables.length) throw new DataError('Geçersiz değişken sırası.');
-  return { ...ds, variables: ds.variables.filter((_, i) => i !== index), rows: ds.rows.map((r) => r.filter((_, i) => i !== index)) };
+  return dropRefs({ ...ds, variables: ds.variables.filter((_, i) => i !== index), rows: ds.rows.map((r) => r.filter((_, i) => i !== index)) }, ds.variables[index].name);
 }
 
 /** Değişken özelliklerini günceller (Değişken Görünümü). Ad değişirse doğrulanır; tür değişirse veri dönüştürülür. */
@@ -288,7 +289,10 @@ export function updateVariable(ds: Dataset, index: number, patch: Partial<Variab
   }
   const variables = ds.variables.slice();
   variables[index] = nv;
-  return { ...ds, variables, rows };
+  let out: Dataset = renameRefs({ ...ds, variables, rows }, old.name, nv.name);
+  // ağırlık değişkeni artık metinse ağırlık kapanır (sayısal olmalı)
+  if (out.weightVar === nv.name && nv.type !== 'numeric') { const { weightVar: _w, ...rest } = out; void _w; out = rest; }
+  return out;
 }
 
 export function insertCase(ds: Dataset, index: number): Dataset {

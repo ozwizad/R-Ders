@@ -56,7 +56,8 @@ export function prepareTransfer(ds: Dataset): PreparedData {
     const raw: (number | string | null)[] = new Array(nrow);
     for (let i = 0; i < nrow; i++) raw[i] = cleanCell(v, ds.rows[i]?.[j]);
 
-    const treatAsNumber = v.type === 'numeric' && v.measure === 'scale';
+    // Ağırlık değişkeni ölçeği ne olursa olsun sayısal gider (R tarafında round(w) ile satır çoğaltılır).
+    const treatAsNumber = v.type === 'numeric' && (v.measure === 'scale' || v.name === ds.weightVar);
     if (treatAsNumber) {
       return { name: v.name, kind: 'numeric', values: raw.map((x) => (typeof x === 'number' ? x : null)), levels: [] };
     }

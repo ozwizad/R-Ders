@@ -3,6 +3,7 @@
 import type { AnalysisOptions, AnalysisResult, Catalog, Dataset, RError, RResult } from '../types.ts';
 import { prepareTransfer, sendPrepared, R_MAKE_DF, cleanOpts, type WebRLike } from './transfer.ts';
 import { validateRun } from './validate.ts';
+import { dataPrepOpts } from '../../data/refs.ts';
 
 export interface WebRFull extends WebRLike {
   FS: { mkdir(p: string): Promise<unknown>; writeFile(p: string, d: Uint8Array): Promise<unknown> };
@@ -161,7 +162,8 @@ export class RCore {
       try {
         const { webR } = this;
         await webR.objs.globalEnv.bind('.rders_id', await new webR.RCharacter([id]));
-        const clean = cleanOpts(v.opts);
+        // Olguları Ağırlıklandır / Dosyayı Böl: kullanıcı seçeneklerinden SONRA, doğrulamadan sonra eklenir (yalnızca motor ekler; paketlerden gelemez)
+        const clean = cleanOpts({ ...v.opts, ...dataPrepOpts(this.data) });
         if (Object.keys(clean).length) await webR.objs.globalEnv.bind('.rders_opts', await new webR.RList(clean));
         else await webR.evalRVoid('.rders_opts <- list()');
         const text = await webR.evalRString('rders_run(.rders_id, .rders_data, .rders_opts)');

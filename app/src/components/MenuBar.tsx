@@ -62,6 +62,7 @@ export function MenuBar() {
         <Item disabled={!has} onSelect={saveProject}>Farklı kaydet…</Item>
         <Sep />
         <Item onSelect={() => openDialog({ kind: 'lessoneditor' })}>{hasLesson ? 'Ders Paketini Düzenle…' : 'Ders Paketi Oluştur…'}</Item>
+        <Item disabled={!hasLesson} onSelect={() => openDialog({ kind: 'lessonprint' })}>Ders Paketini Yazdır / PDF…</Item>
         <Sep />
         <Sub label="Veriyi dışa aktar" disabled={!has}>
           <Item onSelect={() => exportData('csv')}>CSV (.csv)</Item>
@@ -86,6 +87,17 @@ export function MenuBar() {
         <Item disabled={!has} onSelect={() => openDialog({ kind: 'filter' })}>Gözlem seç / Filtre…</Item>
         {filtered && <Item onSelect={() => doFilter(null)}>Filtreyi kaldır</Item>}
         <Item disabled={!has} onSelect={() => openDialog({ kind: 'random' })}>Rastgele örneklem…</Item>
+        <Sep />
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'weight' })}>Olguları ağırlıklandır…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'split' })}>Dosyayı böl…</Item>
+        <Sep />
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'restructure' })}>Yeniden yapılandır…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'aggregate' })}>Toplulaştır…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'transpose' })}>Devrik…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'duplicates' })}>Yinelenen olguları bul…</Item>
+        <Sep />
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'defprops' })}>Değişken özelliklerini tanımla…</Item>
+        <Item onSelect={() => openDialog({ kind: 'tableentry' })}>Tablodan veri gir…</Item>
       </>)}
       {menu('Dönüştür', <>
         <Item disabled={!has} onSelect={() => openDialog({ kind: 'compute' })}>Değişken hesapla…</Item>
@@ -93,13 +105,19 @@ export function MenuBar() {
           <Item onSelect={() => openDialog({ kind: 'recode', same: true })}>Aynı değişkenlere…</Item>
           <Item onSelect={() => openDialog({ kind: 'recode', same: false })}>Farklı değişkenlere…</Item>
         </Sub>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'rank' })}>Olguları sırala…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'binning' })}>Görsel gruplama…</Item>
       </>)}
       {menu('Analiz', <>
         {catalog.menus.filter((m) => m.id !== 'grafik').map((m) => (
           <Sub key={m.id} label={m.label} disabled={!has}>{analysisItems(m.items)}</Sub>
         ))}
       </>)}
-      {menu('Grafikler', <>{analysisItems(catalog.menus.find((m) => m.id === 'grafik')?.items ?? [])}</>)}
+      {menu('Grafikler', <>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'chartbuilder' })}>Grafik Oluşturucu…</Item>
+        <Sep />
+        {analysisItems(catalog.menus.find((m) => m.id === 'grafik')?.items ?? [])}
+      </>)}
       {menu('Yardım', <>
         <Item onSelect={() => openDialog({ kind: 'wizard' })}>Hangi testi seçmeliyim?</Item>
         <Item onSelect={() => openDialog({ kind: 'shortcuts' })}>Kısayollar</Item>

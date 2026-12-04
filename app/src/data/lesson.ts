@@ -1,6 +1,6 @@
 // Ders paketi (.rders, format "rders-ders"): katı doğrulama (docs/ders-paketi.md, K25).
 // Paket güvenilmeyen girdidir: hiçbir şey çalıştırılmaz; rCode yalnızca gösterilir; tüm metin düz metindir.
-import type { AnalysisOptions, Catalog, Dataset, LessonIndexEntry, LessonItem, LessonPack, LessonStep, ProjectFile } from '../engine/types.ts';
+import type { AnalysisOptions, Catalog, Dataset, LessonCheck, LessonIndexEntry, LessonItem, LessonPack, LessonStep, ProjectFile } from '../engine/types.ts';
 import katalog from '../generated/katalog.json';
 import { ImportError, MAX_CELLS, MAX_PROJECT_BYTES } from './limits.ts';
 import { validateVarName } from './names.ts';
@@ -13,6 +13,7 @@ export class LessonError extends ImportError {}
 export const LESSON_LIMITS = {
   items: 200, steps: 30, datasets: 50, notes: 30, rCode: 30, expected: 100,
   title: 300, section: 200, description: 3000, text: 20_000, step: 2000, note: 5000, hyp: 2000,
+  check: 50, checkKey: 200, checkValue: 1e12, checkTol: 1e6,
   codeTitle: 200, code: 200_000, expLabel: 300, expValue: 1000, answer: 20_000, label: 100, textOpt: 1000, optList: 1000,
 } as const;
 const ID_RE = /^[a-z0-9_]{1,40}$/;
@@ -130,7 +131,7 @@ function validateInner(x: unknown, cat: Catalog): LessonLoad {
   const items: LessonItem[] = rawItems.map((ri, i) => {
     const path = `items[${i}]`;
     const o = obj(ri, path);
-    onlyKeys(o, ['id', 'kind', 'title', 'section', 'text', 'hypotheses', 'alpha', 'dataset', 'steps', 'rCode', 'notes', 'expected', 'answer'], path);
+    onlyKeys(o, ['id', 'kind', 'title', 'section', 'text', 'hypotheses', 'alpha', 'dataset', 'steps', 'rCode', 'notes', 'expected', 'check', 'answer'], path);
     const id = str(o.id, `${path}.id`, 40);
     if (!ID_RE.test(id)) fail(`${path}.id`, 'yalnızca [a-z0-9_] ve en çok 40 karakter olabilir');
     if (ids.has(id)) fail(`${path}.id`, `"${id}" tekrarlanıyor`);
@@ -199,6 +200,35 @@ function validateInner(x: unknown, cat: Catalog): LessonLoad {
         onlyKeys(eo, ['label', 'value'], ep);
         return { label: str(eo.label, `${ep}.label`, L.expLabel), value: str(eo.value, `${ep}.value`, L.expValue) };
       });
+    }
+    if (o.check !== undefined) {
+      const list: LessonCheck[] = [];
+      arr(o.check, `${path}.check`, L.check).forEach((c, k) => {
+        const cp = `${path}.check[${k}]`;
+        const co = obj(c, cp);
+        onlyKeys(co, ['analysis', 'table', 'row', 'column', 'value', 'tol', 'label'], cp);
+        const analysis = str(co.analysis, `${cp}.analysis`, 60);
+        const column = str(co.column, `${cp}.column`, L.checkKey);
+        if (!column.trim()) fail(`${cp}.column`, 'boş olamaz');
+        const label = str(co.label, `${cp}.label`, L.expLabel);
+        if (!label.trim()) fail(`${cp}.label`, 'boş olamaz');
+        const value = num(co.value, `${cp}.value`);
+        if (!Number.isFinite(value) || Math.abs(value) > L.checkValue) fail(`${cp}.value`, `sonlu bir sayı olmalı (|değer| ≤ ${L.checkValue})`);
+        const ck: LessonCheck = { analysis, column, value, label };
+        const table = optStr(co.table, `${cp}.table`, L.checkKey);
+        if (table !== undefined && table.trim()) ck.table = table;
+        const row = optStr(co.row, `${cp}.row`, L.checkKey);
+        if (row !== undefined && row.trim()) ck.row = row;
+        if (co.tol !== undefined) {
+          const tol = num(co.tol, `${cp}.tol`);
+          if (!Number.isFinite(tol) || tol < 0 || tol > L.checkTol) fail(`${cp}.tol`, `0 ile ${L.checkTol} arasında olmalı`);
+          ck.tol = tol;
+        }
+        // Katalogda olmayan analiz: kontrol atılır, paket yine açılır (action ile aynı kural).
+        if (!has(cat.analyses, analysis)) { warnings.push(`"${item.title.slice(0, 60)}" ${k + 1}. kontrol: analiz "${analysis.slice(0, 60)}" katalogda yok; kontrol kaldırıldı.`); return; }
+        list.push(ck);
+      });
+      if (list.length) item.check = list;
     }
     const answer = optStr(o.answer, `${path}.answer`, L.answer);
     if (answer !== undefined) item.answer = answer;

@@ -6,6 +6,10 @@ import { safeFileName } from '../lib/apa';
 import { getState, lsSet, setState, type DialogState, type Toast } from './store';
 import { MAX_FILE_BYTES } from '../data/limits';
 import { fetchLessonPack, parseRdersFile, saveLesson } from '../data/lesson';
+import { itemAnalyses } from '../data/lessonCheck';
+import { clearProgress, loadProgress, saveProgress } from '../data/lessonProgress';
+import { setSplit, setWeight, wrapRunCode } from '../data/prep';
+import type { OpResult } from '../data/columns';
 import katalog from '../generated/katalog.json';
 import type { Catalog } from '../engine/types';
 
@@ -228,6 +232,34 @@ export function doSort(keys: SortKey[]): string | null {
   try { commit(dataApi.sortCases(ds, keys)); return null; } catch (e) { return errMsg(e); }
 }
 
+// ---------- Veri ajanı: ağırlık, bölme, yeniden yapılandırma vb. (hepsi geri alınabilir) ----------
+/** Bir veri işleminin sonucunu uygular (tek geri al adımı). Hata iletisi ya da null döner. */
+export function applyOp(label: string, run: (ds: Dataset) => OpResult): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try {
+    const r = run(ds);
+    commit(r.dataset);
+    setState({ sel: null });
+    toast(r.note ? `${label}: ${r.note}` : `${label} tamamlandı.`, 'ok', 6000);
+    return null;
+  } catch (e) { return errMsg(e); }
+}
+/** Üretilen R kodunu düzenleyiciye yapıştırır (çalıştırmaz). */
+export function pasteOpCode(code: string) { pasteCode(code); toast('Kod düzenleyiciye yapıştırıldı.', 'ok'); }
+export function doWeight(name: string | null): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try { commit(setWeight(ds, name)); toast(name === null ? 'Ağırlıklandırma kapatıldı.' : `Olgular "${name}" değişkenine göre ağırlıklandırıldı.`, 'ok'); return null; } catch (e) { return errMsg(e); }
+}
+export function doSplit(spec: { vars: string[]; mode: 'organize' | 'compare' } | null): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try { commit(setSplit(ds, spec)); toast(spec === null ? 'Dosya bölme kapatıldı.' : `Dosya bölündü: ${spec.vars.join(', ')}.`, 'ok'); return null; } catch (e) { return errMsg(e); }
+}
+/** Tablodan Veri Gir: veri yoksa yeni veri kümesi olur, varsa onun yerine geçer (geri alınabilir). */
+export function adoptDataset(label: string, r: OpResult): void {
+  if (getState().dataset) { commit(r.dataset); setState({ sel: null, dataTab: 'data' }); } else replaceDataset(r.dataset);
+  toast(r.note ? `${label}: ${r.note}` : `${label} tamamlandı.`, 'ok', 6000);
+}
+
 // ---------- Analiz ----------
 let runToken = 0;
 function newItem(partial: Omit<OutputItem, 'id' | 'createdAt'>): OutputItem {
@@ -245,7 +277,7 @@ const errResult = (analysis: string, title: string, e: RError): AnalysisResult =
 export function previewCode(id: string, opts: AnalysisOptions): string {
   const ds = getState().dataset;
   if (!ds) return '';
-  try { return generateRunCode(id, opts, ds); } catch (e) { return `# Kod önizlemesi üretilemedi: ${errMsg(e)}`; }
+  try { return wrapRunCode(generateRunCode(id, opts, ds), ds); } catch (e) { return `# Kod önizlemesi üretilemedi: ${errMsg(e)}`; }
 }
 
 export async function runAnalysis(id: string, opts: AnalysisOptions) {
@@ -353,7 +385,7 @@ const errText = errMsg;
 /** Paketi açar: ilk veri kümesini yükler, Ders sekmesini seçer. */
 export function openLesson(pack: LessonPack, warnings: string[], fileName?: string) {
   const firstKey = pack.items.find((i) => i.dataset)?.dataset ?? Object.keys(pack.datasets)[0];
-  setState({ lesson: { pack, warnings, fileName }, lessonItem: null, lessonDone: {} });
+  setState({ lesson: { pack, warnings, fileName }, lessonItem: null, lessonDone: loadProgress(pack.title, pack.items.map((i) => i.id)) });
   if (firstKey) replaceDataset(pack.datasets[firstKey]);
   else if (!getState().dataset) newDataset();
   setState({ dataTab: 'lesson', lessonDs: firstKey ?? null });
@@ -391,7 +423,20 @@ export function markLessonDone(analysisId: string) {
   const { lesson, lessonItem } = getState();
   if (!lesson || !lessonItem) return;
   const item = lesson.pack.items.find((i) => i.id === lessonItem);
-  if (item?.steps.some((st) => st.action?.analysis === analysisId)) setState((s) => ({ lessonDone: { ...s.lessonDone, [lessonItem]: true } }));
+  if (item && itemAnalyses(item).has(analysisId)) {
+    setState((s) => ({ lessonDone: { ...s.lessonDone, [lessonItem]: true } }));
+    saveProgress(lesson.pack.title, getState().lessonDone);
+  }
+}
+
+/** "İlerlemeyi sıfırla": tamamlanma işaretlerini (ve kalıcı kaydı) siler. */
+export function resetLessonProgress() {
+  const { lesson } = getState();
+  if (!lesson) return;
+  if (!window.confirm('Bu ders paketindeki tamamlanma işaretleri silinsin mi?')) return;
+  clearProgress(lesson.pack.title);
+  setState({ lessonDone: {} });
+  toast('İlerleme sıfırlandı.', 'info');
 }
 
 export function lessonAction(analysis: string, opts: AnalysisOptions) { openDialog({ kind: 'analysis', id: analysis, init: opts }); }
@@ -406,7 +451,11 @@ export function saveLessonPack(pack: LessonPack): string | null {
     const blob = saveLesson(pack);
     downloadBlob(blob, `${safeFileName(pack.title, 'ders-paketi')}.rders`);
     const copy = JSON.parse(JSON.stringify(pack)) as LessonPack;
-    setState((s) => ({ lesson: { pack: copy, warnings: [], fileName: s.lesson?.fileName }, lessonItem: null, dataTab: s.dataset ? 'lesson' : s.dataTab }));
+    const valid = new Set(copy.items.map((i) => i.id));
+    const done: Record<string, true> = {};
+    for (const k of Object.keys(getState().lessonDone)) if (valid.has(k)) done[k] = true;
+    saveProgress(copy.title, done);
+    setState((s) => ({ lesson: { pack: copy, warnings: [], fileName: s.lesson?.fileName }, lessonItem: null, lessonDone: done, dataTab: s.dataset ? 'lesson' : s.dataTab }));
     toast('Ders paketi kaydedildi.', 'ok');
     return null;
   } catch (e) { return errText(e); }

@@ -100,7 +100,7 @@ class Session:
             lab = by_id[sid]['label']
             for n in names:
                 dlg.locator(f'[data-var="{n}"]').first.click()
-                dlg.get_by_role('button', name=re.compile(f'"{re.escape(lab)}" kutusuna taşı')).click()
+                dlg.get_by_role('button', name=f'"{lab}" kutusuna taşı').click()
 
     def expand_all(self, dlg):
         for _ in range(12):

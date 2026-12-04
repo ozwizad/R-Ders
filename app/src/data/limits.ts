@@ -24,3 +24,17 @@ export function checkCells(rows: number, cols: number): void {
   }
   if (cols > MAX_VARIABLES) throw new ImportError(`Çok fazla değişken (${cols}). En fazla ${MAX_VARIABLES} desteklenir.`);
 }
+
+// ---- Veri işlemi sınırları (Veri menüsü diyalogları; hepsi girdi büyüklüğünü sınırlar, K25) ----
+export const MAX_SPLIT_VARS = 3;          // Dosyayı Böl: bölme değişkeni
+export const MAX_RANK_VARS = 50;          // Olguları Sırala: sıralanan değişken
+export const MAX_AGG = 100;               // Toplulaştır: özet sayısı
+export const MAX_BINS = 50;               // Görsel Gruplama: en çok grup
+export const MAX_SCAN_VALUES = 200;       // Değişken Özellikleri: taranan farklı değer
+export const MAX_DEF_VARS = 200;          // Değişken Özellikleri: birlikte tanımlanan değişken
+export const MAX_LABEL = 2000;            // etiket uzunluğu
+export const MAX_CATS = 30;               // Tablodan Veri Gir: satır/sütun kategorisi
+export const MAX_CAT_LEN = 100;           // kategori adı uzunluğu
+export const MAX_FREQ = 1e9;              // tek hücre frekansı
+export const MAX_INDEX_VALUES = 500;      // Yeniden Yapılandır (uzun -> geniş): farklı indeks değeri
+export const MAX_WEIGHT_N = 5_000_000;    // ağırlıklı toplam gözlem (R tarafında .RDERS_WEIGHT_MAX ile aynı)

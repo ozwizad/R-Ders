@@ -103,3 +103,27 @@ Bu ortamda derlenemedi: Windows için Rust standart kütüphanesi indirilemiyor.
 - İST367 U2 çözüm PDF'inde Diyet5 satırı soru metninden farklı basılmış.
 
 **Bilinen sınırlar:** Lilliefors p, .10–.20 aralığında SPSS'ten ±.015 sapabilir (karar değişmez). İST377 Uygulama 2 soru metinleri materyalde yoktu, görevler R kodundan çıkarıldı. Siegel-Tukey ve kısmi Kendall, DescTools/ppcor ile doğrudan çalıştırılarak değil formülle doğrulandı.
+
+---
+
+## v1.5 (2026-12-05) — Yol haritası A–D
+
+**Veri / Dönüştür menüsü (SPSS karşılıkları):** Olguları Ağırlıklandır, Yeniden Yapılandır (uzun ↔ geniş), Dosyayı Böl (karşılaştır / gruplara göre), Olguları Sırala (Rank), Toplulaştır, Devrik, Yinelenen Olguları Bul, Değişken Özelliklerini Tanımla, Görsel Gruplama, **Tablodan Veri Gir** (frekans tablosu → ağırlıklı veri). Hepsi geri alınabilir, R kodu editöre yapıştırılabilir.
+
+**Grafikler:** Grafik Oluşturucu (8 tür, sürükle-bırak), Q-Q / P-P (eğilimden arındırılmış dahil), Hata Çubuğu, Matris Saçılım. Yeni çizim türleri: dendrogram, Kaplan-Meier eğrisi, kontrol kartı, ACF/PACF, zaman serisi/öngörü.
+
+**Yeni analizler (katalog 32 → 54):**
+- Regresyon: Sıralı (ordinal) regresyon, Eğri Tahmini (11 model).
+- Kategorik: Loglineer (hiyerarşik, geriye eleme), Genelleştirilmiş Doğrusal Modeller (normal/Poisson/binom/gamma).
+- Zaman Dizileri: Otokorelasyonlar (ACF/PACF, Box-Ljung), ARIMA (mevsimsel, öngörü), Üstel Düzeltme (basit/Holt/Holt-Winters), Mevsimsel Ayrıştırma.
+- Sınıflandır: K-ortalamalar, Hiyerarşik kümeleme (6 bağlantı × 4 uzaklık), Ayırma (diskriminant) analizi.
+- Genel Doğrusal Model: MANOVA. Korelasyon: Kanonik korelasyon.
+- Kalite Kontrol: X̄-R, X̄-S, I-MR, p, np, c, u kartları (Western Electric kuralları).
+- Yaşam Çözümlemesi: Kaplan-Meier (log-rank/Breslow/Tarone-Ware), Cox regresyonu, Yaşam tabloları.
+- Tablolar: Özel Tablolar (sade).
+
+**Ders paketleri:** Alıştırma modu (öğrencinin sonucu ve yazdığı cevap otomatik ✓/✗), kalıcı ilerleme, föy / çözüm anahtarı yazdırma (PDF), düzenleyiciye dosyadan veri, arama ve klavye gezintisi. İST377 paketleri Olguları Ağırlıklandır ile sadeleşti (Poisson 200 → 9 satır, McNemar 113 → 4 satır).
+
+**Doğrulama:** R testleri 2.021 (11 dosya), vitest 360, WebR duman testi 54/54 analiz, 10 ders paketinin tüm adımları WebR'da hatasız, e2e 74/74 (gerçek Chromium + WebR). Karşılaştırma referansları: stats (glm, loglin, arima, HoltWinters, acf, kmeans, hclust, manova, cancor), MASS (polr, lda), survival (survfit, survdiff, coxph), R yardım dosyalarındaki yayımlanmış değerler, Montgomery kalite kontrol tabloları.
+
+**SPSS'ten bilinen farklar (ayrıntı ajan raporlarında, özet):** k-ortalamalarda SPSS başlangıç kuralı belgeye göre uygulandı ama SPSS çıktısıyla birebir denenmedi; hiyerarşik kümeleme dendrogramı 0–25'e ölçeklenmiyor; ARIMA'da MA işaretleri SPSS kuralında; üstel düzeltmede parametre araması SPSS'ten farklı olabilir; GENLIN'de negatif binom ve etkileşim terimi yok; loglineer'de parametre tahminleri yok; kesirli ağırlık yok (yuvarlanır).

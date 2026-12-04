@@ -38,7 +38,7 @@ export interface TableBlock {
   note?: string;
 }
 
-export type PlotKind = 'histogram' | 'bar' | 'pie' | 'box' | 'scatter' | 'line' | 'qq' | 'scree';
+export type PlotKind = 'histogram' | 'bar' | 'pie' | 'box' | 'scatter' | 'line' | 'qq' | 'scree' | 'errorbar' | 'xy' | 'acf' | 'dendrogram' | 'scattermatrix';
 
 export interface HistogramData { breaks: number[]; counts: number[]; normal?: { x: number[]; y: number[] } | null; mean?: number; sd?: number; n?: number }
 export interface BarData { categories: string[]; series: { name: string; values: (number | null)[]; lower?: (number | null)[]; upper?: (number | null)[] }[] }
@@ -48,6 +48,12 @@ export interface ScatterData { series: { name: string; x: number[]; y: number[] 
 export interface LineData { categories: string[]; series: { name: string; values: (number | null)[] }[] }
 export interface QQData { theoretical: number[]; sample: number[]; line?: { x: number[]; y: number[] } }
 export interface ScreeData { x: number[]; y: number[] }
+export interface ErrorBarData { categories: string[]; series: { name: string; mean: (number | null)[]; lower: (number | null)[]; upper: (number | null)[] }[]; note?: string }
+export interface XYSeries { name: string; x: (number | null)[]; y: (number | null)[]; mode?: 'line' | 'step' | 'points' | 'linepoints'; dash?: boolean; censor?: { x: number[]; y: number[] } }
+export interface XYData { series: XYSeries[]; hlines?: { y: number; label?: string; dash?: boolean }[]; vlines?: { x: number; label?: string }[]; xCategories?: string[] }
+export interface ACFData { lags: number[]; values: (number | null)[]; bound?: number | null }
+export interface DendrogramData { labels: string[]; merge: [number, number][]; height: number[]; order: number[] }
+export interface ScatterMatrixData { vars: string[]; data: (number | null)[][] }
 
 export interface PlotBlock {
   type: 'plot';
@@ -56,7 +62,7 @@ export interface PlotBlock {
   kind: PlotKind;
   xLabel?: string;
   yLabel?: string;
-  data: HistogramData | BarData | PieData | BoxData | ScatterData | LineData | QQData | ScreeData;
+  data: HistogramData | BarData | PieData | BoxData | ScatterData | LineData | QQData | ScreeData | ErrorBarData | XYData | ACFData | DendrogramData | ScatterMatrixData;
 }
 
 export interface HeadingBlock { type: 'heading'; text: string }
@@ -128,10 +134,17 @@ export interface Variable {
 
 export type CellValue = string | number | null;
 
+/** Dosyayı Böl (SPLIT FILE): organize = çıktıyı gruplara göre düzenle, compare = grupları karşılaştır. */
+export interface SplitSpec { vars: string[]; mode: 'organize' | 'compare' }
+
 export interface Dataset {
   name: string;
   /** İçe aktarılan dosyanın adı (bilgi amaçlı). */
   sourceFile?: string;
+  /** Olguları Ağırlıklandır: ağırlık değişkeninin adı (sayısal). Motor her analizde opts[".weight"] olarak geçirir. */
+  weightVar?: string;
+  /** Dosyayı Böl: 1-3 değişken. Motor her analizi alt grup başına ayrı çalıştırır (r/R/blocks.R). */
+  splitBy?: SplitSpec;
   variables: Variable[];
   /** rows[i][j] = i. gözlem, j. değişken. null = sistem eksik değeri. */
   rows: CellValue[][];
@@ -202,7 +215,21 @@ export interface LessonItem {
   rCode?: { title: string; code: string }[];
   notes?: string[];
   expected?: { label: string; value: string }[];
+  /** Alıştırma modu: öğrencinin son çıktısındaki tablo hücresi okunup değerle karşılaştırılır (data/lessonCheck.ts). */
+  check?: LessonCheck[];
   answer?: string;
+}
+
+/** Otomatik denetlenen sonuç hücresi. table/row boşsa: ilk tablo / ilk satır. column: sütun anahtarı ya da başlığı. */
+export interface LessonCheck {
+  analysis: string;
+  table?: string;
+  row?: string;
+  column: string;
+  value: number;
+  /** mutlak tolerans, varsayılan 0,01 */
+  tol?: number;
+  label: string;
 }
 
 export interface LessonPack {

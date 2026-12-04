@@ -9,7 +9,7 @@ import { isDarkNow, toast } from '../state/actions';
 import { useStore } from '../state/store';
 import { ApaTable } from './ApaTable';
 import { plotToSvgString, svgToPngBlob } from './exportPlot';
-import { PAL_SCREEN_DARK, PAL_SCREEN_LIGHT, PlotSvg } from './plots';
+import { PAL_SCREEN_DARK, PAL_SCREEN_LIGHT, PlotSvg, isWidePlot, plotSize } from './plots';
 
 export function TableBlockView({ block, number, anchor }: { block: TableBlock; number: number; anchor: string }) {
   const model = buildTableModel(block, number);
@@ -37,7 +37,7 @@ export function PlotBlockView({ block, number, anchor }: { block: PlotBlock; num
         <Button onClick={() => void guard(async () => downloadBlob(await svgToPngBlob(await plotToSvgString(block, number), 2), `${name}.png`), 'PNG indirildi.')}><IconDownload />PNG indir</Button>
       </div>
       <figcaption className="apa-wrap mb-1"><div style={{ fontWeight: 'bold' }}>Şekil {number}</div><div style={{ fontStyle: 'italic' }}>{block.title}</div></figcaption>
-      <div className="overflow-x-auto"><div style={{ minWidth: 520, maxWidth: 640 }}><PlotSvg block={block} pal={pal} number={number} /></div></div>
+      <div className="overflow-x-auto"><div style={isWidePlot(block) ? { width: plotSize(block).w } : { minWidth: 520, maxWidth: 640 }}><PlotSvg block={block} pal={pal} number={number} /></div></div>
     </figure>
   );
 }

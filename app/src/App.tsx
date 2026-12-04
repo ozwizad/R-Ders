@@ -7,10 +7,11 @@ import { IconCode, IconMoon, IconSun } from './components/Icons';
 import { Button } from './components/Button';
 import { Welcome } from './features/Welcome';
 import { FILTER_VAR } from './lib/ext';
-import { applyTheme, cancelRun, doFilter, getEngine, isDarkNow, openFile, redo, runEditor, saveProject, setFont, setShowCode, setShowLabels, setSizes, setTheme, undo, toast } from './state/actions';
+import { applyTheme, cancelRun, doFilter, doSplit, doWeight, getEngine, isDarkNow, openFile, redo, runEditor, saveProject, setFont, setShowCode, setShowLabels, setSizes, setTheme, undo, toast } from './state/actions';
 import { getState, setState, useStore } from './state/store';
 
 // Ağır ve ilk açılışta gerekmeyen bölümler ayrı parçalarda, ihtiyaç olunca yüklenir.
+const ChartBuilderDialog = lazy(() => import('./features/ChartBuilder').then((m) => ({ default: m.ChartBuilderDialog })));
 const AnalysisDialog = lazy(() => import('./features/AnalysisDialog').then((m) => ({ default: m.AnalysisDialog })));
 const WizardDialog = lazy(() => import('./features/InfoDialogs').then((m) => ({ default: m.WizardDialog })));
 const ShortcutsDialog = lazy(() => import('./features/InfoDialogs').then((m) => ({ default: m.ShortcutsDialog })));
@@ -20,10 +21,21 @@ const RecodeDialog = lazy(() => import('./features/TransformDialogs').then((m) =
 const FilterDialog = lazy(() => import('./features/TransformDialogs').then((m) => ({ default: m.FilterDialog })));
 const SortDialog = lazy(() => import('./features/TransformDialogs').then((m) => ({ default: m.SortDialog })));
 const RandomDialog = lazy(() => import('./features/TransformDialogs').then((m) => ({ default: m.RandomDialog })));
+const WeightDialog = lazy(() => import('./features/DataDialogs').then((m) => ({ default: m.WeightDialog })));
+const SplitDialog = lazy(() => import('./features/DataDialogs').then((m) => ({ default: m.SplitDialog })));
+const RestructureDialog = lazy(() => import('./features/DataDialogs').then((m) => ({ default: m.RestructureDialog })));
+const AggregateDialog = lazy(() => import('./features/DataDialogs').then((m) => ({ default: m.AggregateDialog })));
+const TransposeDialog = lazy(() => import('./features/DataDialogs').then((m) => ({ default: m.TransposeDialog })));
+const DuplicatesDialog = lazy(() => import('./features/DataDialogs').then((m) => ({ default: m.DuplicatesDialog })));
+const DefPropsDialog = lazy(() => import('./features/DataDialogsB').then((m) => ({ default: m.DefPropsDialog })));
+const TableEntryDialog = lazy(() => import('./features/DataDialogsB').then((m) => ({ default: m.TableEntryDialog })));
+const RankDialog = lazy(() => import('./features/DataDialogsB').then((m) => ({ default: m.RankDialog })));
+const BinningDialog = lazy(() => import('./features/DataDialogsB').then((m) => ({ default: m.BinningDialog })));
 const MissingDialog = lazy(() => import('./features/VariableView').then((m) => ({ default: m.MissingDialog })));
 const ValueLabelsDialog = lazy(() => import('./features/VariableView').then((m) => ({ default: m.ValueLabelsDialog })));
 const LessonListDialog = lazy(() => import('./features/LessonDialogs').then((m) => ({ default: m.LessonListDialog })));
 const LessonEditorDialog = lazy(() => import('./features/LessonEditor').then((m) => ({ default: m.LessonEditorDialog })));
+const LessonPrintDialog = lazy(() => import('./features/LessonPrint').then((m) => ({ default: m.LessonPrintDialog })));
 const LessonPanel = lazy(() => import('./features/LessonPanel').then((m) => ({ default: m.LessonPanel })));
 const VariableView = lazy(() => import('./features/VariableView').then((m) => ({ default: m.VariableView })));
 const DataGrid = lazy(() => import('./features/DataGrid').then((m) => ({ default: m.DataGrid })));
@@ -44,16 +56,28 @@ function DialogsInner() {
     case 'about': return <AboutDialog />;
     case 'lessonlist': return <LessonListDialog />;
     case 'lessoneditor': return <LessonEditorDialog />;
+    case 'tableentry': return <TableEntryDialog />;
+    case 'lessonprint': return <LessonPrintDialog />;
     default: break;
   }
   if (!ds) return null;
   switch (d.kind) {
+    case 'chartbuilder': return <ChartBuilderDialog />;
     case 'analysis': return <AnalysisDialog key={d.id} id={d.id} init={d.init} />;
     case 'compute': return <ComputeDialog />;
     case 'recode': return <RecodeDialog same={d.same} key={String(d.same)} />;
     case 'filter': return <FilterDialog />;
     case 'sort': return <SortDialog />;
     case 'random': return <RandomDialog />;
+    case 'weight': return <WeightDialog />;
+    case 'split': return <SplitDialog />;
+    case 'restructure': return <RestructureDialog />;
+    case 'aggregate': return <AggregateDialog />;
+    case 'transpose': return <TransposeDialog />;
+    case 'duplicates': return <DuplicatesDialog />;
+    case 'defprops': return <DefPropsDialog />;
+    case 'rank': return <RankDialog />;
+    case 'binning': return <BinningDialog />;
     case 'valuelabels': return <ValueLabelsDialog col={d.col} key={d.col} />;
     case 'missing': return <MissingDialog col={d.col} key={d.col} />;
     default: return null;
@@ -83,6 +107,12 @@ function DataPanel() {
         <div className="flex items-center gap-2 border-b border-line bg-warnsoft px-3 py-1 text-xs" role="status">
           <span>Filtre açık: {kept} / {ds.rows.length} gözlem analize girer (üstü çizili gözlemler dışarıda).</span>
           <button className="text-accent underline" onClick={() => doFilter(null)}>Kaldır</button>
+        </div>
+      )}
+      {(ds.weightVar || ds.splitBy) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-accentsoft px-3 py-1 text-xs" role="status" aria-label="Ağırlık ve bölme durumu">
+          {ds.weightVar && <span data-testid="weight-status">Ağırlık: <b>{ds.weightVar}</b> <button className="text-accent underline" onClick={() => doWeight(null)}>Kaldır</button></span>}
+          {ds.splitBy && <span data-testid="split-status">Bölünmüş: <b>{ds.splitBy.vars.join(', ')}</b> ({ds.splitBy.mode === 'compare' ? 'grupları karşılaştır' : 'çıktıyı gruplara göre düzenle'}) <button className="text-accent underline" onClick={() => doSplit(null)}>Kaldır</button></span>}
         </div>
       )}
       <div className="min-h-0 flex-1" role="tabpanel"><Suspense fallback={<Loading />}>{tab === 'lesson' && hasLesson ? <LessonPanel /> : tab === 'vars' ? <VariableView /> : <DataGrid />}</Suspense></div>

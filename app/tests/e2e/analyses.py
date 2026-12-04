@@ -33,4 +33,25 @@ SPEC = {
     'graph_scatter': dict(slots={'x': ['ders_calisma_saati'], 'y': ['final_notu'], 'group': ['cinsiyet']}),
     'graph_line': dict(slots={'x': ['bolum'], 'y': ['final_notu'], 'group': ['cinsiyet']}),
     'graph_pie': dict(slots={'var': ['bolum']}),
+    'graph_errorbar': dict(slots={'x': ['bolum'], 'y': ['final_notu'], 'group': ['cinsiyet']}),
+    'graph_scattermatrix': dict(slots={'vars': ['ders_calisma_saati', 'devamsizlik', 'onceki_not', 'final_notu']}),
+    'graph_qq': dict(slots={'vars': ['final_notu', 'devamsizlik']}),
+    'kmeans': dict(slots={'vars': ['devamsizlik', 'onceki_not', 'final_notu']}),
+    'hcluster': dict(slots={'vars': ['devamsizlik', 'onceki_not', 'final_notu']}),
+    'discrim': dict(slots={'group': ['bolum'], 'vars': ['ders_calisma_saati', 'onceki_not', 'final_notu']}),
+    'manova': dict(slots={'dvs': ['final_notu', 'onceki_not'], 'factors': ['cinsiyet', 'bolum']}),
+    'cancor': dict(slots={'set1': ['ders_calisma_saati', 'devamsizlik'], 'set2': ['onceki_not', 'final_notu']}),
+    'qc_charts': dict(slots={'var': ['final_notu']}),
+    # km / cox / lifetable: örnek veride süre-durum çifti yok ve 'Olay değeri' metin seçeneği e2e'de ayarlanamıyor -> e2e'de ATLANDI;
+    # R testleri (r/tests/test_d.R) ve smoke-webr bunları kapsar.
+    # Analiz-1 (Faz C): yeni analizler (sıralı yanıt için Değişken Görünümü'nde memnuniyet 'sıralı' ölçülüdür)
+    'ordreg': dict(slots={'dv': ['memnuniyet'], 'ivs': ['ders_calisma_saati', 'cinsiyet']}),
+    'curvefit': dict(slots={'dv': ['final_notu'], 'x': ['ders_calisma_saati']}),
+    'loglinear': dict(slots={'factors': ['cinsiyet', 'bolum', 'gecti']}),
+    'genlin': dict(slots={'dv': ['final_notu'], 'ivs': ['ders_calisma_saati', 'cinsiyet']}),
+    'ts_acf': dict(slots={'var': ['final_notu']}),
+    'ts_arima': dict(slots={'var': ['final_notu']}),
+    'ts_expsmooth': dict(slots={'var': ['final_notu']}),
+    'ts_decompose': dict(slots={'var': ['final_notu']}),
+    'custom_tables': dict(slots={'rows': ['bolum', 'cinsiyet'], 'col': ['gecti'], 'summary': ['final_notu']}),
 }

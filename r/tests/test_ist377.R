@@ -363,7 +363,7 @@ op <- run("partial_cor", dk, list(vars = c("a", "b"), controls = "c")); check(ne
 o <- run("ks_one", data.frame(g = c(10, 65, 27, 34, 66, 40, 36, 200)), list(vars = "g")); check(r3(rw(o, "ks_one")$p, .009), "SPSS notu: Lilliefors (K-S, normal) p = .009")
 cat("\n[katalog tutarlılığı]\n")
 kat <- jsonlite::fromJSON(file.path(dirname(root), "shared", "katalog.json"), simplifyVector = FALSE)
-check("np_one_sample" %in% kat$menus[[which(vapply(kat$menus, function(m) m$id, "") == "nonpar")]]$items && which(unlist(kat$menus[[8]]$items) == "np_one_sample") < which(unlist(kat$menus[[8]]$items) == "chisq_gof"), "np_one_sample Parametrik Olmayan menüsünde, chisq_gof'un önünde")
+check("np_one_sample" %in% kat$menus[[which(vapply(kat$menus, function(m) m$id, "") == "nonpar")]]$items && { it <- unlist(kat$menus[[which(vapply(kat$menus, function(m) m$id, "") == "nonpar")]]$items); which(it == "np_one_sample") < which(it == "chisq_gof") }, "np_one_sample Parametrik Olmayan menüsünde, chisq_gof'un önünde")
 check(all(vapply(names(kat$analyses), function(a) exists(paste0("rders_", a), mode = "function"), TRUE)), "katalogdaki her analizin R işlevi var")
 opt_ids <- function(a) vapply(kat$analyses[[a]]$options, function(o) o$id, "")
 need <- list(np_one_sample = c("tests", "mu", "alternative", "conf", "exact"), np_two_related = c("alternative", "conf", "exact", "rstyle"), np_two_independent = c("alternative", "rstyle", "adjust_median", "exact"),

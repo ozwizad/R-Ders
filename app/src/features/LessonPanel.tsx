@@ -1,26 +1,41 @@
 // Sol paneldeki "Ders" sekmesi: soru listesi ve soru görünümü. Tüm metin düz metindir (React kaçışlar; HTML yok).
-import { useMemo, useState } from 'react';
-import type { LessonItem, LessonStep } from '../engine/types';
+import { useEffect, useMemo, useState } from 'react';
+import type { LessonCheck, LessonItem, LessonStep } from '../engine/types';
+import { checkAnswer, DEFAULT_TOL, evaluateCheck, expectedNumber, fold } from '../data/lessonCheck';
 import { Button } from '../components/Button';
 import { IconArrowLeft, IconCheck, IconCopy, IconWarn } from '../components/Icons';
-import { catalog, closeLesson, lessonAction, openDialog, pasteCode, selectLessonItem, toast } from '../state/actions';
-import { useStore } from '../state/store';
+import { catalog, closeLesson, lessonAction, openDialog, pasteCode, resetLessonProgress, selectLessonItem, toast } from '../state/actions';
+import { getState, useStore } from '../state/store';
 
 function Paragraphs({ text }: { text: string }) {
   const parts = text.split(/\n{2,}/).filter((p) => p.trim());
   return <>{parts.map((p, i) => <p key={i} className="m-0 whitespace-pre-line break-words">{p}</p>)}</>;
 }
 
+const SEARCH_MIN = 20;
+let lastSection: string | null = null; // listeye dönünce son bakılan bölüm açık kalır
+
 function ItemList() {
   const lesson = useStore((s) => s.lesson)!;
   const done = useStore((s) => s.lessonDone);
   const { pack, warnings } = lesson;
+  const [q, setQ] = useState('');
+  const [toggled, setToggled] = useState<Record<string, boolean>>(() => (lastSection === null ? {} : { [lastSection]: true }));
+  const query = fold(q);
+  const searchable = pack.items.length >= SEARCH_MIN;
   const groups = useMemo(() => {
     const m = new Map<string, LessonItem[]>();
-    for (const it of pack.items) { const k = it.section ?? ''; m.set(k, [...(m.get(k) ?? []), it]); }
+    for (const it of pack.items) {
+      if (query && !fold(`${it.title} ${it.section ?? ''} ${it.text}`).includes(query)) continue;
+      const k = it.section ?? ''; m.set(k, [...(m.get(k) ?? []), it]);
+    }
     return Array.from(m.entries());
-  }, [pack]);
+  }, [pack, query]);
   const onlyUngrouped = groups.length === 1 && groups[0][0] === '';
+  // Uzun paketlerde (≥ 20 soru, birden çok bölüm) bölümler varsayılan kapalı gelir; arama yapılırken hepsi açık.
+  const collapsible = pack.items.length >= SEARCH_MIN && !onlyUngrouped;
+  const isOpen = (sec: string) => !collapsible || !!query || (toggled[sec] ?? false);
+  const setAll = (open: boolean) => setToggled(Object.fromEntries(groups.map(([k]) => [k, open])));
   return (
     <div className="flex flex-col gap-3 p-3">
       <header>
@@ -31,7 +46,9 @@ function ItemList() {
         <div className="mt-2 flex flex-wrap gap-2">
           <Button onClick={() => openDialog({ kind: 'lessoneditor' })}>Ders paketini düzenle…</Button>
           <Button variant="ghost" onClick={closeLesson}>Ders paketini kapat</Button>
+          <Button variant="ghost" onClick={resetLessonProgress} disabled={Object.keys(done).length === 0}>İlerlemeyi sıfırla</Button>
         </div>
+        {Object.keys(done).length > 0 && <p className="m-0 mt-1.5 text-xs text-muted tnum" role="status">{Object.keys(done).length} / {pack.items.length} soru tamamlandı</p>}
       </header>
       {warnings.length > 0 && (
         <details className="rounded-md border border-warn bg-warnsoft p-2 text-sm">
@@ -39,11 +56,29 @@ function ItemList() {
           <ul className="m-0 mt-1 list-disc pl-5 text-xs">{warnings.map((w, i) => <li key={i} className="break-words">{w}</li>)}</ul>
         </details>
       )}
+      {searchable && (
+        <div className="flex items-center gap-2">
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Soru ara…" aria-label="Soru ara" maxLength={100}
+            className="min-w-0 flex-1 rounded border border-line bg-panel px-2 py-1 text-sm" />
+          {collapsible && !query && <>
+            <button type="button" className="shrink-0 text-xs text-accent underline" onClick={() => setAll(true)}>Tümünü aç</button>
+            <button type="button" className="shrink-0 text-xs text-accent underline" onClick={() => setAll(false)}>Kapat</button>
+          </>}
+        </div>
+      )}
+      {query && groups.length === 0 && <p className="m-0 text-sm text-muted" role="status">Eşleşen soru yok.</p>}
       <nav aria-label="Sorular" className="flex flex-col gap-3">
         {groups.map(([section, list]) => (
           <section key={section || '_'} aria-label={section || 'Sorular'}>
-            {!onlyUngrouped && <h3 className="m-0 mb-1 break-words text-xs font-semibold uppercase tracking-wide text-muted">{section || 'Diğer'}</h3>}
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {!onlyUngrouped && (collapsible && !query
+              ? <h3 className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                  <button type="button" aria-expanded={isOpen(section)} data-lesson-section={section} onClick={() => setToggled((t) => ({ ...t, [section]: !isOpen(section) }))}
+                    className="flex w-full items-start gap-1.5 break-words text-left uppercase">
+                    <span aria-hidden="true">{isOpen(section) ? '▾' : '▸'}</span><span className="min-w-0 flex-1">{section || 'Diğer'}</span><span className="font-normal normal-case tnum">{list.length}</span>
+                  </button>
+                </h3>
+              : <h3 className="m-0 mb-1 break-words text-xs font-semibold uppercase tracking-wide text-muted">{section || 'Diğer'}</h3>)}
+            {isOpen(section) && <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {list.map((it) => (
                 <li key={it.id}>
                   <button type="button" onClick={() => selectLessonItem(it.id)} data-lesson-item={it.id}
@@ -54,7 +89,7 @@ function ItemList() {
                   </button>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </section>
         ))}
       </nav>
@@ -87,11 +122,92 @@ function StepRow({ step, index }: { step: LessonStep; index: number }) {
   );
 }
 
+type AnswerState = 'empty' | 'invalid' | 'ok' | 'wrong';
+
+/** Sayı kutusu: Enter / odak kaybında denetlenir (yazarken ✗ göstermez). */
+function AnswerBox({ label, expected, tol, id }: { label: string; expected: number; tol: number; id: string }) {
+  const [text, setText] = useState('');
+  const [res, setRes] = useState<AnswerState>('empty');
+  const run = () => setRes(checkAnswer(text, expected, tol));
+  const msg = res === 'ok' ? '✓ Doğru' : res === 'wrong' ? '✗ Yanlış, tekrar deneyin' : res === 'invalid' ? 'Bir sayı yazın (ör. 0,034)' : '';
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <input id={id} inputMode="decimal" autoComplete="off" maxLength={24} value={text} aria-label={`Cevabın: ${label}`} placeholder="Cevabın"
+        data-answer-input={id} onChange={(e) => { setText(e.target.value); setRes('empty'); }} onBlur={run}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } }}
+        className="w-24 rounded border border-line bg-panel px-1.5 py-0.5 text-sm tnum" />
+      <span data-answer-status={res} role="status" className={`text-xs ${res === 'ok' ? 'text-ok' : res === 'wrong' ? 'text-danger' : 'text-warn'}`}>{msg}</span>
+    </span>
+  );
+}
+
+function CheckRow({ c, index }: { c: LessonCheck; index: number }) {
+  const outputs = useStore((s) => s.outputs);
+  const r = useMemo(() => evaluateCheck(c, outputs), [c, outputs]);
+  const where = [c.table, c.row, c.column].filter(Boolean).join(' › ');
+  const title = catalog.analyses[c.analysis]?.title ?? c.analysis;
+  return (
+    <li className="rounded-md border border-line p-2 text-sm" data-check-index={index}>
+      <div className="break-words font-medium">{c.label}</div>
+      <div data-check-status={r.state} role="status" className={`mt-0.5 flex items-start gap-1 text-xs ${r.state === 'ok' ? 'text-ok' : r.state === 'wrong' || r.state === 'nocell' ? 'text-danger' : 'text-muted'}`}>
+        {r.state === 'ok' && <span className="break-words">✓ Çıktınızdaki değer doğru.</span>}
+        {r.state === 'wrong' && <span className="break-words">✗ Çıktınızdaki değer beklenenle uyuşmuyor. İpucu: «{title}» çıktısında {where}; seçenekleri adımlardaki gibi ayarladığınızdan emin olun.</span>}
+        {r.state === 'nocell' && <span className="break-words">✗ Çıktıda ilgili hücre bulunamadı ({where}). İpucu: adımlardaki seçenekleri kontrol edin.</span>}
+        {r.state === 'pending' && <span className="break-words">Henüz «{title}» analizini çalıştırmadınız.</span>}
+      </div>
+      <div className="mt-1.5"><AnswerBox id={`chk-${index}`} label={c.label} expected={c.value} tol={c.tol ?? DEFAULT_TOL} /></div>
+    </li>
+  );
+}
+
+/** "Kontrol": otomatik denetlenen hücreler (check) ve hocanın beklenen değerleri (expected) için sayı kutusu. */
+function CheckSection({ item }: { item: LessonItem }) {
+  const exp = item.expected ?? [];
+  const checks = item.check ?? [];
+  if (!exp.length && !checks.length) return null;
+  return (
+    <section aria-label="Kontrol">
+      <h3 className="m-0 mb-1 text-sm font-semibold">Kontrol</h3>
+      {checks.length > 0 && <>
+        <p className="m-0 mb-1.5 text-xs text-muted">Analizi çalıştırın: çıktınızdaki değer otomatik denetlenir. Sonucu kutuya da yazabilirsiniz (Enter).</p>
+        <ul className="m-0 mb-2 flex list-none flex-col gap-1.5 p-0">{checks.map((c, i) => <CheckRow key={i} c={c} index={i} />)}</ul>
+      </>}
+      {exp.length > 0 && <>
+        <p className="m-0 mb-1 text-xs text-muted">Sonuçlarınızı bu değerlerle karşılaştırın.</p>
+        <table className="w-full border-collapse text-sm">
+          <thead><tr><th scope="col" className="border-b border-line px-2 py-1 text-left font-medium">Değer</th><th scope="col" className="border-b border-line px-2 py-1 text-left font-medium">Beklenen</th><th scope="col" className="border-b border-line px-2 py-1 text-left font-medium">Cevabın</th></tr></thead>
+          <tbody>{exp.map((e, i) => {
+            const n = expectedNumber(e.value);
+            return (
+              <tr key={i}><td className="break-words border-b border-line/60 px-2 py-1 align-top">{e.label}</td><td className="break-words border-b border-line/60 px-2 py-1 align-top tnum">{e.value}</td>
+                <td className="border-b border-line/60 px-2 py-1 align-top">{n ? <AnswerBox id={`exp-${i}`} label={e.label} expected={n.value} tol={n.tol} /> : <span className="text-xs text-muted">—</span>}</td></tr>
+            );
+          })}</tbody>
+        </table>
+      </>}
+    </section>
+  );
+}
+
 function ItemView({ item, index, total }: { item: LessonItem; index: number; total: number }) {
   const lesson = useStore((s) => s.lesson)!;
   const [showAnswer, setShowAnswer] = useState(false);
   const items = lesson.pack.items;
   const dsInfo = item.dataset ? lesson.pack.datasets[item.dataset] : undefined;
+  useEffect(() => { lastSection = item.section ?? ''; }, [item.section]);
+  // Alt+← / Alt+→: önceki / sonraki soru (tarayıcının "geri"sini engeller). Açık diyalog varken çalışmaz.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      if (getState().dialog) return;
+      const j = index + (e.key === 'ArrowRight' ? 1 : -1);
+      if (j < 0 || j >= items.length) return;
+      e.preventDefault();
+      selectLessonItem(items[j].id);
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, [index, items]);
   return (
     <article className="flex flex-col gap-3 p-3" aria-labelledby="lesson-item-title">
       <div className="flex items-center gap-2">
@@ -150,18 +266,7 @@ function ItemView({ item, index, total }: { item: LessonItem; index: number; tot
         </details>
       )}
 
-      {item.expected && item.expected.length > 0 && (
-        <section aria-label="Kontrol">
-          <h3 className="m-0 mb-1 text-sm font-semibold">Kontrol</h3>
-          <p className="m-0 mb-1 text-xs text-muted">Sonuçlarınızı bu değerlerle karşılaştırın.</p>
-          <table className="w-full border-collapse text-sm">
-            <thead><tr><th scope="col" className="border-b border-line px-2 py-1 text-left font-medium">Değer</th><th scope="col" className="border-b border-line px-2 py-1 text-left font-medium">Beklenen</th></tr></thead>
-            <tbody>{item.expected.map((e, i) => (
-              <tr key={i}><td className="break-words border-b border-line/60 px-2 py-1 align-top">{e.label}</td><td className="break-words border-b border-line/60 px-2 py-1 align-top tnum">{e.value}</td></tr>
-            ))}</tbody>
-          </table>
-        </section>
-      )}
+      <CheckSection item={item} />
 
       {item.answer && (
         <section aria-label="Yorum">
@@ -171,8 +276,8 @@ function ItemView({ item, index, total }: { item: LessonItem; index: number; tot
       )}
 
       <nav aria-label="Sorular arası" className="flex items-center justify-between border-t border-line pt-2">
-        <Button disabled={index === 0} onClick={() => selectLessonItem(items[index - 1].id)}>← Önceki</Button>
-        <Button disabled={index === total - 1} onClick={() => selectLessonItem(items[index + 1].id)}>Sonraki →</Button>
+        <Button disabled={index === 0} title="Alt+←" onClick={() => selectLessonItem(items[index - 1].id)}>← Önceki</Button>
+        <Button disabled={index === total - 1} title="Alt+→" onClick={() => selectLessonItem(items[index + 1].id)}>Sonraki →</Button>
       </nav>
     </article>
   );

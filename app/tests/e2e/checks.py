@@ -78,7 +78,7 @@ def check_item(item_loc, proj_item):
         pr.append(f"grafik sayısı R={len(pl)} DOM={len(d['plots'])}")
     else:
         for b, p in zip(pl, d['plots']):
-            if p['marks'] < 3:
+            if p['marks'] < (1 if b['kind'] == 'xy' else 3):
                 pr.append(f"grafik '{b.get('title')}' ({b['kind']}) işaret sayısı {p['marks']}")
             if p['bad']:
                 pr.append(f"grafik '{b.get('title')}' ({b['kind']}) NaN/undefined içeriyor")

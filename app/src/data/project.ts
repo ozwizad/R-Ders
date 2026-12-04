@@ -64,7 +64,7 @@ const PLOTKINDS = ['histogram', 'bar', 'pie', 'box', 'scatter', 'line', 'qq', 's
 
 export function checkDataset(x: unknown): void {
   const d = obj(x, 'dataset');
-  onlyKeys(d, ['name', 'sourceFile', 'variables', 'rows'], 'dataset');
+  onlyKeys(d, ['name', 'sourceFile', 'weightVar', 'splitBy', 'variables', 'rows'], 'dataset');
   str(d.name, 'dataset.name', 500);
   optStr(d.sourceFile, 'dataset.sourceFile', 1000);
   const vars = arr(d.variables, 'dataset.variables', MAX_VARIABLES);
@@ -96,6 +96,22 @@ export function checkDataset(x: unknown): void {
       if (typeof m !== 'string' && typeof m !== 'number') fail(`${p}.missing[${k}]`, 'sayı ya da metin olmalı');
     });
   });
+  // Olguları Ağırlıklandır / Dosyayı Böl: adlar veri kümesindeki (sayısal) değişkenlere işaret etmeli
+  const byName = new Map((d.variables as O[]).map((v) => [String(v.name), v]));
+  if (d.weightVar !== undefined) {
+    const wv = byName.get(str(d.weightVar, 'dataset.weightVar', 200));
+    if (!wv) fail('dataset.weightVar', 'veri kümesinde olmayan bir değişkene işaret ediyor');
+    else if (wv.type !== 'numeric') fail('dataset.weightVar', 'sayısal bir değişken olmalı');
+  }
+  if (d.splitBy !== undefined) {
+    const sp = obj(d.splitBy, 'dataset.splitBy');
+    onlyKeys(sp, ['vars', 'mode'], 'dataset.splitBy');
+    oneOf(sp.mode, ['organize', 'compare'] as const, 'dataset.splitBy.mode');
+    const sv = arr(sp.vars, 'dataset.splitBy.vars', 3);
+    if (sv.length < 1) fail('dataset.splitBy.vars', 'en az bir değişken içermeli');
+    sv.forEach((n, i) => { if (!byName.has(str(n, `dataset.splitBy.vars[${i}]`, 200))) fail(`dataset.splitBy.vars[${i}]`, 'veri kümesinde olmayan bir değişkene işaret ediyor'); });
+    if (new Set(sv).size !== sv.length) fail('dataset.splitBy.vars', 'aynı değişken tekrarlanıyor');
+  }
   const rows = arr(d.rows, 'dataset.rows', MAX_CELLS);
   if (rows.length * Math.max(1, vars.length) > MAX_CELLS) fail('dataset', `çok büyük (en fazla ${MAX_CELLS} hücre)`);
   const types = (d.variables as O[]).map((v) => v.type);

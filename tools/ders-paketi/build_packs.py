@@ -166,13 +166,13 @@ I.append(item('u1_s10', 'Soru 10 · Seriler testi (kesim 0)',
 
 # Soru 11 — Poisson uyum
 f11 = [44, 64, 48, 23, 12, 5, 2, 1, 1]
-leke = [k for k, f in enumerate(f11) for _ in range(f)]
-grup = [min(v, 5) for v in leke]
-D['u1_s11'] = ds('Uygulama1_Soru11', [('leke', 'Leke sayısı', 'scale', leke),
-                                       ('leke_grup', 'Leke sayısı (5+ birleşik)', 'ordinal', grup, {0: '0', 1: '1', 2: '2', 3: '3', 4: '4', 5: '5 ve üzeri'})])
+D['u1_s11'] = ds('Uygulama1_Soru11', [('leke', 'Leke sayısı', 'scale', list(range(9))),
+                                       ('leke_grup', 'Leke sayısı (5+ birleşik)', 'ordinal', [min(v, 5) for v in range(9)], {0: '0', 1: '1', 2: '2', 3: '3', 4: '4', 5: '5 ve üzeri'}),
+                                       ('frekans', 'Hasta sayısı (fi)', 'scale', f11)])
+D['u1_s11']['weightVar'] = 'frekans'
 I.append(item('u1_s11', 'Soru 11 · Ki-kare uyum iyiliği (Poisson)',
     '200 kişilik bir hasta grubunun akciğerlerindeki leke sayıları aşağıda verilmiştir. Bu sayıların Poisson dağılımına uyup uymadığını 0.05 anlamlılık düzeyinde ki-kare testi ile test ediniz.\n\nLeke sayısı: 0 1 2 3 4 5 6 7 8\nfi: 44 64 48 23 12 5 2 1 1',
-    [step('Veri 200 satır olarak girildi (her hasta bir satır). "leke_grup" değişkeninde 5 ve üzeri tek kategoride birleştirildi (beklenen frekans < 5 olmasın diye).'),
+    [step('Veri, sorudaki frekans tablosu olarak girildi (9 satır). Veri → Olguları Ağırlıklandır ile "frekans" ağırlık yapıldı (pakette hazır; durum çubuğunda "Ağırlık: frekans" görünür). Böylece her satır fi kadar hasta sayılır, toplam N = 200. "leke_grup" değişkeninde 5 ve üzeri tek kategoride birleştirildi (beklenen frekans < 5 olmasın diye).'),
      step('λ tahmini: Analiz → Betimsel İstatistikler → Betimseller ile "leke" ortalaması = 1.645. Beklenen oranlar Poisson(1.645) olasılıklarıdır: 0.193, 0.318, 0.261, 0.143, 0.059 ve kalan 0.026.',
           'descriptives', 'Ortalamayı bul', vars=['leke']),
      step(f'{NONPAR}Ki-Kare Uyum İyiliği. "leke_grup"u taşıyın, beklenen oranlar = 0.193, 0.318, 0.261, 0.143, 0.059, 0.026; veriden tahmin edilen parametre sayısı = 1 (λ).',
@@ -180,7 +180,7 @@ I.append(item('u1_s11', 'Soru 11 · Ki-kare uyum iyiliği (Poisson)',
     section=sec3, h0='Leke sayıları Poisson dağılımına uyar.', h1='Uymaz.', alpha=0.05, dataset='u1_s11',
     code=rc(u1code.get('11', '')),
     notes=['Serbestlik derecesi: kategori sayısı − 1 − tahmin edilen parametre = 6 − 1 − 1 = 4. Hocanın R kodundaki chisq.test(…, p = p) λ\'nın veriden tahmin edildiğini bilmez ve sd = 5 kullanır (p = 0.419). Doğru sd = 4 ile p yeniden hesaplanmalıdır; χ² istatistiği her iki durumda 4.97\'dir.'],
-    expected=[('χ² (her iki yöntem)', '4.973'), ('Hocanın kodu: sd = 5, p', '0.419')]))
+    expected=[('χ² (her iki yöntem)', '4.973'), ('Doğru sd = 4, p', '0.290'), ('Hocanın kodu: sd = 5, p', '0.419')]))
 
 s12 = [10.2, 10.4, 11.3, 11.5, 12.6, 13, 13.3, 13.6, 14.6, 14.8]
 D['u1_s12'] = ds('Uygulama1_Soru12', [('sure', 'Muayene süresi (dk)', 'scale', s12)])
@@ -258,15 +258,14 @@ paired(7, 'wilcoxon', 'two', 0.95, 'soru7.txt')
 paired(8, 'wilcoxon', 'greater', 0.95, 'soru8.txt', cols=['2. tür', '3. tür'])
 
 # Soru 9 McNemar: matrix(c(78,14,9,12),nrow=2) → [1,1]=78 [2,1]=14 [1,2]=9 [2,2]=12
-cells = [((1, 1), 78), ((2, 1), 14), ((1, 2), 9), ((2, 2), 12)]
-t1 = [a for (a, b), f in cells for _ in range(f)]
-t2 = [b for (a, b), f in cells for _ in range(f)]
 lab = {1: 'Başarılı', 2: 'Başarısız'}
-D['u2_s9'] = ds('Uygulama2_Soru9', [('tirmanis1', '1. tırmanış', 'nominal', t1, lab), ('tirmanis2', '2. tırmanış', 'nominal', t2, lab)])
+D['u2_s9'] = ds('Uygulama2_Soru9', [('tirmanis1', '1. tırmanış', 'nominal', [1, 2, 1, 2], lab), ('tirmanis2', '2. tırmanış', 'nominal', [1, 1, 2, 2], lab),
+                                    ('frekans', 'Kişi sayısı', 'scale', [78, 14, 9, 12])])
+D['u2_s9']['weightVar'] = 'frekans'
 I.append(item('u2_s9', 'Soru 9 · McNemar testi',
     'Aynı kişilerin iki tırmanış denemesindeki başarı durumu aşağıdaki 2×2 tabloda verilmiştir. İki deneme arasında başarı oranının değişip değişmediğini McNemar testi ile %5 yanılma düzeyinde test ediniz.\n\n'
     '                     2. tırmanış\n1. tırmanış      Başarılı  Başarısız\n  Başarılı            78         9\n  Başarısız          14        12',
-    [step('Tablo 113 satırlık veriye açıldı: her kişi bir satır, iki nominal değişken.'),
+    [step('Tablo 4 satır olarak girildi (her hücre bir satır + "frekans"). Veri → Olguları Ağırlıklandır ile "frekans" ağırlık yapıldı (pakette hazır), toplam N = 113. Kendi tablonuzu girmek için: Veri → Tablodan Veri Gir.'),
      step('Önce tabloyu görün: Analiz → Betimsel İstatistikler → Çapraz Tablolar (satır: 1. tırmanış, sütun: 2. tırmanış).', 'crosstabs', 'Tabloyu göster', row=['tirmanis1'], col=['tirmanis2']),
      step(f'{NONPAR}İki İlişkili Örneklem. Çift: 1. tırmanış, 2. tırmanış; test = McNemar.', 'np_two_related', 'Diyaloğu aç', pairs=['tirmanis1', 'tirmanis2'], tests=['mcnemar'], rstyle=True)],
     section=sA, h0='İki denemede başarı oranı aynıdır.', h1='Farklıdır.', alpha=0.05, dataset='u2_s9',
