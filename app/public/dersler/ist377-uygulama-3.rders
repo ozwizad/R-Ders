@@ -1,0 +1,1804 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST377 · Uygulama 3 — k Örneklem ve İlişki",
+ "course": "İST377 Parametrik Olmayan İstatistiksel Yöntemler",
+ "author": "Ders materyalinden derlendi",
+ "description": "Kruskal-Wallis, Friedman, Durbin, Cochran Q, Spearman ve Kendall (kısmi dahil). 8 soru + 2 çözümlü SPSS örneği.",
+ "datasets": {
+  "u3_s1": {
+   "name": "Uygulama3_Soru1",
+   "variables": [
+    {
+     "name": "sure",
+     "type": "numeric",
+     "label": "İyileşme süresi (gün)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "ilac",
+     "type": "numeric",
+     "label": "İlaç",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     12,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     23,
+     3
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     31,
+     3
+    ],
+    [
+     32,
+     3
+    ]
+   ]
+  },
+  "u3_s2": {
+   "name": "Uygulama3_Soru2",
+   "variables": [
+    {
+     "name": "agirlik",
+     "type": "numeric",
+     "label": "Yumurta ağırlığı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "yem",
+     "type": "numeric",
+     "label": "Yem",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     40.2,
+     1
+    ],
+    [
+     39.4,
+     1
+    ],
+    [
+     48.3,
+     1
+    ],
+    [
+     36.6,
+     1
+    ],
+    [
+     35.8,
+     1
+    ],
+    [
+     40.1,
+     1
+    ],
+    [
+     39.5,
+     1
+    ],
+    [
+     38.3,
+     2
+    ],
+    [
+     36.7,
+     2
+    ],
+    [
+     39.8,
+     2
+    ],
+    [
+     30.7,
+     2
+    ],
+    [
+     35.7,
+     2
+    ],
+    [
+     38.2,
+     2
+    ],
+    [
+     39.9,
+     3
+    ],
+    [
+     41.3,
+     3
+    ],
+    [
+     40.6,
+     3
+    ],
+    [
+     46.4,
+     3
+    ],
+    [
+     46.9,
+     3
+    ],
+    [
+     48.4,
+     3
+    ],
+    [
+     45.3,
+     3
+    ]
+   ]
+  },
+  "u3_s3": {
+   "name": "Uygulama3_Soru3",
+   "variables": [
+    {
+     "name": "yas",
+     "type": "numeric",
+     "label": "Yaş grubu",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "0-9"
+      },
+      {
+       "value": 2,
+       "label": "10-19"
+      },
+      {
+       "value": 3,
+       "label": "20-29"
+      },
+      {
+       "value": 4,
+       "label": "30-39"
+      },
+      {
+       "value": 5,
+       "label": "40-49"
+      },
+      {
+       "value": 6,
+       "label": "50+"
+      }
+     ],
+     "missing": [],
+     "measure": "ordinal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "A",
+     "type": "numeric",
+     "label": "A ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "B",
+     "type": "numeric",
+     "label": "B ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "C",
+     "type": "numeric",
+     "label": "C ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "D",
+     "type": "numeric",
+     "label": "D ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     20,
+     14,
+     19,
+     30
+    ],
+    [
+     2,
+     18,
+     12,
+     20,
+     32
+    ],
+    [
+     3,
+     24,
+     18,
+     30,
+     28
+    ],
+    [
+     4,
+     24,
+     20,
+     30,
+     34
+    ],
+    [
+     5,
+     20,
+     21,
+     32,
+     37
+    ],
+    [
+     6,
+     27,
+     24,
+     30,
+     42
+    ]
+   ]
+  },
+  "u3_s4": {
+   "name": "Uygulama3_Soru4",
+   "variables": [
+    {
+     "name": "parsel",
+     "type": "numeric",
+     "label": "Blok",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "potasyum",
+     "type": "numeric",
+     "label": "Potasyumlu",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "fosfat",
+     "type": "numeric",
+     "label": "Fosfatlı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "nitrat",
+     "type": "numeric",
+     "label": "Nitratlı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     83,
+     91,
+     96
+    ],
+    [
+     2,
+     90,
+     81,
+     83
+    ],
+    [
+     3,
+     101,
+     89,
+     95
+    ],
+    [
+     4,
+     100,
+     89,
+     94
+    ],
+    [
+     5,
+     71,
+     84,
+     80
+    ]
+   ]
+  },
+  "u3_s5": {
+   "name": "Uygulama3_Soru5",
+   "variables": [
+    {
+     "name": "kisi",
+     "type": "numeric",
+     "label": "Kişi (blok)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g1",
+     "type": "numeric",
+     "label": "Gofret 1",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g2",
+     "type": "numeric",
+     "label": "Gofret 2",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g3",
+     "type": "numeric",
+     "label": "Gofret 3",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g4",
+     "type": "numeric",
+     "label": "Gofret 4",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g5",
+     "type": "numeric",
+     "label": "Gofret 5",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g6",
+     "type": "numeric",
+     "label": "Gofret 6",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g7",
+     "type": "numeric",
+     "label": "Gofret 7",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "g8",
+     "type": "numeric",
+     "label": "Gofret 8",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     3,
+     2,
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     2,
+     null,
+     2,
+     null,
+     1,
+     3,
+     null,
+     null,
+     4
+    ],
+    [
+     3,
+     3,
+     null,
+     1,
+     2,
+     null,
+     4,
+     null,
+     null
+    ],
+    [
+     4,
+     null,
+     null,
+     2,
+     1,
+     null,
+     null,
+     3,
+     4
+    ],
+    [
+     5,
+     null,
+     null,
+     null,
+     null,
+     1,
+     2,
+     4,
+     3
+    ],
+    [
+     6,
+     null,
+     2,
+     1,
+     null,
+     3,
+     null,
+     4,
+     null
+    ],
+    [
+     7,
+     1,
+     2,
+     null,
+     null,
+     null,
+     4,
+     3,
+     null
+    ],
+    [
+     8,
+     3,
+     null,
+     null,
+     null,
+     4,
+     2,
+     null,
+     1
+    ]
+   ]
+  },
+  "u3_s6": {
+   "name": "Uygulama3_Soru6",
+   "variables": [
+    {
+     "name": "aday",
+     "type": "numeric",
+     "label": "Aday",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "juri1",
+     "type": "numeric",
+     "label": "Jüri 1",
+     "valueLabels": [
+      {
+       "value": 0,
+       "label": "Oynayamaz"
+      },
+      {
+       "value": 1,
+       "label": "Oynayabilir"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "juri2",
+     "type": "numeric",
+     "label": "Jüri 2",
+     "valueLabels": [
+      {
+       "value": 0,
+       "label": "Oynayamaz"
+      },
+      {
+       "value": 1,
+       "label": "Oynayabilir"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "juri3",
+     "type": "numeric",
+     "label": "Jüri 3",
+     "valueLabels": [
+      {
+       "value": 0,
+       "label": "Oynayamaz"
+      },
+      {
+       "value": 1,
+       "label": "Oynayabilir"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     0,
+     1,
+     1
+    ],
+    [
+     3,
+     1,
+     1,
+     0
+    ],
+    [
+     4,
+     1,
+     1,
+     1
+    ],
+    [
+     5,
+     0,
+     0,
+     0
+    ],
+    [
+     6,
+     1,
+     0,
+     1
+    ],
+    [
+     7,
+     1,
+     1,
+     1
+    ],
+    [
+     8,
+     0,
+     0,
+     0
+    ],
+    [
+     9,
+     0,
+     0,
+     0
+    ],
+    [
+     10,
+     1,
+     1,
+     0
+    ],
+    [
+     11,
+     0,
+     0,
+     0
+    ],
+    [
+     12,
+     0,
+     1,
+     0
+    ],
+    [
+     13,
+     0,
+     1,
+     1
+    ],
+    [
+     14,
+     0,
+     0,
+     0
+    ],
+    [
+     15,
+     1,
+     1,
+     1
+    ]
+   ]
+  },
+  "u3_s7": {
+   "name": "Uygulama3_Soru7",
+   "variables": [
+    {
+     "name": "once",
+     "type": "numeric",
+     "label": "Ameliyat öncesi",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "sonra",
+     "type": "numeric",
+     "label": "Ameliyat sonrası",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     105,
+     80
+    ],
+    [
+     100,
+     85
+    ],
+    [
+     125,
+     95
+    ],
+    [
+     110,
+     90
+    ],
+    [
+     105,
+     90
+    ],
+    [
+     110,
+     100
+    ],
+    [
+     110,
+     110
+    ],
+    [
+     115,
+     95
+    ],
+    [
+     95,
+     100
+    ],
+    [
+     100,
+     95
+    ],
+    [
+     105,
+     95
+    ],
+    [
+     105,
+     100
+    ],
+    [
+     100,
+     105
+    ],
+    [
+     100,
+     100
+    ],
+    [
+     105,
+     95
+    ],
+    [
+     100,
+     90
+    ]
+   ]
+  },
+  "u3_s8": {
+   "name": "Uygulama3_Soru8",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "Komisyon x",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "ordinal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Komisyon y",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "ordinal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "z",
+     "type": "numeric",
+     "label": "Komisyon z",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "ordinal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     7,
+     1,
+     6
+    ],
+    [
+     6,
+     2,
+     7
+    ],
+    [
+     5,
+     3,
+     5
+    ],
+    [
+     3,
+     4,
+     3
+    ],
+    [
+     4,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     1
+    ],
+    [
+     1,
+     7,
+     2
+    ]
+   ]
+  },
+  "u3_ornek1": {
+   "name": "SPSS_Ornek_KW",
+   "variables": [
+    {
+     "name": "agirlik",
+     "type": "numeric",
+     "label": "Yumurta ağırlığı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "yem",
+     "type": "numeric",
+     "label": "Yem",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     40.2,
+     1
+    ],
+    [
+     39.4,
+     1
+    ],
+    [
+     48.3,
+     1
+    ],
+    [
+     36.6,
+     1
+    ],
+    [
+     35.8,
+     1
+    ],
+    [
+     40.1,
+     1
+    ],
+    [
+     10.2,
+     1
+    ],
+    [
+     38.3,
+     2
+    ],
+    [
+     36.7,
+     2
+    ],
+    [
+     39.8,
+     2
+    ],
+    [
+     30.7,
+     2
+    ],
+    [
+     35.7,
+     2
+    ],
+    [
+     38.2,
+     2
+    ],
+    [
+     39.9,
+     3
+    ],
+    [
+     41.3,
+     3
+    ],
+    [
+     40.6,
+     3
+    ],
+    [
+     46.4,
+     3
+    ],
+    [
+     46.9,
+     3
+    ],
+    [
+     48.4,
+     3
+    ],
+    [
+     45.3,
+     3
+    ]
+   ]
+  },
+  "u3_ornek2": {
+   "name": "Uygulama3_Soru3",
+   "variables": [
+    {
+     "name": "yas",
+     "type": "numeric",
+     "label": "Yaş grubu",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "0-9"
+      },
+      {
+       "value": 2,
+       "label": "10-19"
+      },
+      {
+       "value": 3,
+       "label": "20-29"
+      },
+      {
+       "value": 4,
+       "label": "30-39"
+      },
+      {
+       "value": 5,
+       "label": "40-49"
+      },
+      {
+       "value": 6,
+       "label": "50+"
+      }
+     ],
+     "missing": [],
+     "measure": "ordinal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "A",
+     "type": "numeric",
+     "label": "A ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "B",
+     "type": "numeric",
+     "label": "B ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "C",
+     "type": "numeric",
+     "label": "C ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "D",
+     "type": "numeric",
+     "label": "D ilacı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     20,
+     14,
+     19,
+     30
+    ],
+    [
+     2,
+     18,
+     12,
+     20,
+     32
+    ],
+    [
+     3,
+     24,
+     18,
+     30,
+     28
+    ],
+    [
+     4,
+     24,
+     20,
+     30,
+     34
+    ],
+    [
+     5,
+     20,
+     21,
+     32,
+     37
+    ],
+    [
+     6,
+     27,
+     24,
+     30,
+     42
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u3_ornek1",
+   "kind": "ornek",
+   "title": "Örnek 1 · Yem grupları (Medyan + Kruskal-Wallis, SPSS notu)",
+   "text": "Aynı cins yumurta tavuğuna 3 farklı yem verilerek yumurta ağırlık artışının incelendiği bir araştırmada, 3 gruptan rasgele seçilen 20 yumurtanın ağırlıkları aşağıdaki gibi bulunmuştur. Gruplar arası fark olup olmadığını Kruskal-Wallis testi ile bulunuz.\n\nA: 40.2 39.4 48.3 36.6 35.8 40.1 10.2\nB: 38.3 36.7 39.8 30.7 35.7 38.2\nC: 39.9 41.3 40.6 46.4 46.9 48.4 45.3",
+   "steps": [
+    {
+     "text": "Adım 1 — Grup bazında normallik: Keşfet, Bağımlı = agirlik, Faktör = yem.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "agirlik"
+       ],
+       "factor": [
+        "yem"
+       ],
+       "normality": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Adım 2 — Analiz → Parametrik Olmayan Testler → K Bağımsız Örneklem: Medyan testi + Kruskal-Wallis, ikili karşılaştırmalar (Dunn-Bonferroni = SPSS). (SPSS: Analyze → Nonparametric Tests → Independent Samples → Settings → Median test + Kruskal-Wallis, Multiple comparisons: All pairwise.)",
+     "action": {
+      "analysis": "np_k_independent",
+      "opts": {
+       "dv": [
+        "agirlik"
+       ],
+       "group": [
+        "yem"
+       ],
+       "tests": [
+        "median",
+        "kw"
+       ],
+       "posthoc": true,
+       "posthoc_method": "dunn"
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "k Bağımsız Örneklem (Kruskal-Wallis)",
+   "hypotheses": {
+    "h0": "Üç yem arasında fark yoktur.",
+    "h1": "Fark vardır."
+   },
+   "alpha": 0.05,
+   "dataset": "u3_ornek1",
+   "notes": [
+    "Bu örnekteki veri Soru 2'den farklıdır: A grubunun son değeri 39.5 yerine 10.2."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (A / B / C)",
+     "value": "0.015 / 0.261 / 0.261"
+    },
+    {
+     "label": "Medyan testi p",
+     "value": "0.001"
+    },
+    {
+     "label": "Medyan ikili: B–C / A–C (düz. p)",
+     "value": "0.006 / 0.023"
+    },
+    {
+     "label": "Kruskal-Wallis p",
+     "value": "0.008"
+    },
+    {
+     "label": "KW ikili: B–C (düz. p)",
+     "value": "0.008"
+    }
+   ],
+   "answer": "A grubu normal dağılmıyor (S-W p = 0.015). Kruskal-Wallis p = 0.008 < 0.05 → H0 reddedilir. İkili karşılaştırmada yalnızca B–C farkı anlamlı (düzeltilmiş p = 0.008)."
+  },
+  {
+   "id": "u3_s1",
+   "kind": "soru",
+   "title": "Soru 1 · Kruskal-Wallis",
+   "text": "Rasgele seçilen 12 hasta yine rasgele 4'erli 3 gruba ayrılmıştır. Birinci gruptaki hastalar A, ikinci gruptaki hastalar B ve üçüncü gruptaki hastalar C ilacı ile tedavi edilmişlerdir. Tedaviden sonra kaç günde iyileştikleri aşağıda verilmiştir. %95 güven düzeyinde ilaç türlerinin etkilerinin aynı olmadıkları Kruskal-Wallis testi ile söylenebilir mi?\n\nA: 12 10 7 6\nB: 24 18 16 15\nC: 23 30 31 32",
+   "steps": [
+    {
+     "text": "Grafikle başlayın: Grafikler → Kutu Grafiği (gruplara göre).",
+     "action": {
+      "analysis": "graph_box",
+      "opts": {
+       "vars": [
+        "sure"
+       ],
+       "group": [
+        "ilac"
+       ]
+      },
+      "label": "Grafiği aç"
+     }
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → K Bağımsız Örneklem. Test değişkeni = sure, gruplama = ilac; Kruskal-Wallis H; İkili karşılaştırmalar açık, yöntem = Nemenyi (hocanın R kodu ile aynı). SPSS'teki Dunn-Bonferroni sonucunu görmek için yöntemi değiştirip tekrar çalıştırın.",
+     "action": {
+      "analysis": "np_k_independent",
+      "opts": {
+       "dv": [
+        "sure"
+       ],
+       "group": [
+        "ilac"
+       ],
+       "tests": [
+        "kw"
+       ],
+       "posthoc": true,
+       "posthoc_method": "nemenyi"
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Önce Kruskal-Wallis p değerine bakın; yalnızca H0 reddedilirse ikili karşılaştırmaları yorumlayın."
+    }
+   ],
+   "section": "k Bağımsız Örneklem (Kruskal-Wallis)",
+   "hypotheses": {
+    "h0": "Üç ilacın etkisi aynıdır.",
+    "h1": "En az bir ilacın etkisi farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u3_s1",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(stats)\ninstall.packages(\"PMCMRplus\")\nlibrary(PMCMRplus)\n\nsoru1=read.table(file.choose(),header=TRUE,sep=\",\")\nattach(soru1)\nhead(soru1,3)\n\nboxplot(Sure~Grup)\n\n####ggplot2 paketi ile \nlibrary(ggplot2)\nggplot(soru1, aes(x=as.factor(Grup), y=Sure)) + \n  geom_boxplot(fill=\"slateblue\", alpha=0.2) + \n  xlab(\"Grup\")\n\nkruskal.test(Sure~Grup,data=soru1)\n#posthoc.kruskal.nemenyi.test(x=soru1$Sure,soru1$Grup, method=\"Chisq\")\nPMCMRplus::kwAllPairsNemenyiTest(x=soru1$Sure,soru1$Grup, method=\"Chisq\")"
+    }
+   ]
+  },
+  {
+   "id": "u3_s2",
+   "kind": "soru",
+   "title": "Soru 2 · Kruskal-Wallis",
+   "text": "Aynı cins yumurta tavuğuna 3 farklı yem verilerek yumurta ağırlık artışının incelendiği bir araştırmada, 3 gruptan rasgele seçilen 20 yumurtanın ağırlıkları aşağıdaki gibi bulunmuştur. Gruplar arası fark olup olmadığını Kruskal-Wallis testi ile bulunuz.\n\nA: 40.2 39.4 48.3 36.6 35.8 40.1 39.5\nB: 38.3 36.7 39.8 30.7 35.7 38.2\nC: 39.9 41.3 40.6 46.4 46.9 48.4 45.3",
+   "steps": [
+    {
+     "text": "Grafikle başlayın: Grafikler → Kutu Grafiği (gruplara göre).",
+     "action": {
+      "analysis": "graph_box",
+      "opts": {
+       "vars": [
+        "agirlik"
+       ],
+       "group": [
+        "yem"
+       ]
+      },
+      "label": "Grafiği aç"
+     }
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → K Bağımsız Örneklem. Test değişkeni = agirlik, gruplama = yem; Kruskal-Wallis H; İkili karşılaştırmalar açık, yöntem = Nemenyi (hocanın R kodu ile aynı). SPSS'teki Dunn-Bonferroni sonucunu görmek için yöntemi değiştirip tekrar çalıştırın.",
+     "action": {
+      "analysis": "np_k_independent",
+      "opts": {
+       "dv": [
+        "agirlik"
+       ],
+       "group": [
+        "yem"
+       ],
+       "tests": [
+        "kw"
+       ],
+       "posthoc": true,
+       "posthoc_method": "nemenyi"
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Önce Kruskal-Wallis p değerine bakın; yalnızca H0 reddedilirse ikili karşılaştırmaları yorumlayın."
+    }
+   ],
+   "section": "k Bağımsız Örneklem (Kruskal-Wallis)",
+   "hypotheses": {
+    "h0": "Üç yem grubu arasında fark yoktur.",
+    "h1": "Fark vardır."
+   },
+   "alpha": 0.05,
+   "dataset": "u3_s2",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru2=read.table(file.choose(),header=T,sep=\",\")\nprint(soru2)\n\nkruskal.test(agirlik~tur,data=soru2)\n\nPMCMRplus::kwAllPairsNemenyiTest(x=soru2$agirlik,soru2$tur, method=\"Chisq\") \n\n#Friedman Testi#"
+    }
+   ]
+  },
+  {
+   "id": "u3_s3",
+   "kind": "soru",
+   "title": "Soru 3 · Friedman",
+   "text": "Belli bir hastalığa yakalanmış olan hastalar önce yaş gruplarına ayrılmışlardır: 1. grup 0-9, 2. grup 10-19, 3. grup 20-29, 4. grup 30-39, 5. grup 40-49, 6. grup 50+. Sonrasında bu 6 yaş grubunun her birinden rasgele 4'er hasta olmak üzere toplam 24 hasta seçilmiştir. Her yaş grubundan örnekleme seçilen hastalar yine rasgele birer tane olmak üzere a, b, c ve d gruplarına konularak a grubundakiler A, b grubundakiler B, c grubundakiler C ve d grubundakiler D ilaçları ile tedavi edilmişlerdir. Hastaların iyileşme süreleri; yaş grupları ve ilaç türlerine göre aşağıdadır. α = 0.01 yanılma düzeyinde ilaç düzeylerinin etkilerinin aynı olmadıkları Friedman testi ile söylenebilir mi?\n\nYaş: 1 2 3 4 5 6\nA: 20 18 24 24 20 27\nB: 14 12 18 20 21 24\nC: 19 20 30 30 32 30\nD: 30 32 28 34 37 42",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → K İlişkili Örneklem. Test değişkenleri = A, B, C, D (her sütun bir tedavi, her satır bir blok); Friedman; ikili karşılaştırmalar açık, yöntem = Nemenyi.",
+     "action": {
+      "analysis": "np_k_related",
+      "opts": {
+       "vars": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "tests": [
+        "friedman"
+       ],
+       "posthoc": true,
+       "posthoc_method": "nemenyi"
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "k Bağımlı Örneklem (Friedman / Durbin / Cochran)",
+   "hypotheses": {
+    "h0": "Dört ilacın etkisi aynıdır.",
+    "h1": "En az birinin etkisi farklıdır."
+   },
+   "alpha": 0.01,
+   "dataset": "u3_s3",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru3=read.table(file.choose(),header=T,sep=\",\")\nhead(soru3,4)\nfriedman.test(sure~tur|yas,data=soru3)\n\nPMCMRplus::frdAllPairsNemenyiTest(y=soru3$sure,groups=soru3$tur,blocks=soru3$yas)"
+    }
+   ],
+   "notes": [
+    "Hocanın R kodunda veri \"uzun\" biçimde (sure ~ tur | yas). SPSS ve R-Ders'te Friedman için veri \"geniş\" biçimde girilir: her satır bir blok (yaş grubu), her sütun bir tedavi. Paket veriyi geniş biçimde verir; sonuç aynıdır."
+   ]
+  },
+  {
+   "id": "u3_ornek2",
+   "kind": "ornek",
+   "title": "Örnek 2 · İlaçlar ve yaş grupları (Friedman, SPSS notu)",
+   "text": "Soru 3 ile aynı veri. SPSS notundaki çözüm: önce her ilacın normalliği, sonra Friedman ve ikili karşılaştırmalar.",
+   "steps": [
+    {
+     "text": "Adım 1 — Normallik: Keşfet, Bağımlı = A, B, C, D.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "normality": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Adım 2 — Analiz → Parametrik Olmayan Testler → K İlişkili Örneklem: A, B, C, D; Friedman; ikili karşılaştırmalar, yöntem = SPSS (Dunn-Bonferroni). (SPSS: Analyze → Nonparametric Tests → Related Samples → Friedman, Multiple comparisons: All pairwise.)",
+     "action": {
+      "analysis": "np_k_related",
+      "opts": {
+       "vars": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "tests": [
+        "friedman"
+       ],
+       "posthoc": true,
+       "posthoc_method": "dunn"
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "k Bağımlı Örneklem (Friedman / Durbin / Cochran)",
+   "hypotheses": {
+    "h0": "Dört ilaç arasında fark yoktur.",
+    "h1": "Fark vardır."
+   },
+   "alpha": 0.05,
+   "dataset": "u3_s3",
+   "notes": [
+    "SPSS notundaki Yorum 17'de yazım hatası var: \"B ve D ilacı karşılaştırması için p = 0.002 … Bu durumda B ve C ilacı arasında fark olduğu…\" — doğrusu B ve D."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (C ilacı)",
+     "value": "0.023"
+    },
+    {
+     "label": "Friedman p",
+     "value": "0.002"
+    },
+    {
+     "label": "İkili: B–D (düz. p)",
+     "value": "0.002"
+    }
+   ],
+   "answer": "Friedman p = 0.002 < 0.05 → H0 reddedilir. İkili karşılaştırmada B ve D ilaçları arasında fark anlamlıdır (düzeltilmiş p = 0.002)."
+  },
+  {
+   "id": "u3_s4",
+   "kind": "soru",
+   "title": "Soru 4 · Friedman",
+   "text": "Buğday verimini arttırmak amacıyla yapılan araştırmada 3 tip gübre kullanılmıştır. Homojen 15 parselin ilk beşine potasyumlu, ikinci beşine fosfatlı ve son beşine nitratlı gübre verilmiştir. Mevsim sonunda elde edilen ürün kg cinsinden aşağıda verilmiştir. %95 güven düzeyinde gübre tipleri arasında verimlilik açısından farklılık olup olmadığını Friedman testi ile araştırınız.\n\nPotasyumlu: 83 90 101 100 71\nFosfatlı: 91 81 89 89 84\nNitratlı: 96 83 95 94 80",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → K İlişkili Örneklem. Test değişkenleri = potasyum, fosfat, nitrat (her sütun bir tedavi, her satır bir blok); Friedman; ikili karşılaştırmalar açık, yöntem = Nemenyi.",
+     "action": {
+      "analysis": "np_k_related",
+      "opts": {
+       "vars": [
+        "potasyum",
+        "fosfat",
+        "nitrat"
+       ],
+       "tests": [
+        "friedman"
+       ],
+       "posthoc": false,
+       "posthoc_method": "nemenyi"
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "k Bağımlı Örneklem (Friedman / Durbin / Cochran)",
+   "hypotheses": {
+    "h0": "Gübre tipleri arasında verim farkı yoktur.",
+    "h1": "Fark vardır."
+   },
+   "alpha": 0.05,
+   "dataset": "u3_s4",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru4=read.table(file.choose(),header=T,sep=\",\")\nhead(soru4,3)\nfriedman.test(verim~tur|blok,data=soru4)\n\n\n#Durbin Testi#"
+    }
+   ],
+   "notes": [
+    "Hocanın R kodunda veri \"uzun\" biçimde (sure ~ tur | yas). SPSS ve R-Ders'te Friedman için veri \"geniş\" biçimde girilir: her satır bir blok (yaş grubu), her sütun bir tedavi. Paket veriyi geniş biçimde verir; sonuç aynıdır.",
+    "Hocanın kodunda blok değişkeni 1-5 sırasıyla eşleştirilmiştir (her gübrenin i. parseli aynı blok)."
+   ]
+  },
+  {
+   "id": "u3_s5",
+   "kind": "soru",
+   "title": "Soru 5 · Durbin (dengeli tamamlanmamış blok)",
+   "text": "Gofret üreten bir firma 8 farklı türde gofret üretmektedir. Firma yetkilisi gelecek üretim sezonuna stoklu girebilmek amacıyla 8 rasgele seçilmiş bireye dörder farklı gofret tattırarak beğeni durumlarını 1, 2, 3 ve 4 sembolleri ile göstermelerini istiyor. Aşağıda verilen sonuçlara göre gofret türleri arasında beğenilme yönünden farklılık olup olmadığını %5 yanılma düzeyinde araştırınız.\n\n(Satırlar kişiler, sütunlar gofret türleri; \"-\" = o kişi o gofreti tatmadı. Tablo veri görünümünde.)",
+   "steps": [
+    {
+     "text": "Veri görünümünde boş hücreler \"tatmadı\" demektir; her kişi tam 4 gofret tattı, her gofret 4 kişi tarafından tadıldı (dengeli tamamlanmamış blok)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → K İlişkili Örneklem. Test değişkenleri = g1 … g8; test = Durbin.",
+     "action": {
+      "analysis": "np_k_related",
+      "opts": {
+       "vars": [
+        "g1",
+        "g2",
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8"
+       ],
+       "tests": [
+        "durbin"
+       ]
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "k Bağımlı Örneklem (Friedman / Durbin / Cochran)",
+   "hypotheses": {
+    "h0": "Gofret türlerinin beğenilme düzeyi aynıdır.",
+    "h1": "En az birinin beğenilme düzeyi farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u3_s5",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru5=read.table(file.choose(),header=T,sep=\"\\t\")\nhead(soru5,6)\n\n\ninstall.packages(\"agricolae\")\nlibrary(agricolae)\nout<-durbin.test(soru5$kisiler,soru5$tur,soru5$begeni,group=TRUE,console=TRUE,main=\"Durbin Testi\")\n\n\n#Cochran-Q Testi#"
+    }
+   ],
+   "notes": [
+    "Friedman testi eksik hücre olan satırları atar; burada her satırda eksik var, bu yüzden Durbin testi kullanılır. SPSS'te Durbin testi menüde yoktur; R-Ders bunu ekler."
+   ]
+  },
+  {
+   "id": "u3_s6",
+   "kind": "soru",
+   "title": "Soru 6 · Cochran Q",
+   "text": "Üç spor adamı, milli takıma seçilmesi düşünülen sporculara \"milli takımda oynayabilir = 1\" ve \"milli takımda oynayamaz = 0\" şeklinde görüş bildiriyor. 3 spor adamının kararları arasında fark olup olmadığını %5 yanılma düzeyinde test ediniz.\n\nAday: 1-15\nJüri1: 1 0 1 1 0 1 1 0 0 1 0 0 0 0 1\nJüri2: 1 1 1 1 0 0 1 0 0 1 0 1 1 0 1\nJüri3: 1 1 0 1 0 1 1 0 0 0 0 0 1 0 1",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → K İlişkili Örneklem. Test değişkenleri = juri1, juri2, juri3; test = Cochran Q.",
+     "action": {
+      "analysis": "np_k_related",
+      "opts": {
+       "vars": [
+        "juri1",
+        "juri2",
+        "juri3"
+       ],
+       "tests": [
+        "cochran"
+       ]
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "k Bağımlı Örneklem (Friedman / Durbin / Cochran)",
+   "hypotheses": {
+    "h0": "Üç jürinin \"oynayabilir\" deme oranı aynıdır.",
+    "h1": "Farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u3_s6",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "install.packages(\"RVAideMemoire\")\nlibrary(RVAideMemoire)\nsoru6=read.table(file.choose(),header=T,sep=\",\")\nhead(soru6,3)\n\nkarar=soru6$karar\nuye=soru6$uye\naday=soru6$aday\n\ncochran.qtest(karar~uye|aday,alpha=0.05)\n\n#Iliski Katsayilari#"
+    }
+   ],
+   "notes": [
+    "Hocanın R kodunda veri \"uzun\" biçimde (karar ~ uye | aday). SPSS ve R-Ders'te Cochran Q için veri \"geniş\" biçimde girilir: her satır bir blok (aday), her sütun bir jüri. Paket veriyi geniş biçimde verir; sonuç aynıdır."
+   ]
+  },
+  {
+   "id": "u3_s7",
+   "kind": "soru",
+   "title": "Soru 7 · Spearman rho",
+   "text": "16 hastanın ameliyattan önceki ve sonraki kan basınçları ölçülmüş ve aşağıdaki değerler bulunmuştur. Her iki durum arasındaki Spearman rho ilişki katsayısını bulunuz ve %5 yanılma düzeyinde katsayının önem kontrolünü yapınız.\n\nA.Ö: 105 100 125 110 105 110 110 115 95 100 105 105 100 100 105 100\nA.S: 80 85 95 90 90 100 110 95 100 95 95 100 105 100 95 90",
+   "steps": [
+    {
+     "text": "Analiz → Korelasyon → İki Değişkenli Korelasyon. once ve sonra; katsayı = Spearman.",
+     "action": {
+      "analysis": "correlation",
+      "opts": {
+       "vars": [
+        "once",
+        "sonra"
+       ],
+       "methods": [
+        "spearman"
+       ],
+       "tails": "two"
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Elle kontrol (hocanın kodundaki gibi): rs = 1 − 6Σd² / (n(n² − 1)). Veride bağlar olduğu için bu formül, sıralar arası Pearson korelasyonundan (cor.test sonucu) biraz farklı çıkar."
+    }
+   ],
+   "section": "İlişki Katsayıları",
+   "hypotheses": {
+    "h0": "ρs = 0",
+    "h1": "ρs ≠ 0"
+   },
+   "alpha": 0.05,
+   "dataset": "u3_s7",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru7=read.table(file.choose(),header=T,sep=\",\")\nhead(soru7,4)\n\ncor.test(soru7$once,soru7$sonra,method=\"spearman\")\n\n\nro=rank(soru7$once)\nrs=rank(soru7$sonra)\nd=ro-rs\ndkr=d^2\nsum(dkr)\n1-((6*sum(dkr))/(16*255))\n\ncov(ro,rs)/(sd(ro)*sd(rs))"
+    }
+   ],
+   "expected": [
+    {
+     "label": "Spearman rho",
+     "value": "−0.017"
+    },
+    {
+     "label": "p (2 yönlü)",
+     "value": "0.950"
+    }
+   ]
+  },
+  {
+   "id": "u3_s8",
+   "kind": "soru",
+   "title": "Soru 8 · Kendall tau ve kısmi Kendall",
+   "text": "Yedi öğrencinin kompozisyon sınavını x, y ve z ile ifade edilen 3 komisyon ayrı ayrı değerlendirerek aşağıdaki sıralamayı yapmıştır. Buna göre ilişki katsayılarını bularak yorumlayınız.\n\nx: 7 6 5 3 4 2 1\ny: 1 2 3 4 5 6 7\nz: 6 7 5 3 4 1 2",
+   "steps": [
+    {
+     "text": "Analiz → Korelasyon → İki Değişkenli Korelasyon: x, y, z; katsayı = Kendall tau-b.",
+     "action": {
+      "analysis": "correlation",
+      "opts": {
+       "vars": [
+        "x",
+        "y",
+        "z"
+       ],
+       "methods": [
+        "kendall"
+       ],
+       "tails": "two"
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Analiz → Korelasyon → Kısmi Korelasyon: değişkenler x, z; kontrol = y; yöntem = Kendall.",
+     "action": {
+      "analysis": "partial_cor",
+      "opts": {
+       "vars": [
+        "x",
+        "z"
+       ],
+       "controls": [
+        "y"
+       ],
+       "method": "kendall"
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Aynısını y, z için x kontrol edilerek tekrarlayın (hocanın kodundaki ikinci pcor.test).",
+     "action": {
+      "analysis": "partial_cor",
+      "opts": {
+       "vars": [
+        "y",
+        "z"
+       ],
+       "controls": [
+        "x"
+       ],
+       "method": "kendall"
+      },
+      "label": "İkinci kısmi korelasyon"
+     }
+    }
+   ],
+   "section": "İlişki Katsayıları",
+   "alpha": 0.05,
+   "dataset": "u3_s8",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru8=read.table(file.choose(),header=T,sep=\",\")\nhead(soru8,5)\n\n\ncor.test(soru8$y,soru8$x,method=\"kendall\")\ncor.test(soru8$y,soru8$z,method=\"kendall\")\ncor.test(soru8$x,soru8$z,method=\"kendall\")\n\n############Korelasyon grafigi\ncorr <- round(cor(soru8, method=\"kendall\"), 1)\ncorr\n# Plot\ninstall.packages(\"ggcorrplot\")\nlibrary(ggcorrplot)\nggcorrplot(corr, hc.order = TRUE, \n           type = \"lower\", \n           lab = TRUE, \n           lab_size = 3, \n           method=\"circle\", \n           colors = c(\"tomato2\", \"white\", \"springgreen3\"), \n           title=\"Correlogram\", \n           ggtheme=theme_bw)\n\ninstall.packages(\"ppcor\")\nlibrary(ppcor)\npcor.test(soru8$x,soru8$z,soru8$y,method=\"kendall\")\npcor.test(soru8$y,soru8$z,soru8$x,method=\"kendall\")"
+    }
+   ],
+   "notes": [
+    "τ katsayıları hocanın kodu ile aynıdır. p değerleri farklı görünebilir: R'ın cor.test'i bağ olmayan küçük örneklemde KESİN p verir (ör. y–x için p = 0.0028), SPSS ve R-Ders normal yaklaşımla p verir (0.0043). Karar her ikisinde de aynıdır.",
+    "Kısmi Kendall tablosunda N satırı gözlem sayısıdır (7); p, ppcor::pcor.test ile aynı normal yaklaşımla hesaplanır."
+   ],
+   "expected": [
+    {
+     "label": "τ(y, x)",
+     "value": "−0.905"
+    },
+    {
+     "label": "τ(y, z)",
+     "value": "−0.714"
+    },
+    {
+     "label": "τ(x, z)",
+     "value": "0.810"
+    },
+    {
+     "label": "Kısmi τ(x, z | y)",
+     "value": "0.548"
+    },
+    {
+     "label": "Kısmi τ(y, z | x)",
+     "value": "0.073"
+    }
+   ]
+  }
+ ]
+}

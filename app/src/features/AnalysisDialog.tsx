@@ -63,7 +63,7 @@ function focusSibling(e: React.KeyboardEvent, dir: 1 | -1) {
   items[Math.max(0, Math.min(items.length - 1, i + dir))]?.focus();
 }
 
-export function AnalysisDialog({ id }: { id: string }) {
+export function AnalysisDialog({ id, init }: { id: string; init?: AnalysisOptions }) {
   const ds = useStore((s) => s.dataset)!;
   const a = catalog.analyses[id];
   const vars = useMemo(() => ds.variables.filter((v) => v.name !== FILTER_VAR), [ds.variables]);
@@ -72,10 +72,17 @@ export function AnalysisDialog({ id }: { id: string }) {
   const [slots, setSlots] = useState<Slots>(() => {
     const mem = getState().memory[id];
     const out: Slots = {};
-    for (const s of a.slots) out[s.id] = (mem?.slots?.[s.id] ?? []).filter((n) => byName.has(n)).slice(0, s.max);
+    for (const s of a.slots) {
+      const src = init ? init[s.id] : mem?.slots?.[s.id];
+      out[s.id] = (Array.isArray(src) ? src : []).filter((n) => byName.has(n)).slice(0, s.max);
+    }
     return out;
   });
-  const [opts, setOpts] = useState<AnalysisOptions>(() => ({ ...defaults(id), ...(getState().memory[id]?.opts ?? {}) }));
+  const [opts, setOpts] = useState<AnalysisOptions>(() => {
+    const o: AnalysisOptions = { ...defaults(id) };
+    if (init) { for (const op of a.options) if (Object.hasOwn(init, op.id)) o[op.id] = init[op.id]; return o; }
+    return { ...o, ...(getState().memory[id]?.opts ?? {}) };
+  });
   const [srcSel, setSrcSel] = useState<string[]>([]);
   const [slotSel, setSlotSel] = useState<{ slot: string; names: string[] } | null>(null);
   const [search, setSearch] = useState('');

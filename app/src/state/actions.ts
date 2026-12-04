@@ -1,10 +1,11 @@
-import type { AnalysisOptions, AnalysisResult, CellValue, Dataset, OutputItem, ProjectFile, RError, Variable } from '../engine/types';
+import type { AnalysisOptions, AnalysisResult, CellValue, Dataset, LessonItem, LessonPack, OutputItem, ProjectFile, RError, Variable } from '../engine/types';
 import type { REngine } from '../engine/REngine';
 import { dataApi, FILTER_VAR, generateRunCode, makeEngine, type RecodeRule, type SortKey } from '../lib/ext';
 import { downloadBlob } from '../lib/download';
 import { safeFileName } from '../lib/apa';
 import { getState, lsSet, setState, type DialogState, type Toast } from './store';
 import { MAX_FILE_BYTES } from '../data/limits';
+import { fetchLessonPack, parseRdersFile, saveLesson } from '../data/lesson';
 import katalog from '../generated/katalog.json';
 import type { Catalog } from '../engine/types';
 
@@ -59,7 +60,7 @@ export function commit(ds: Dataset) {
   scheduleSync();
 }
 export function replaceDataset(ds: Dataset | null, opts?: { keepOutputs?: boolean }) {
-  setState((s) => ({ dataset: ds, undo: [], redo: [], dirty: false, sel: null, dataTab: 'data', outputs: opts?.keepOutputs ? s.outputs : [] }));
+  setState((s) => ({ dataset: ds, undo: [], redo: [], dirty: false, sel: null, dataTab: 'data', lessonDs: null, outputs: opts?.keepOutputs ? s.outputs : [] }));
   synced = null;
   if (ds) scheduleSync();
 }
@@ -91,12 +92,15 @@ export async function openFile(file: File) {
   setState({ loadingFile: true });
   try {
     if (/\.rders$/i.test(file.name)) {
-      const p = await dataApi.loadProject(file);
-      setState({ outputs: p.outputs ?? [], editorCode: p.editorCode ?? '' });
+      const r = await parseRdersFile(file);
+      if (r.kind === 'lesson') { openLesson(r.pack, r.warnings, file.name); return; }
+      const p = r.project;
+      setState({ outputs: p.outputs ?? [], editorCode: p.editorCode ?? '', lesson: null, lessonItem: null, lessonDone: {} });
       replaceDataset(p.dataset, { keepOutputs: true });
       toast(`"${file.name}" açıldı.`, 'ok');
     } else {
       const { dataset, warnings } = await dataApi.importFile(file);
+      setState({ lesson: null, lessonItem: null, lessonDone: {} });
       replaceDataset({ ...dataset, sourceFile: file.name });
       toast(`"${file.name}" açıldı: ${dataset.rows.length} gözlem, ${dataset.variables.length} değişken.`, 'ok');
       warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
@@ -261,6 +265,7 @@ export async function runAnalysis(id: string, opts: AnalysisOptions) {
       if (ds) { const out = guarded(() => dataApi.applySaved(ds, result.saved!)); if (out) commit(out); }
     }
     pushOutput(newItem({ analysisId: id, title: result.error ? title : (result.title || title), opts, callCode, result }));
+    if (!result.error) markLessonDone(id);
   } catch (e) {
     if (my !== runToken) return;
     pushOutput(newItem({ analysisId: id, title, opts, callCode, result: errResult(id, title, { code: 'ENGINE', message: errMsg(e), trMessage: 'Motor bir hata verdi.', fix: 'Sayfayı yenileyip tekrar deneyin.' }) }));
@@ -340,4 +345,69 @@ export function setShowLabels(v: boolean) { setState({ showLabels: v }); lsSet('
 export function setSizes(sz: { left: number; mid: number }) { setState({ sizes: sz }); lsSet('rders-sizes', sz); }
 export function saveMemory(id: string, m: { slots: Record<string, string[]>; opts: AnalysisOptions }) {
   setState((s) => { const memory = { ...s.memory, [id]: m }; lsSet('rders-memory', memory); return { memory }; });
+}
+
+// ---------- Ders paketi ----------
+const errText = errMsg;
+
+/** Paketi açar: ilk veri kümesini yükler, Ders sekmesini seçer. */
+export function openLesson(pack: LessonPack, warnings: string[], fileName?: string) {
+  const firstKey = pack.items.find((i) => i.dataset)?.dataset ?? Object.keys(pack.datasets)[0];
+  setState({ lesson: { pack, warnings, fileName }, lessonItem: null, lessonDone: {} });
+  if (firstKey) replaceDataset(pack.datasets[firstKey]);
+  else if (!getState().dataset) newDataset();
+  setState({ dataTab: 'lesson', lessonDs: firstKey ?? null });
+  toast(`Ders paketi açıldı: ${pack.title}`, 'ok');
+  warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 9000));
+  if (warnings.length > 3) toast(`Ayrıca ${warnings.length - 3} uyarı daha var (Ders sekmesinde).`, 'warn', 9000);
+}
+
+export async function openBuiltinLesson(file: string) {
+  setState({ loadingFile: true });
+  try { const r = await fetchLessonPack(file); openLesson(r.pack, r.warnings, file); }
+  catch (e) { toast(`Ders paketi açılamadı: ${errText(e)}`, 'error', 8000); }
+  finally { setState({ loadingFile: false }); }
+}
+
+export function closeLesson() { setState({ lesson: null, lessonItem: null, lessonDone: {}, lessonDs: null, dataTab: 'data' }); }
+
+/** Soruyu açar (null: listeye dön). Veri değiştirilmişse yükleme öncesi onay sorar; vazgeçilirse soru açılmaz. */
+export function selectLessonItem(id: string | null): boolean {
+  const { lesson, lessonDs, dirty } = getState();
+  if (!lesson) return false;
+  if (id === null) { setState({ lessonItem: null }); return true; }
+  const item = lesson.pack.items.find((i) => i.id === id);
+  if (!item) return false;
+  if (item.dataset && item.dataset !== lessonDs) {
+    if (dirty && !window.confirm('Veride kaydedilmemiş değişiklikler var. Bu soru kendi verisini yükleyecek; devam edilsin mi?')) return false;
+    replaceDataset(lesson.pack.datasets[item.dataset], { keepOutputs: true });
+    setState({ lessonDs: item.dataset, dataTab: 'lesson' });
+  }
+  setState({ lessonItem: id });
+  return true;
+}
+
+export function markLessonDone(analysisId: string) {
+  const { lesson, lessonItem } = getState();
+  if (!lesson || !lessonItem) return;
+  const item = lesson.pack.items.find((i) => i.id === lessonItem);
+  if (item?.steps.some((st) => st.action?.analysis === analysisId)) setState((s) => ({ lessonDone: { ...s.lessonDone, [lessonItem]: true } }));
+}
+
+export function lessonAction(analysis: string, opts: AnalysisOptions) { openDialog({ kind: 'analysis', id: analysis, init: opts }); }
+
+export function lessonItemById(id: string | null): LessonItem | undefined {
+  return id ? getState().lesson?.pack.items.find((i) => i.id === id) : undefined;
+}
+
+/** Hoca düzenleyicisinden: paketi doğrulayıp indirir, açık ders paketini günceller. */
+export function saveLessonPack(pack: LessonPack): string | null {
+  try {
+    const blob = saveLesson(pack);
+    downloadBlob(blob, `${safeFileName(pack.title, 'ders-paketi')}.rders`);
+    const copy = JSON.parse(JSON.stringify(pack)) as LessonPack;
+    setState((s) => ({ lesson: { pack: copy, warnings: [], fileName: s.lesson?.fileName }, lessonItem: null, dataTab: s.dataset ? 'lesson' : s.dataTab }));
+    toast('Ders paketi kaydedildi.', 'ok');
+    return null;
+  } catch (e) { return errText(e); }
 }

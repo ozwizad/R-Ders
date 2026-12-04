@@ -241,10 +241,11 @@
 # ---- Lilliefors (Dallal-Wilkinson yaklaşımı) --------------------------------
 .a_lilliefors <- function(x) {
   x <- sort(x[is.finite(x)]); n <- length(x)
-  if (n < 5 || stats::sd(x) == 0) return(list(D = NA_real_, p = NA_real_, n = n))
+  if (n < 3 || stats::sd(x) == 0) return(list(D = NA_real_, p = NA_real_, n = n))
   p <- stats::pnorm((x - mean(x)) / stats::sd(x))
   Dp <- max(seq_len(n) / n - p); Dm <- max(p - (seq_len(n) - 1) / n)
   K <- max(Dp, Dm)
+  if (n < 5) return(list(D = K, p = NA_real_, n = n))     # SPSS: istatistik verilir, anlamlılık n < 5'te hesaplanmaz
   if (n <= 100) { Kd <- K; nd <- n } else { Kd <- K * (n / 100)^0.49; nd <- 100 }
   pv <- exp(-7.01256 * Kd^2 * (nd + 2.78019) + 2.99587 * Kd * sqrt(nd + 2.78019) -
               0.122119 + 0.974598 / sqrt(nd) + 1.67997 / nd)
@@ -259,29 +260,53 @@
   list(D = K, p = min(1, max(0, pv)), n = n)
 }
 
+# ---- Gauss-Legendre düğümleri (paketsiz; Golub-Welsch) ----------------------
+.a_gl_cache <- new.env(parent = emptyenv())
+.a_gauss_legendre <- function(n) {
+  key <- as.character(n); if (!is.null(.a_gl_cache[[key]])) return(.a_gl_cache[[key]])
+  i <- seq_len(n - 1L); b <- i / sqrt(4 * i^2 - 1)
+  J <- matrix(0, n, n); J[cbind(i, i + 1L)] <- b; J[cbind(i + 1L, i)] <- b
+  e <- eigen(J, symmetric = TRUE); o <- order(e$values)
+  r <- list(x = e$values[o], w = 2 * e$vectors[1, o]^2); .a_gl_cache[[key]] <- r; r
+}
+# [a, b] üzerinde panelli (bileşik) Gauss-Legendre düğüm ve ağırlıkları
+.a_gl_panels <- function(edges, n = 16L) {
+  g <- .a_gauss_legendre(n); xs <- numeric(); ws <- numeric()
+  for (k in seq_len(length(edges) - 1L)) { a <- edges[k]; b <- edges[k + 1L]
+    xs <- c(xs, (b - a) / 2 * g$x + (a + b) / 2); ws <- c(ws, (b - a) / 2 * g$w) }
+  list(x = xs, w = ws)
+}
+
 # ---- Dunnett (çok değişkenli t) : kontrole karşı iki yönlü -------------------
-# lam_i = sqrt(n_i/(n_i+n_0)); korelasyon yapısı rho_ij = lam_i*lam_j (tam, çarpım yapısı)
-.a_dunnett_cdf <- function(cc, lam, nu, M = 700L, Z = 161L) {
-  zg <- seq(-8, 8, length.out = Z); h <- zg[2] - zg[1]
-  wz <- rep(c(2, 4), length.out = Z); wz[1] <- 1; wz[Z] <- 1; wz <- wz * h / 3 * stats::dnorm(zg)  # Simpson
-  s <- sqrt(stats::qchisq((seq_len(M) - .5) / M, nu) / nu)
-  sq <- sqrt(1 - lam^2)
+# T_i = Z_i / s, s = sqrt(chi2_nu / nu); Z_i = lam_i*Z0 + sqrt(1-lam_i^2)*e_i  =>  korelasyon rho_ij = lam_i*lam_j
+# (eşit olmayan n için de tek faktörlü yapı; lam_i = sqrt(n_i/(n_i+n_0))). Çok değişkenli normal integralin
+# yerine, ortak Z0 ve s üzerinden iki küçük boyutlu Gauss-Legendre integrali (mvtnorm/Genz gerekmez):
+#   P(max|T_i| <= c) = E_s  Int phi(z) prod_i [Phi((c s - lam_i z)/sq_i) - Phi((-c s - lam_i z)/sq_i)] dz
+# s üzerindeki beklenti, ki-kare dağılımının olasılık ölçeğinde (u = F(chi2)) panelli Gauss-Legendre ile alınır.
+# Doğruluk: ~1e-9 (mvtnorm::pmvt ile karşılaştırılır; testlerde).
+.a_dunnett_nodes <- local({ cache <- list()
+  function(nu) { key <- as.character(nu); if (!is.null(cache[[key]])) return(cache[[key]])
+    pu <- .a_gl_panels(c(0, 1e-6, 1e-4, 1e-3, 1e-2, .05, .15, .35, .65, .85, .95, .99, 1 - 1e-3, 1 - 1e-4, 1 - 1e-6, 1), 12L)
+    pz <- .a_gl_panels(seq(-9, 9, length.out = 7), 12L)
+    r <- list(s = sqrt(stats::qchisq(pu$x, nu) / nu), ws = pu$w, z = pz$x, wz = pz$w * stats::dnorm(pz$x)); cache[[key]] <<- r; r } })
+.a_dunnett_cdf <- function(cc, lam, nu) {
+  nd <- .a_dunnett_nodes(nu); sq <- sqrt(1 - lam^2); Z <- length(nd$z); M <- length(nd$s)
   pr <- matrix(1, M, Z)
   for (i in seq_along(lam)) {
-    up <- outer(cc * s, lam[i] * zg, "-") / sq[i]
-    lo <- outer(-cc * s, lam[i] * zg, "-") / sq[i]
+    up <- outer(cc * nd$s, lam[i] * nd$z, "-") / sq[i]
+    lo <- outer(-cc * nd$s, lam[i] * nd$z, "-") / sq[i]
     pr <- pr * (stats::pnorm(up) - stats::pnorm(lo))
   }
-  mean(pr %*% wz)
+  sum(nd$ws * (pr %*% nd$wz))
 }
 .a_dunnett_p <- function(tv, lam, nu) pmax(0, pmin(1, 1 - .a_dunnett_cdf(abs(tv), lam, nu)))
 .a_dunnett_crit <- function(lam, nu, conf = .95) {
-  stats::uniroot(function(cc) .a_dunnett_cdf(cc, lam, nu) - conf, c(.5, 12), tol = 1e-6)$root
+  stats::uniroot(function(cc) .a_dunnett_cdf(cc, lam, nu) - conf, c(.5, 12), tol = 1e-9)$root
 }
 
 # ---- Post hoc çoklu karşılaştırmalar ----------------------------------------
-# m: ortalamalar, n: örneklem büyüklükleri, v: grup varyansları (Games-Howell için)
-# döner: data.frame(i, j, diff, se, p, lo, hi) ; tüm sıralı çiftler (SPSS gibi)
+# m: ortalamalar, n: örneklem büyüklükleri, v: grup varyansları (Games-Howell / Tamhane için)
+# döner: data.frame(i, j, diff, se, p, lo, hi) ; tüm sıralı çiftler (SPSS gibi); Dunnett'te (I)=diğer grup, (J)=kontrol
 .a_posthoc <- function(method, lev, m, n, mse, dfe, v = NULL, alpha = .05, control = 1L) {
   k <- length(m)
   pairs <- if (method == "dunnett") {
@@ -312,6 +337,10 @@
         df <- s2^2 / ((v[i] / n[i])^2 / (n[i] - 1) + (v[j] / n[j])^2 / (n[j] - 1))
         q <- abs(d) / sqrt(s2 / 2); qc <- stats::qtukey(1 - alpha, k, df)
         c(d, se2, stats::ptukey(q, k, df, lower.tail = FALSE), d - qc * sqrt(s2 / 2), d + qc * sqrt(s2 / 2)) },
+      tamhane = { s2 <- v[i] / n[i] + v[j] / n[j]; se2 <- sqrt(s2)       # Šidák düzeltmeli Welch t (Tamhane T2)
+        df <- s2^2 / ((v[i] / n[i])^2 / (n[i] - 1) + (v[j] / n[j])^2 / (n[j] - 1))
+        pw <- 2 * stats::pt(-abs(d / se2), df); a2 <- 1 - (1 - alpha)^(1 / npair); cr <- stats::qt(1 - a2 / 2, df)
+        c(d, se2, 1 - (1 - pw)^npair, d - cr * se2, d + cr * se2) },
       dunnett = { lamr <- lam
         c(d, se, .a_dunnett_p(t, lamr, dfe), d - crit_d * se, d + crit_d * se) })
   })
@@ -320,30 +349,126 @@
   out[, c("i", "j", "diff", "se", "p", "lo", "hi")]
 }
 .a_ph_label <- c(tukey = "Tukey HSD", bonferroni = "Bonferroni", scheffe = "Scheffé", lsd = "LSD (en küçük anlamlı fark)",
-                 sidak = "Šidák", games_howell = "Games-Howell", dunnett = "Dunnett t (2 yönlü; kontrol: ilk grup)")
+                 sidak = "Šidák", games_howell = "Games-Howell", tamhane = "Tamhane T2", snk = "Student-Newman-Keuls (S-N-K)",
+                 dunnett = "Dunnett t (2 yönlü)")
 .a_ph_rows <- function(ph, alpha = .05) lapply(seq_len(nrow(ph)), function(r)
   list(i = ph$i[r], j = ph$j[r], diff = .a_cell(ph$diff[r], if (!is.na(ph$p[r]) && ph$p[r] < alpha) "*" else ""),
        se = ph$se[r], p = ph$p[r], lo = ph$lo[r], hi = ph$hi[r]))
-.a_ph_table <- function(ctx, id, method, dvname, ph, alpha = .05, extra_note = NULL) {
+.a_ph_table <- function(ctx, id, method, dvname, ph, alpha = .05, extra_note = NULL, label = NULL) {
   cols <- list(.a_c("i", "(I) Grup", "text"), .a_c("j", "(J) Grup", "text"),
                .a_c("diff", "Ortalama farkı (I−J)", "number", 3), .a_c("se", "Std. hata", "number", 3),
                .a_c("p", "p", "pvalue", bounded = TRUE), .a_c("lo", "Alt sınır", "number", 3), .a_c("hi", "Üst sınır", "number", 3))
   rows <- .a_ph_rows(ph, alpha); for (r in seq_along(rows)) rows[[r]][["_group"]] <- dvname
   fn <- c(sprintf("*. Ortalama farkı %s düzeyinde anlamlıdır.", .a_fmtb(alpha, 2)), extra_note)
-  .a_table(ctx, id, paste0("Çoklu Karşılaştırmalar: ", .a_ph_label[[method]]), rows, cols,
+  .a_table(ctx, id, paste0("Çoklu Karşılaştırmalar: ", if (is.null(label)) .a_ph_label[[method]] else label), rows, cols,
            groups = list(.a_gm("", 5), .a_gm("%95 Güven Aralığı", 2)), footnotes = fn)
 }
-# Tukey homojen alt kümeler (harmonik ortalama n)
-.a_tukey_subsets <- function(lev, m, n, mse, dfe, alpha = .05) {
-  k <- length(m); o <- order(m); m <- m[o]; lev <- lev[o]; n <- n[o]
-  nh <- k / sum(1 / n); crit <- stats::qtukey(1 - alpha, k, dfe) * sqrt(mse / nh)
-  subs <- list(); i <- 1
-  maxend <- vapply(seq_len(k), function(i) max(which(m - m[i] <= crit + 1e-12)), 1L)
-  start <- 1L; sets <- list()
-  for (i in seq_len(k)) { e <- maxend[i]; if (!length(sets) || e > max(sets[[length(sets)]])) sets[[length(sets) + 1L]] <- i:e }
-  sig <- vapply(sets, function(s) if (length(s) < 2) 1 else
-    stats::ptukey((max(m[s]) - min(m[s])) / sqrt(mse / nh), k, dfe, lower.tail = FALSE), 0)
-  list(lev = lev, m = m, n = n, nh = nh, sets = sets, sig = sig)
+
+# ---- Homojen alt kümeler (SPSS) ---------------------------------------------
+# Ortalamalar artan sıralanır; harmonik ortalama n. Alt küme = "anlamlı fark yok" denen en geniş ardışık aralık.
+#  tukey: tek eşik, q = aralık / sqrt(MSE/nh), k = tüm grup sayısı; Sig = ptukey(q, k)
+#  snk  : adım adım (Newman-Keuls) - r ardışık ortalamayı kapsayan aralık için eşik r'ye göre (ptukey(q, r)); anlamlı olmayan
+#         bir aralığın içindeki her aralık da anlamlı olmayan sayılır; Sig = o aralığın kendi r'sindeki ptukey p değeri
+# Hiçbir alt kümeye girmeyen ortalama tek başına bir alt küme olur (Sig = 1).
+.a_subsets <- function(method, lev, m, n, mse, dfe, alpha = .05) {
+  k <- length(m); o <- order(m, seq_len(k)); m <- m[o]; lev <- lev[o]; n <- n[o]
+  nh <- k / sum(1 / n); se <- sqrt(mse / nh)
+  pr <- function(i, j) { r <- if (method == "tukey") k else j - i + 1L; stats::ptukey((m[j] - m[i]) / se, r, dfe, lower.tail = FALSE) }
+  ns <- matrix(FALSE, k, k); pv <- matrix(1, k, k)          # ns[i, j]: [i..j] kendi eşiğinde anlamlı değil
+  for (i in seq_len(k)) for (j in i:k) { pv[i, j] <- if (i == j) 1 else pr(i, j); ns[i, j] <- i == j || pv[i, j] >= alpha }
+  cover <- function(i, j) sum(ns[seq_len(i), j:k, drop = FALSE]) > 1L     # kendisi dışında kapsayan anlamlı olmayan aralık var mı
+  sets <- list(); sig <- numeric()
+  for (i in seq_len(k)) for (j in i:k) if (j > i && ns[i, j] && !cover(i, j)) { sets[[length(sets) + 1L]] <- i:j; sig <- c(sig, pv[i, j]) }
+  inany <- rep(FALSE, k); for (s in sets) inany[s] <- TRUE
+  for (i in which(!inany)) { sets[[length(sets) + 1L]] <- i; sig <- c(sig, 1) }
+  ord <- order(vapply(sets, min, 1L), vapply(sets, max, 1L)); sets <- sets[ord]; sig <- sig[ord]
+  list(lev = lev, m = m, n = n, nh = nh, sets = sets, sig = sig, method = method)
+}
+.a_tukey_subsets <- function(lev, m, n, mse, dfe, alpha = .05) .a_subsets("tukey", lev, m, n, mse, dfe, alpha)
+.a_subsets_table <- function(ctx, id, ts, fvname, dvname, mse) {
+  ns <- length(ts$sets); nm <- if (ts$method == "snk") "Student-Newman-Keuls" else "Tukey HSD"
+  hrows <- lapply(seq_along(ts$lev), function(i) { r <- list(level = ts$lev[i], n = ts$n[i])
+    for (s in seq_len(ns)) r[[paste0("s", s)]] <- if (i %in% ts$sets[[s]]) ts$m[i] else NA_real_; r })
+  hrows[[length(hrows) + 1L]] <- c(list(level = "p", n = NA_real_), setNames(as.list(ts$sig), paste0("s", seq_len(ns))))
+  .a_table(ctx, id, paste0("Homojen Alt Kümeler (", nm, "): ", dvname), hrows,
+    c(list(.a_c("level", fvname, "text"), .a_c("n", "N", "integer")), lapply(seq_len(ns), function(s) .a_c(paste0("s", s), as.character(s), "number", 3))),
+    groups = list(.a_gm("", 2), .a_gm("Alfa = 0.05 için alt küme", ns)),
+    footnotes = c(sprintf("Harmonik ortalama örneklem büyüklüğü = %s kullanılmıştır.%s", .a_fmt(ts$nh, 3),
+                          if (length(unique(ts$n)) > 1) " Grup büyüklükleri eşit olmadığından harmonik ortalama kullanılır; I. tip hata düzeyi garanti edilmez." else ""),
+                  "Aynı alt kümedeki grupların ortalamaları birbirinden anlamlı farklı değildir (gözlenen ortalamalara dayalıdır).",
+                  sprintf("Hata terimi Ortalama Kare(Hata) = %s.", .a_fmt(mse, 3))))
+}
+
+# ---- Kontrast katsayıları (SPSS One-Way ANOVA > Contrasts) -------------------
+# Metin: her satır bir kontrast, satırlar ';' (ya da satır sonu) ile ayrılır; katsayılar ',' ya da boşlukla ayrılır (ondalık ayracı '.').
+.a_parse_contrasts <- function(txt, k, ctx = NULL) {
+  txt <- paste(as.character(unlist(txt)), collapse = ";")
+  if (!nzchar(trimws(txt))) return(NULL)
+  rows <- trimws(strsplit(txt, "[;\n]+")[[1]]); rows <- rows[nzchar(rows)]
+  if (!length(rows)) return(NULL)
+  out <- lapply(seq_along(rows), function(i) {
+    tok <- strsplit(rows[i], "[,[:space:]]+")[[1]]; tok <- tok[nzchar(tok)]
+    num <- vapply(tok, function(t) { if (grepl("^-?[0-9.]+/[0-9.]+$", t)) { q <- strsplit(t, "/", fixed = TRUE)[[1]]; as.numeric(q[1]) / as.numeric(q[2]) } else suppressWarnings(as.numeric(t)) }, 0, USE.NAMES = FALSE)
+    if (anyNA(num) || !length(num))
+      rders_stop("BAD_OPTION", sprintf("%d. kontrastta geçersiz katsayı var: '%s'. Katsayıları virgülle ayırın ve ondalık için nokta kullanın (ör. 1, -0.5, -0.5).", i, rows[i]), message = "bad contrast")
+    if (length(num) > k)
+      rders_stop("BAD_OPTION", sprintf("%d. kontrastta %d katsayı var ama faktörün %d düzeyi var; katsayı sayısı düzey sayısını aşamaz.", i, length(num), k), message = "too many coefficients")
+    if (length(num) < k) {
+      if (!is.null(ctx)) .a_warn(ctx, "CONTRAST_PADDED", sprintf("%d. kontrastta %d katsayı girildi; kalan %d düzeyin katsayısı 0 alındı (düzey sırasıyla).", i, length(num), k - length(num)))
+      num <- c(num, rep(0, k - length(num))) }
+    if (abs(sum(num)) > 1e-8 && !is.null(ctx))
+      .a_warn(ctx, "CONTRAST_NOT_ZERO", sprintf("%d. kontrastın katsayıları toplamı sıfır değil (%s); bu bir kontrast değildir, sonuçları dikkatle yorumlayın.", i, .a_fmt(sum(num), 3)))
+    num })
+  do.call(rbind, out)
+}
+.a_contrast_tables <- function(ctx, v, fv, lev, o, ctr) {
+  nc <- nrow(ctr); k <- length(lev)
+  crow <- lapply(seq_len(nc), function(i) c(list(contrast = i), setNames(as.list(ctr[i, ]), paste0("c", seq_len(k)))))
+  .a_table(ctx, paste0("aw_contrast_coef_", v), paste0("Kontrast Katsayıları: ", v), crow,
+           c(list(.a_c("contrast", "Kontrast", "integer")), lapply(seq_len(k), function(j) .a_c(paste0("c", j), lev[j], "number", 3))),
+           groups = list(.a_gm("", 1), .a_gm(fv, k)))
+  rows <- list()
+  for (eq in c(TRUE, FALSE)) for (i in seq_len(nc)) { cc <- ctr[i, ]
+    val <- sum(cc * o$m)
+    if (eq) { se <- sqrt(o$msw * sum(cc^2 / o$n)); df <- o$dfw }
+    else { w <- ifelse(cc == 0, 0, cc^2 * o$v / o$n); se <- sqrt(sum(w)); df <- sum(w)^2 / sum(ifelse(w == 0, 0, w^2 / (o$n - 1))) }
+    tt <- val / se
+    rows[[length(rows) + 1L]] <- list(contrast = i, value = val, se = se, t = tt, df = df, p = 2 * stats::pt(-abs(tt), df),
+                                      `_group` = if (eq) "Varyanslar eşit varsayıldı" else "Varyanslar eşit varsayılmadı")
+  }
+  .a_table(ctx, paste0("aw_contrast_tests_", v), paste0("Kontrast Testleri: ", v), rows,
+           list(.a_c("contrast", "Kontrast", "integer"), .a_c("value", "Kontrastın değeri", "number", 3), .a_c("se", "Std. hata", "number", 3),
+                .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "number", 3), .a_c("p", "p (2 yönlü)", "pvalue", bounded = TRUE)),
+           footnotes = "Kontrast = katsayılar × grup ortalamaları toplamı; H0: kontrastın değeri 0.")
+}
+
+# ---- Rasgele etkili modeller: beklenen kareler ortalamaları (EMS) -----------
+# E[y'Ay] = beta'X'AXbeta + sum_j sigma2_j tr(Z_j' A Z_j) + sigma2_e tr(A)   (A: terimin kareler toplamını veren izdüşüm farkı)
+# Rasgele terim j için Z_j: hücre gösterge matrisi. Sabit etkilerin ikinci dereceden terimi (karesel terim) ayrıca gösterilir.
+.a_proj <- function(M) {
+  n <- nrow(M); if (!ncol(M)) return(matrix(0, n, n))
+  q <- qr(M, tol = 1e-9); r <- q$rank; if (r == 0) return(matrix(0, n, n))
+  Q <- qr.Q(q)[, seq_len(r), drop = FALSE]; tcrossprod(Q)
+}
+.a_cellZ <- function(wd, keys) { g <- interaction(wd[keys], drop = TRUE, lex.order = TRUE); stats::model.matrix(~ 0 + g) }
+.a_ems_coef <- function(A, Zs) vapply(Zs, function(Z) sum((A %*% Z) * Z), 0)
+# hedef (bileşen vektörü) = aday sütunlarının doğrusal birleşimi olacak en küçük aday altkümesini ve ağırlıklarını bulur
+.a_solve_den <- function(target, cand) {
+  nc <- ncol(cand); sc <- max(1, abs(target), abs(cand))
+  for (sz in seq_len(min(nc, 4L))) for (idx in utils::combn(nc, sz, simplify = FALSE)) {
+    M <- cand[, idx, drop = FALSE]
+    w <- tryCatch(qr.solve(M, target, tol = 1e-10), error = function(e) NULL)
+    if (is.null(w)) next
+    if (max(abs(M %*% w - target)) < 1e-7 * sc && all(abs(w) > 1e-9)) { out <- numeric(nc); out[idx] <- w; return(out) }
+  }
+  NULL
+}
+.a_ms_expr <- function(w, nm) {
+  parts <- character()
+  for (i in which(abs(w) > 1e-9)) { a <- w[i]; lab <- sprintf("MS(%s)", nm[i])
+    coef <- if (abs(abs(a) - 1) < 1e-9) "" else paste0(sub("\\.?0+$", "", sprintf("%.4f", abs(a))), " × ")
+    parts <- c(parts, paste0(if (a < 0) " − " else if (length(parts)) " + " else "", coef, lab)) }
+  trimws(paste(parts, collapse = ""))
 }
 
 # ---- Sütun ve satır oluşturucular -------------------------------------------

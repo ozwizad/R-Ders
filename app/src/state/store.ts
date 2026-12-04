@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import type { AnalysisOptions, Dataset, EngineStatus, OutputItem } from '../engine/types';
+import type { AnalysisOptions, Dataset, EngineStatus, LessonPack, OutputItem } from '../engine/types';
 
 export type Sel = { kind: 'cell'; row: number; col: number } | { kind: 'row'; row: number } | { kind: 'col'; col: number } | null;
 export type DialogState =
-  | { kind: 'analysis'; id: string }
+  | { kind: 'analysis'; id: string; init?: AnalysisOptions }
+  | { kind: 'lessonlist' } | { kind: 'lessoneditor' }
   | { kind: 'compute' } | { kind: 'recode'; same: boolean } | { kind: 'filter' } | { kind: 'sort' } | { kind: 'random' }
   | { kind: 'wizard' } | { kind: 'shortcuts' } | { kind: 'about' } | { kind: 'help'; id: string }
   | { kind: 'valuelabels'; col: number } | { kind: 'missing'; col: number }
@@ -26,7 +27,13 @@ export interface State {
   loadingFile: boolean;
   showCode: boolean;
   showLabels: boolean;
-  dataTab: 'data' | 'vars';
+  dataTab: 'data' | 'vars' | 'lesson';
+  lesson: { pack: LessonPack; warnings: string[]; fileName?: string } | null;
+  /** Ders panelinde açık soru (null = soru listesi) */
+  lessonItem: string | null;
+  lessonDone: Record<string, true>;
+  /** Ders paketinden yüklenen veri kümesinin anahtarı */
+  lessonDs: string | null;
   sel: Sel;
   theme: ThemePref;
   font: FontPref;
@@ -51,6 +58,7 @@ const initial: State = {
   showCode: ls('rders-showcode', false),
   showLabels: ls('rders-labels', false),
   dataTab: 'data', sel: null,
+  lesson: null, lessonItem: null, lessonDone: {}, lessonDs: null,
   theme: ls<ThemePref>('rders-theme-pref', 'system'),
   font: ls<FontPref>('rders-font', 'medium'),
   toasts: [],

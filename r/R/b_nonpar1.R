@@ -15,6 +15,8 @@ rders_chisq_gof <- function(data, opts = list()) {
   if (!length(vars)) rders_stop("UNKNOWN", "En az bir test değişkeni seçin.")
   rders_check_vars(data, vars)
   exp_txt <- rders_b_str(opts, "expected", "")
+  est_par <- rders_b_num(opts, "est_params", 0)
+  if (!is.finite(est_par) || est_par < 0 || est_par != round(est_par)) rders_stop("BAD_OPTION", "Veriden tahmin edilen parametre sayısı 0 ya da pozitif bir tamsayı olmalı.", message = "invalid est_params")
   blocks <- list(rders_block_heading("Ki-Kare Uyum İyiliği Testi")); warnings <- list()
   trows <- list(); apa <- character(); interp <- character(); foot <- character(); code <- c("# Ki-kare uyum iyiliği testi (SPSS: Parametrik Olmayan Testler > Ki-kare)")
   for (v in vars) {
@@ -30,7 +32,9 @@ rders_chisq_gof <- function(data, opts = list()) {
       prop <- pv / sum(pv)
     }
     E <- cn$total * prop; O <- cn$n; res <- O - E
-    chi <- sum((O - E)^2 / E); df <- k - 1; p <- stats::pchisq(chi, df, lower.tail = FALSE)
+    df <- k - 1 - est_par
+    if (df < 1) rders_stop("BAD_OPTION", sprintf("Serbestlik derecesi k - 1 - tahmin edilen parametre = %d - 1 - %d = %d; en az 1 olmalı (kategori sayısını artırın ya da tahmin edilen parametre sayısını azaltın).", k, as.integer(est_par), as.integer(df)), message = "non-positive degrees of freedom")
+    chi <- sum((O - E)^2 / E); p <- stats::pchisq(chi, df, lower.tail = FALSE)
     fr <- rders_b_df(cat = c(cn$labels, "Toplam"), o = c(O, cn$total), e = c(E, sum(E)), r = c(res, NA))
     n_low <- sum(E < 5)
     blocks[[length(blocks) + 1]] <- rders_b_tbl(paste0("freq_", v), v, fr,
@@ -43,11 +47,15 @@ rders_chisq_gof <- function(data, opts = list()) {
     if (n_low > 0) interp <- c(interp, sprintf("Dikkat: %s için beklenen frekansı 5'ten küçük hücre var; ki-kare yaklaşımı güvenilir olmayabilir.", v))
     code <- c(code, sprintf("tab <- table(data[[%s]])   # gözlenen frekanslar", rders_b_q(v)),
       if (nzchar(trimws(exp_txt))) sprintf("chisq.test(tab, p = c(%s) / sum(c(%s)))   # belirtilen beklenen oranlar", paste(rders_b_parse_nums(exp_txt), collapse = ", "), paste(rders_b_parse_nums(exp_txt), collapse = ", "))
-      else "chisq.test(tab)   # eşit beklenen oranlar", "chisq.test(tab)$expected   # beklenen frekanslar")
+      else "chisq.test(tab)   # eşit beklenen oranlar", "chisq.test(tab)$expected   # beklenen frekanslar",
+      if (est_par > 0) c(sprintf("# %d parametre veriden tahmin edildi: serbestlik derecesi k - 1 - %d (chisq.test sd'yi k - 1 alır, p'yi düzeltmek gerekir)", as.integer(est_par), as.integer(est_par)),
+        if (nzchar(trimws(exp_txt))) sprintf("p0 <- c(%s) / sum(c(%s))", paste(rders_b_parse_nums(exp_txt), collapse = ", "), paste(rders_b_parse_nums(exp_txt), collapse = ", ")) else "p0 <- rep(1 / length(tab), length(tab))",
+        sprintf("ki <- sum((tab - sum(tab) * p0)^2 / (sum(tab) * p0)); pchisq(ki, length(tab) - 1 - %d, lower.tail = FALSE)   # p0 = beklenen oranlar", as.integer(est_par))))
   }
   td <- do.call(rbind, trows)
   blocks[[length(blocks) + 1]] <- rders_b_tbl("test_stats", "Test İstatistikleri", td[, c("v", "chi", "df", "p")],
-    list(list("v", "Değişken", "text"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), footnotes = foot)
+    list(list("v", "Değişken", "text"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")),
+    footnotes = c(foot, if (est_par > 0) sprintf("sd = k - 1 - %d (veriden tahmin edilen parametre sayısı düşülmüştür).", as.integer(est_par)) else NULL))
   rders_b_finish("chisq_gof", "Ki-Kare Uyum İyiliği", blocks, code[!vapply(code, is.null, TRUE)], warnings, paste(apa, collapse = " "), paste(interp, collapse = " "))
 }
 
@@ -99,27 +107,31 @@ rders_runs <- function(data, opts = list()) {
   data <- rders_prepare_df(data)
   vars <- rders_b_vars(opts, "vars"); if (!length(vars)) rders_stop("UNKNOWN", "En az bir test değişkeni seçin.")
   rders_check_vars(data, vars)
-  cutm <- rders_b_enum(opts, "cut", c("median", "mean", "mode"))
+  cutm <- rders_b_enum(opts, "cut", c("median", "mean", "mode", "custom"))
+  cutv <- rders_b_num(opts, "cut_value", NA_real_)
+  if (cutm == "custom" && !is.finite(cutv)) rders_stop("BAD_OPTION", "'Özel değer' kesim noktası seçildi; kesim değerini (sayı) girin.", message = "cut_value required")
+  contin <- rders_b_bool(opts, "continuity", TRUE)
   warnings <- list(); rows <- list(); apa <- character(); interp <- character()
   code <- c("# Seriler (runs) testi (SPSS: Parametrik Olmayan Testler > Seriler)")
   for (v in vars) {
     x0 <- rders_b_numeric(data[[v]], v); removed <- sum(is.na(x0)); x <- x0[!is.na(x0)]
     if (removed) warnings <- c(warnings, list(rders_warning("NA_REMOVED", sprintf("'%s' değişkeninde %d eksik değer çıkarıldı.", v, removed))))
-    tv <- switch(cutm, median = stats::median(x), mean = mean(x), mode = { tb <- table(x); as.numeric(names(tb)[tb == max(tb)][1]) })
+    tv <- switch(cutm, median = stats::median(x), mean = mean(x), custom = cutv, mode = { tb <- table(x); as.numeric(names(tb)[tb == max(tb)][1]) })
     if (cutm == "mode") { tb <- table(x); if (sum(tb == max(tb)) > 1) warnings <- c(warnings, list(rders_warning("MULTIPLE_MODES", sprintf("'%s' için birden fazla mod var; en küçük mod kullanıldı.", v)))) }
     hi <- x >= tv; n1 <- sum(!hi); n2 <- sum(hi); n <- length(x)
     R <- 1 + sum(hi[-1] != hi[-n])
     if (n1 == 0 || n2 == 0) { z <- NA_real_; p <- NA_real_ } else {
       mu <- 2 * n1 * n2 / n + 1; sg <- sqrt(2 * n1 * n2 * (2 * n1 * n2 - n) / (n^2 * (n - 1)))
-      d <- R - mu; cc <- if (abs(d) < 0.5) -d else -0.5 * sign(d)
+      d <- R - mu; cc <- if (!contin) 0 else if (abs(d) < 0.5) -d else -0.5 * sign(d)
       z <- (d + cc) / sg; p <- 2 * stats::pnorm(-abs(z))
     }
     rows[[length(rows) + 1]] <- rders_b_df(v = v, tv = tv, lo = n1, hi = n2, n = n, runs = R, z = z, p = p)
-    code <- c(code, sprintf("x <- na.omit(data[[%s]]); kesim <- %s(x)", rders_b_q(v), switch(cutm, median = "median", mean = "mean", mode = "as.numeric(names(which.max(table(x))))")),
+    code <- c(code, sprintf("x <- na.omit(data[[%s]]); kesim <- %s", rders_b_q(v), switch(cutm, median = "median(x)", mean = "mean(x)", custom = format(cutv), mode = "as.numeric(names(which.max(table(x))))")),
       "y <- x >= kesim; n1 <- sum(!y); n2 <- sum(y); n <- length(y)",
       "R <- 1 + sum(y[-1] != y[-n])                                  # seri sayısı",
       "mu <- 2 * n1 * n2 / n + 1; s <- sqrt(2 * n1 * n2 * (2 * n1 * n2 - n) / (n^2 * (n - 1)))",
-      "d <- R - mu; z <- (d - 0.5 * sign(d)) / s                    # SPSS süreklilik düzeltmesi",
+      if (contin) "d <- R - mu; z <- (d - 0.5 * sign(d)) / s                    # SPSS süreklilik düzeltmesi"
+      else "d <- R - mu; z <- d / s                                  # düzeltmesiz normal yaklaşım (tseries::runs.test ile aynı)",
       "2 * pnorm(-abs(z))                                            # iki yönlü asimptotik p")
     apa <- c(apa, if (is.finite(p)) sprintf("%s değişkeninin gözlem sırası %s rastgele dağılmıyordu, seri sayısı R = %d, Z = %s, %s.", v, if (p < .05) "" else "", R, rders_fmt(z), rders_b_pp(p)) else sprintf("%s için test hesaplanamadı (tüm değerler aynı tarafta).", v))
     if (is.finite(p) && p >= .05) apa[length(apa)] <- sprintf("%s değişkeninin gözlem sırasının rastgeleliği reddedilemedi, R = %d, Z = %s, %s.", v, R, rders_fmt(z), rders_b_pp(p))
@@ -128,7 +140,7 @@ rders_runs <- function(data, opts = list()) {
   }
   df <- do.call(rbind, rows)
   tbl <- rders_b_tbl("runs", "Seriler Testi", df,
-    list(list("v", "Değişken", "text"), list("tv", paste0("Test Değeri (", c(median = "Medyan", mean = "Ortalama", mode = "Mod")[[cutm]], ")")), list("lo", "Test Değerinden Küçük Olgular", "integer"),
+    list(list("v", "Değişken", "text"), list("tv", paste0("Test Değeri (", c(median = "Medyan", mean = "Ortalama", mode = "Mod", custom = "Özel")[[cutm]], ")")), list("lo", "Test Değerinden Küçük Olgular", "integer"),
          list("hi", "Test Değerine Eşit ya da Büyük Olgular", "integer"), list("n", "Toplam Olgular", "integer"), list("runs", "Seri Sayısı", "integer"),
          list("z", "Z"), list("p", "Asimp. Sig. (2 yönlü)", "pvalue")))
   blocks <- list(rders_block_heading("Seriler Testi"), tbl)
@@ -160,7 +172,14 @@ rders_ks_one <- function(data, opts = list()) {
   vars <- rders_b_vars(opts, "vars"); if (!length(vars)) rders_stop("UNKNOWN", "En az bir test değişkeni seçin.")
   rders_check_vars(data, vars)
   dist <- rders_b_enum(opts, "dist", c("normal", "uniform", "poisson", "exponential"))
-  lil <- rders_b_bool(opts, "lilliefors", TRUE) && dist == "normal"
+  prm_txt <- rders_b_str(opts, "params", ""); prm <- rders_b_parse_nums(prm_txt); given <- length(prm) > 0
+  need <- c(normal = 2, uniform = 2, poisson = 1, exponential = 1)[[dist]]
+  if (given && length(prm) != need) rders_stop("BAD_OPTION", sprintf("'%s' dağılımı için %d parametre gerekir (%s); %d değer girildi.", dist, need,
+    c(normal = "ortalama, std. sapma", uniform = "minimum, maksimum", poisson = "λ", exponential = "oran")[[dist]], length(prm)), message = "wrong number of parameters")
+  if (given && ((dist == "normal" && prm[2] <= 0) || (dist == "uniform" && prm[1] >= prm[2]) || (dist %in% c("poisson", "exponential") && prm[1] <= 0)))
+    rders_stop("BAD_OPTION", "Parametre değerleri geçersiz (std. sapma, λ ve oran pozitif; minimum < maksimum olmalı).", message = "invalid parameters")
+  lil <- rders_b_bool(opts, "lilliefors", TRUE) && dist == "normal" && !given
+  do_cvm <- rders_b_bool(opts, "cvm", FALSE); cvr <- list()
   warnings <- list(); rows <- list(); apa <- character(); interp <- character()
   code <- c("# Tek örneklem Kolmogorov-Smirnov (SPSS: Parametrik Olmayan Testler > 1-Örneklem K-S)")
   for (v in vars) {
@@ -168,7 +187,14 @@ rders_ks_one <- function(data, opts = list()) {
     if (removed) warnings <- c(warnings, list(rders_warning("NA_REMOVED", sprintf("'%s' değişkeninde %d eksik değer çıkarıldı.", v, removed))))
     n <- length(x); if (n < 3) rders_stop("TOO_FEW_OBS", sprintf("'%s' için gözlem sayısı yetersiz.", v), message = "not enough 'x' observations")
     m <- mean(x); s <- stats::sd(x)
-    if (dist == "normal") { if (s == 0) rders_stop("UNKNOWN", sprintf("'%s' değişkeninin varyansı sıfır.", v)); cdf <- function(q) stats::pnorm(q, m, s); p1 <- m; p2 <- s }
+    if (given) {
+      if (dist == "normal") { cdf <- function(q) stats::pnorm(q, prm[1], prm[2]); p1 <- prm[1]; p2 <- prm[2] }
+      else if (dist == "uniform") { cdf <- function(q) stats::punif(q, prm[1], prm[2]); p1 <- prm[1]; p2 <- prm[2] }
+      else if (dist == "poisson") { if (any(x < 0) || any(x != round(x))) rders_stop("BAD_OPTION", sprintf("Poisson dağılımı için '%s' değişkeni negatif olmayan tamsayılardan oluşmalı.", v), message = "Poisson needs non-negative integers")
+        cdf <- function(q) stats::ppois(q, prm[1]); p1 <- prm[1]; p2 <- NA_real_ }
+      else { cdf <- function(q) stats::pexp(q, prm[1]); p1 <- prm[1]; p2 <- NA_real_ }
+    }
+    else if (dist == "normal") { if (s == 0) rders_stop("UNKNOWN", sprintf("'%s' değişkeninin varyansı sıfır.", v)); cdf <- function(q) stats::pnorm(q, m, s); p1 <- m; p2 <- s }
     else if (dist == "uniform") { a <- min(x); b <- max(x); cdf <- function(q) stats::punif(q, a, b); p1 <- a; p2 <- b }
     else if (dist == "poisson") {
       if (any(x < 0) || any(x != round(x))) rders_stop("BAD_OPTION", sprintf("Poisson dağılımı için '%s' değişkeni negatif olmayan tamsayılardan oluşmalı.", v), message = "Poisson needs non-negative integers")
@@ -177,16 +203,27 @@ rders_ks_one <- function(data, opts = list()) {
       cdf <- function(q) stats::pexp(q, 1 / m); p1 <- m; p2 <- NA_real_ }
     k <- .np_ks1(x, cdf)
     p <- if (lil) .np_lillie_p(k$abs, n) else rders_b_pkolm(k$abs * sqrt(n))
+    if (given) {   # parametreler verilmiş: R ks.test ile birebir (n < 100 ve bağ yoksa kesin p)
+      kt <- suppressWarnings(switch(dist, normal = stats::ks.test(x, "pnorm", prm[1], prm[2]), uniform = stats::ks.test(x, "punif", prm[1], prm[2]),
+        poisson = stats::ks.test(x, "ppois", prm[1]), exponential = stats::ks.test(x, "pexp", prm[1])))
+      p <- kt$p.value; k$abs <- unname(kt$statistic)
+    }
+    if (do_cvm) { w2 <- .np_cvm_stat(cdf(x)); cvr[[length(cvr) + 1]] <- rders_b_df(v = v, n = n, w2 = w2, p = .np_cvm_p(w2, n)) }
     rows[[length(rows) + 1]] <- rders_b_df(v = v, n = n, p1 = p1, p2 = p2, abs = k$abs, pos = k$pos, neg = k$neg, stat = k$abs, p = p)
     dn <- c(normal = "normal", uniform = "düzgün", poisson = "Poisson", exponential = "üstel")[[dist]]
     apa <- c(apa, sprintf("%s değişkeni %s dağılımdan %s, D(%d) = %s, %s.", v, dn, if (p < .05) "anlamlı olarak sapmıştır" else "anlamlı olarak sapmamıştır", n, rders_fmt_nolead(k$abs), rders_b_pp(p)))
     interp <- c(interp, sprintf("%s: gözlenen dağılım ile kuramsal %s dağılım arasındaki en büyük fark D = %s. %s (p %s).", v, dn, rders_fmt_nolead(k$abs),
       if (p < .05) sprintf("Anlamlı: veri %s dağılıma uymuyor", dn) else sprintf("Anlamlı değil: veri %s dağılıma uyuyor sayılabilir", dn), rders_fmt_p(p)))
-    code <- c(code, sprintf("x <- na.omit(data[[%s]])", rders_b_q(v)), switch(dist,
+    code <- c(code, sprintf("x <- na.omit(data[[%s]])", rders_b_q(v)), if (given) switch(dist,
+      normal = sprintf("ks.test(x, \"pnorm\", %s, %s)   # parametreler verilmiş: n < 100 ve bağ yoksa kesin p", format(prm[1]), format(prm[2])),
+      uniform = sprintf("ks.test(x, \"punif\", %s, %s)   # parametreler verilmiş: n < 100 ve bağ yoksa kesin p", format(prm[1]), format(prm[2])),
+      poisson = sprintf("ks.test(x, \"ppois\", %s)", format(prm[1])), exponential = sprintf("ks.test(x, \"pexp\", %s)   # oran", format(prm[1]))) else switch(dist,
       normal = c("ks.test(x, \"pnorm\", mean(x), sd(x))   # D istatistiği (parametreler veriden: p değeri muhafazakardır)",
                  if (lil) "# Lilliefors p değeri için Dallal-Wilkinson yaklaşımı gerekir (base R'da hazır fonksiyon yok); D yine aynıdır." else NULL),
       uniform = "ks.test(x, \"punif\", min(x), max(x))", poisson = "ks.test(x, \"ppois\", mean(x))   # eşit değerler nedeniyle uyarı verebilir",
-      exponential = "ks.test(x, \"pexp\", 1 / mean(x))"))
+      exponential = "ks.test(x, \"pexp\", 1 / mean(x))"),
+      if (do_cvm) c("# Cramér-von Mises: W2 = 1/(12n) + sum((sort(u) - (2 * seq_along(u) - 1) / (2n))^2), u = kuramsal dağılım fonksiyonu(x)",
+                    "# p değeri için goftest::cvm.test(x, ...) kullanılabilir (Csörgő-Faraway düzeltmesi + asimptotik dağılım)"))
   }
   df <- do.call(rbind, rows)
   pl <- switch(dist, normal = c("Ortalama", "Std. Sapma"), uniform = c("Minimum", "Maksimum"), poisson = c("Ortalama", NA), exponential = c("Ortalama", NA))
@@ -198,7 +235,11 @@ rders_ks_one <- function(data, opts = list()) {
   grp[[1]]$span <- 2 + 1 + (!is.na(pl[2]))
   blocks <- list(rders_block_heading("Tek Örneklem Kolmogorov-Smirnov Testi"),
     rders_b_tbl("ks_one", "Tek Örneklem Kolmogorov-Smirnov Testi", df, spec, groups = grp,
-      footnotes = c(sprintf("a. Test dağılımı: %s.", c(normal = "Normal", uniform = "Düzgün", poisson = "Poisson", exponential = "Üstel")[[dist]]), "b. Parametreler verilerden hesaplanmıştır.",
+      footnotes = c(sprintf("a. Test dağılımı: %s.", c(normal = "Normal", uniform = "Düzgün", poisson = "Poisson", exponential = "Üstel")[[dist]]), if (given) "b. Parametreler kullanıcı tarafından verilmiştir; p: R ks.test (n < 100 ve bağ yoksa kesin, aksi halde asimptotik)." else "b. Parametreler verilerden hesaplanmıştır.",
                     if (lil) "c. Lilliefors anlamlılık düzeltmesi (Dallal-Wilkinson yaklaşımı)." else NULL)))
+  if (length(cvr)) blocks[[length(blocks) + 1]] <- rders_b_tbl("cvm", "Cramér-von Mises Testi", do.call(rbind, cvr),
+    list(list("v", "Değişken", "text"), list("n", "N", "integer"), list("w2", "W²", "number", 4), list("p", "Sig.", "pvalue")),
+    footnotes = c("W² istatistiği; p: Csörgő-Faraway sonlu örneklem düzeltmeli Anderson-Darling asimptotik dağılımı (goftest::cvm.test ile uyumlu).",
+                  if (!given) "Parametreler veriden tahmin edildiğinde p değeri yaklaşıktır (Braun/Lilliefors tarzı düzeltme yapılmadı)." else NULL))
   rders_b_finish("ks_one", "Tek Örneklem Kolmogorov-Smirnov", blocks, code[!vapply(code, is.null, TRUE)], warnings, paste(apa, collapse = " "), paste(interp, collapse = " "))
 }

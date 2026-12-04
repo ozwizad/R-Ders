@@ -1,0 +1,792 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST367 · Uygulama 7 — Latin Kare Düzenleri",
+ "course": "İST367 İstatistiksel Yöntemler II",
+ "author": "Ders materyalinden derlendi",
+ "description": "Latin kare: üç faktörlü ana etki modeli, S-N-K ve Tukey karşılaştırmaları, yöntemler rasgele olduğunda varyans bileşeni; eksik gözlemli Latin kare. 3 soru.",
+ "datasets": {
+  "k1": {
+   "name": "Uygulama7_Soru1",
+   "sourceFile": "Soru1.sav",
+   "variables": [
+    {
+     "name": "aile",
+     "type": "numeric",
+     "label": "Aile Yapısı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "yas",
+     "type": "numeric",
+     "label": "Yaş Grupları",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "ordinal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "yontem",
+     "type": "numeric",
+     "label": "Öğrenme Yöntemleri",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      },
+      {
+       "value": 4,
+       "label": "D"
+      },
+      {
+       "value": 5,
+       "label": "E"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "puan",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     5,
+     17
+    ],
+    [
+     1,
+     2,
+     4,
+     26
+    ],
+    [
+     1,
+     3,
+     1,
+     25
+    ],
+    [
+     1,
+     4,
+     3,
+     15
+    ],
+    [
+     1,
+     5,
+     2,
+     18
+    ],
+    [
+     2,
+     1,
+     2,
+     19
+    ],
+    [
+     2,
+     2,
+     5,
+     20
+    ],
+    [
+     2,
+     3,
+     4,
+     26
+    ],
+    [
+     2,
+     4,
+     1,
+     24
+    ],
+    [
+     2,
+     5,
+     3,
+     14
+    ],
+    [
+     3,
+     1,
+     3,
+     15
+    ],
+    [
+     3,
+     2,
+     2,
+     18
+    ],
+    [
+     3,
+     3,
+     5,
+     21
+    ],
+    [
+     3,
+     4,
+     4,
+     28
+    ],
+    [
+     3,
+     5,
+     1,
+     26
+    ],
+    [
+     4,
+     1,
+     1,
+     28
+    ],
+    [
+     4,
+     2,
+     3,
+     16
+    ],
+    [
+     4,
+     3,
+     2,
+     19
+    ],
+    [
+     4,
+     4,
+     5,
+     25
+    ],
+    [
+     4,
+     5,
+     4,
+     30
+    ],
+    [
+     5,
+     1,
+     4,
+     30
+    ],
+    [
+     5,
+     2,
+     1,
+     28
+    ],
+    [
+     5,
+     3,
+     3,
+     18
+    ],
+    [
+     5,
+     4,
+     2,
+     20
+    ],
+    [
+     5,
+     5,
+     5,
+     20
+    ]
+   ]
+  },
+  "k2": {
+   "name": "Uygulama7_Soru2",
+   "sourceFile": "Soru2.sav",
+   "variables": [
+    {
+     "name": "sehir",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "ambalaj",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "deterjan",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      },
+      {
+       "value": 4,
+       "label": "D"
+      },
+      {
+       "value": 5,
+       "label": "E"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "veri",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     3,
+     null
+    ],
+    [
+     1,
+     2,
+     1,
+     45
+    ],
+    [
+     1,
+     3,
+     2,
+     60
+    ],
+    [
+     1,
+     4,
+     4,
+     76
+    ],
+    [
+     1,
+     5,
+     5,
+     61
+    ],
+    [
+     2,
+     1,
+     5,
+     60
+    ],
+    [
+     2,
+     2,
+     4,
+     75
+    ],
+    [
+     2,
+     3,
+     3,
+     76
+    ],
+    [
+     2,
+     4,
+     1,
+     39
+    ],
+    [
+     2,
+     5,
+     2,
+     59
+    ],
+    [
+     3,
+     1,
+     2,
+     60
+    ],
+    [
+     3,
+     2,
+     5,
+     62
+    ],
+    [
+     3,
+     3,
+     1,
+     40
+    ],
+    [
+     3,
+     4,
+     3,
+     75
+    ],
+    [
+     3,
+     5,
+     4,
+     76
+    ],
+    [
+     4,
+     1,
+     4,
+     74
+    ],
+    [
+     4,
+     2,
+     3,
+     78
+    ],
+    [
+     4,
+     3,
+     5,
+     61
+    ],
+    [
+     4,
+     4,
+     2,
+     null
+    ],
+    [
+     4,
+     5,
+     1,
+     41
+    ],
+    [
+     5,
+     1,
+     1,
+     36
+    ],
+    [
+     5,
+     2,
+     2,
+     58
+    ],
+    [
+     5,
+     3,
+     4,
+     75
+    ],
+    [
+     5,
+     4,
+     5,
+     63
+    ],
+    [
+     5,
+     5,
+     3,
+     75
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u7_s1",
+   "kind": "soru",
+   "title": "Soru 1 · Öğrenme yöntemleri (Latin kare), yöntemler sabit",
+   "text": "Bir eğitimci A, B, C, D ve E öğrenme yöntemlerini beş farklı yaş grubunda, beş farklı aile yapısına sahip öğrencilerde denemektedir. Öğrenme yöntemleri sonunda sınav yapılmış ve 30 üzerinden alınan puanlar verilmiştir. Öğrenme yöntemleri arasında fark var mıdır?\n\nAile \\ Yaş    I      II     III    IV     V\n1           E=17   D=26   A=25   C=15   B=18\n2           B=19   E=20   D=26   A=24   C=14\n3           C=15   B=18   E=21   D=28   A=26\n4           A=28   C=16   B=19   E=25   D=30\n5           D=30   A=28   C=18   B=20   E=20",
+   "steps": [
+    {
+     "text": "Veri hazır: aile (satır, 1–5), yas (sütun, 1–5), yontem (deneme; 1–5 = A … E) ve puan; N = t² = 25. Latin karede her yöntem her satırda ve her sütunda bir kez görünür; üç faktörün de etkileşimsiz ana etkileri modele konur."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = puan, Faktör Listesi = yontem; \"Normallik testleri\" işaretli. Her yöntem için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests)",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "puan"
+       ],
+       "factor": [
+        "yontem"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = puan, Faktör = yontem; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "puan"
+       ],
+       "factor": [
+        "yontem"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "Latin kare modeli: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = puan, Sabit faktörler = aile, yas, yontem; Model → Özel: yalnızca ana etkiler; Post Hoc: S-N-K. (SPSS: Analyze → General Linear Model → Univariate) → Post Hoc: aile, yontem → SNK",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "puan"
+       ],
+       "factors": [
+        "aile",
+        "yas",
+        "yontem"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "posthoc": [
+        "snk"
+       ],
+       "homogeneity": false
+      },
+      "label": "Latin kare + S-N-K"
+     }
+    },
+    {
+     "text": "Okuma: aile yapıları arasında fark var (p = 0.010), yaş grupları arasında yok (p = 0.903), yöntemler arasında var (p < 0.001). S-N-K (yöntem): {C} < {B, E} < {A, D}; en düşük ortalama C, en yüksek A ve D. S-N-K (aile): {1, 2, 3} ve {3, 4, 5}; 3–4–5 numaralı ailelerin puanı daha yüksek."
+    }
+   ],
+   "section": "Latin Kare Düzeni",
+   "hypotheses": {
+    "h0": "Yöntemler arasında fark yoktur (aile yapıları ve yaş grupları için de ayrı ayrı)",
+    "h1": "En az bir düzey farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "k1",
+   "notes": [
+    "Latin karede yalnızca ana etkiler vardır (hata sd 12 = 25 − 1 − 3·4); etkileşimler (interactions) kapalı bırakılmalıdır; açılırsa etkileşim terimleri hata serbestlik derecesini tüketir.",
+    "Post hoc isteği üç faktöre de uygulanır; yas için de bir tablo çıkar, yorumlamanız gerekmez."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (A / B / C / D / E)",
+     "value": "0.377 / 0.314 / 0.492 / 0.119 / 0.601"
+    },
+    {
+     "label": "Levene",
+     "value": "0.989 (4, 20), p = 0.436"
+    },
+    {
+     "label": "Düzeltilmiş model",
+     "value": "KT 581.680 (sd 12), KO 48.473, F = 22.651, p < 0.001; R² = 0.958 (düz. 0.915)"
+    },
+    {
+     "label": "aile",
+     "value": "KT 46.160 (sd 4), KO 11.540, F = 5.393, p = 0.010"
+    },
+    {
+     "label": "yas",
+     "value": "KT 2.160 (sd 4), KO 0.540, F = 0.252, p = 0.903"
+    },
+    {
+     "label": "yontem",
+     "value": "KT 533.360 (sd 4), KO 133.340, F = 62.308, p < 0.001"
+    },
+    {
+     "label": "Hata",
+     "value": "KT 25.680, sd 12, KO 2.140"
+    },
+    {
+     "label": "S-N-K yontem",
+     "value": "{C 15.60} (sig 1.000) ; {B 18.80, E 20.60} ; {A 26.20, D 28.00}; sig 0.076 / 0.076"
+    },
+    {
+     "label": "S-N-K aile",
+     "value": "{1 20.20, 2 20.60, 3 21.60} (sig 0.320) ; {3 21.60, 5 23.20, 4 23.60} (sig 0.119)"
+    }
+   ],
+   "answer": "Yöntemler arasında puan farkı çok anlamlı (F = 62.308, p < 0.001): C en düşük, A ve D en yüksek; B-E ve A-D aynı alt kümelerde. Aile yapıları da fark yaratıyor (p = 0.010; 3-4-5. aileler daha yüksek), yaş grupları ise anlamlı değil (p = 0.903)."
+  },
+  {
+   "id": "u7_s1b",
+   "kind": "soru",
+   "title": "Soru 1 (devamı) · Öğrenme yöntemleri rasgele olsaydı",
+   "text": "Soru 1'in devamı: öğrenme yöntemleri tüm olası yöntemler arasından rasgele seçilmiş olsaydı gerekli çözümlemeyi yapınız.\n\n(Veri Soru 1 ile aynıdır: aile, yas, yontem, puan.)",
+   "steps": [
+    {
+     "text": "Aynı veri; normallik ve Levene Soru 1'deki gibidir."
+    },
+    {
+     "text": "Karma Latin kare: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = puan, Sabit faktörler = aile, yas; Rasgele faktör = yontem; Model → Özel: yalnızca ana etkiler. (SPSS: Analyze → General Linear Model → Univariate) → Random Factor(s): yontem. Sabit terim için payda MS(yontem) = 133.340 (sd 4); diğer etkiler MS(hata) ile sınanır.",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "puan"
+       ],
+       "factors": [
+        "aile",
+        "yas"
+       ],
+       "random": [
+        "yontem"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "homogeneity": false
+      },
+      "label": "Yöntem rasgele"
+     }
+    },
+    {
+     "text": "Yöntemler rasgele olduğundan σ²τ = 0 sınanır ve varyans bileşeni hesaplanır: Analiz → Genel Doğrusal Model → Varyans Bileşenleri. Bağımlı = puan, Rasgele = yontem, Sabit = aile, yas. (SPSS: Analyze → General Linear Model → Variance Components → Options: ANOVA)",
+     "action": {
+      "analysis": "varcomp",
+      "opts": {
+       "dv": [
+        "puan"
+       ],
+       "random": [
+        "yontem"
+       ],
+       "fixed": [
+        "aile",
+        "yas"
+       ],
+       "method": "anova",
+       "interactions": false
+      },
+      "label": "Varyans bileşenleri"
+     }
+    }
+   ],
+   "section": "Latin Kare Düzeni",
+   "hypotheses": {
+    "h0": "σ²τ = 0 (yöntemler arası rasgelelikten kaynaklanan değişim önemsizdir)",
+    "h1": "σ²τ > 0"
+   },
+   "alpha": 0.05,
+   "dataset": "k1",
+   "notes": [
+    "Rasgele faktör olduğunda yöntemlerin ortalamalarını ikili karşılaştırmak anlamsızdır; sonuç kitle düzeyinde yöntem varyansıdır."
+   ],
+   "expected": [
+    {
+     "label": "Sabit terim (Intercept)",
+     "value": "KT 11924.640; hata MS(yontem) = 133.340, sd 4; F = 89.430, p = 0.001"
+    },
+    {
+     "label": "aile",
+     "value": "F = 5.393, p = 0.010 (hata KO 2.140, sd 12)"
+    },
+    {
+     "label": "yas",
+     "value": "F = 0.252, p = 0.903"
+    },
+    {
+     "label": "yontem",
+     "value": "F = 62.308, p < 0.001"
+    },
+    {
+     "label": "Varyans bileşenleri",
+     "value": "Var(yontem) = 26.240; Var(Hata) = 2.140"
+    }
+   ],
+   "answer": "Aile (p = 0.010) ve yaş (p = 0.903) sonuçları sabit modeldekiyle aynı. Yöntemler arası rasgelelikten kaynaklanan değişim anlamlı (p < 0.001), miktarı 26.240; hata varyansı 2.140. Aile farkını yaratan düzeyleri bulmak için Soru 1'deki S-N-K geçerlidir."
+  },
+  {
+   "id": "u7_s2",
+   "kind": "soru",
+   "title": "Soru 2 · Deterjan markaları (eksik gözlemli Latin kare)",
+   "text": "Bir deterjan üreticisi bileşimlerinde çok az değişiklik olan beş farklı deterjanı farklı isimler ile piyasaya sürüyor. Bu ürünleri beş farklı şehirde ve beş farklı ambalaj şekli ile pazarlıyor. Deterjanların bir yıl içindeki satış miktarları ton olarak verildiğine göre satış bakımından deterjan markaları arasında fark var mıdır?\n\nŞehir \\ Ambalaj   I      II     III    IV     V\n1               -     A=45   B=60   D=76   E=61\n2             E=60    D=75   C=76   A=39   B=59\n3             B=60    E=62   A=40   C=75   D=76\n4             D=74    C=78   E=61    -     A=41\n5             A=36    B=58   D=75   E=63   C=75",
+   "steps": [
+    {
+     "text": "Veri hazır: sehir (satır), ambalaj (sütun), deterjan (1–5 = A … E) ve veri (satış, ton); iki hücre boş (N = 23). Üç faktör de .sav dosyasında Nominal."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = veri, Faktör Listesi = deterjan; \"Normallik testleri\" işaretli. Her deterjan için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests) B ve C gruplarında n = 4, K-S p boş kalır; S-W okunur.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "veri"
+       ],
+       "factor": [
+        "deterjan"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = veri, Faktör = deterjan; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "veri"
+       ],
+       "factor": [
+        "deterjan"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "Eksik gözlemli Latin kare: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = veri, Sabit faktörler = sehir, ambalaj, deterjan; Model → Özel: yalnızca ana etkiler; Post Hoc: deterjan için S-N-K ve Tukey. (SPSS: Analyze → General Linear Model → Univariate) → Post Hoc → SNK, Tukey",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "veri"
+       ],
+       "factors": [
+        "sehir",
+        "ambalaj",
+        "deterjan"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "posthoc": [
+        "snk",
+        "tukey"
+       ],
+       "homogeneity": false
+      },
+      "label": "Latin kare (eksik gözlem) + S-N-K + Tukey"
+     }
+    },
+    {
+     "text": "Okuma: şehirler (p = 0.444) ve ambalajlar (p = 0.446) arasında fark yok; deterjanlar arasında çok güçlü fark var (F = 323.789, p < 0.001). S-N-K: {A} < {B, E} < {D, C}; Tukey: yalnızca B–E ve C–D farksızdır."
+    }
+   ],
+   "section": "Latin Kare Düzeni",
+   "hypotheses": {
+    "h0": "Deterjan markaları arasında satış bakımından fark yoktur (şehirler ve ambalajlar için de ayrı ayrı)",
+    "h1": "En az bir düzey farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "k2",
+   "notes": [
+    "İki hücre eksik olduğu için grup büyüklükleri eşit değil (B ve C: 4, diğerleri 5); S-N-K harmonik n = 4.545 kullanır ve I. tür hata garantisi yoktur, Tukey ise Tukey-Kramer ile düzeltilir.",
+    "Eksik gözlem Latin kare dengesini bozar; Tip III KT'ler yine de her faktörü diğerleri düzeltildikten sonra sınar.",
+    "Post hoc isteği üç faktöre de uygulanır; yalnızca deterjan tablolarını okuyun.",
+    "Bu sorudaki K-S p değerleri \".200*\" ya da boş olduğundan SPSS ile fark çıkmaz."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (A / B / C / D / E)",
+     "value": "0.914 / 0.272 / 0.161 / 0.314 / 0.814"
+    },
+    {
+     "label": "Levene",
+     "value": "1.679 (4, 18), p = 0.199"
+    },
+    {
+     "label": "Düzeltilmiş model",
+     "value": "KT 4092.499 (sd 12), KO 341.042, F = 111.974, p < 0.001; R² = 0.993 (düz. 0.984)"
+    },
+    {
+     "label": "sehir",
+     "value": "KT 12.374 (sd 4), KO 3.094, F = 1.016, p = 0.444"
+    },
+    {
+     "label": "ambalaj",
+     "value": "KT 12.327 (sd 4), KO 3.082, F = 1.012, p = 0.446"
+    },
+    {
+     "label": "deterjan",
+     "value": "KT 3944.680 (sd 4), KO 986.170, F = 323.789, p < 0.001"
+    },
+    {
+     "label": "Hata",
+     "value": "KT 30.457, sd 10, KO 3.046"
+    },
+    {
+     "label": "S-N-K deterjan",
+     "value": "{A 40.20} ; {B 59.25, E 61.40} (sig 0.093) ; {D 75.20, C 76.00} (sig 0.505); harmonik n = 4.545"
+    },
+    {
+     "label": "Tukey p",
+     "value": "B–E 0.406; C–D 0.956; diğer tüm çiftler p < 0.001"
+    },
+    {
+     "label": "Tukey fark (SH)",
+     "value": "A–B −19.05 (1.171); A–C −35.80 (1.171); A–D −35.00 (1.104); A–E −21.20 (1.104); B–C −16.75 (1.234); C–E 14.60 (1.171); D–E 13.80 (1.104)"
+    }
+   ],
+   "answer": "Şehirler ve ambalajlar arasında satış farkı yok (p = 0.444 ve 0.446); deterjan markaları arasında çok büyük fark var (F = 323.789, p < 0.001). B ile E ve C ile D aynı alt kümede, yani birbirinden ayırt edilemiyor; diğer tüm çiftler farklı. En çok satan markalar C ve D, en az satan A."
+  }
+ ]
+}

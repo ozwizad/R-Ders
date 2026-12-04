@@ -98,6 +98,10 @@ rders_correlation <- function(data, opts = list()) {
 rders_partial_cor <- function(data, opts = list()) {
   rders_safe({
     data <- rders_prepare_df(data)
+    meth <- .a_enum(opts, "method", "pearson", c("pearson", "spearman", "kendall"))
+    # Sıra tabanlı yöntemlerde sıralı (Ordinal) değişkenler düzey koduyla kullanılabilir
+    if (meth != "pearson") for (nm in intersect(names(data), as.character(unlist(c(opts[["vars"]], opts[["controls"]])))))
+      if (is.ordered(data[[nm]])) data[[nm]] <- as.numeric(as.integer(data[[nm]]))
     vars <- .a_slot(data, opts, "vars", min = 2, max = 20, numeric = TRUE, label = "Değişkenler")
     ctl <- .a_slot(data, opts, "controls", min = 1, max = 10, numeric = TRUE, label = "Kontrol Değişkenleri")
     tails <- .a_enum(opts, "tails", "two", c("two", "one")); zo <- .a_bool(opts, "zero_order", FALSE)
@@ -106,30 +110,45 @@ rders_partial_cor <- function(data, opts = list()) {
     all_v <- c(vars, ctl); cc <- .a_cc(data, all_v); .a_na_warn(ctx, sum(!cc), "Kısmi korelasyon (liste bazında dışlama)")
     d <- data[cc, , drop = FALSE]; n <- nrow(d); kc <- length(ctl); df <- n - 2 - kc
     if (df < 1) rders_stop("TOO_FEW_OBS", sprintf("Kısmi korelasyon için en az %d geçerli gözlem gerekir (şu an %d).", kc + 3, n), fix = "nrow(na.omit(data))", message = "not enough observations")
+    if (meth == "spearman") d[all_v] <- lapply(d[all_v], rank)   # Spearman kısmi = sıralara Pearson kısmi
+    kc <- length(ctl)
     for (v in all_v) if (stats::sd(d[[v]]) == 0) rders_stop("CONSTANT", sprintf("'%s' değişkeni sabit (tüm değerleri aynı); kısmi korelasyon hesaplanamaz.", v), message = "zero variance")
     Cm <- cbind(1, as.matrix(d[, ctl, drop = FALSE]))
     if (qr(Cm)$rank < ncol(Cm)) rders_stop("SINGULAR_FIT", "Kontrol değişkenleri arasında tam doğrusal bağımlılık var; kısmi korelasyon hesaplanamıyor.", fix = "cor(data[sapply(data, is.numeric)], use = 'complete.obs')", message = "singular fit")
     res <- vapply(vars, function(v) stats::resid(stats::lm.fit(Cm, d[[v]])), numeric(n))
     R <- stats::cor(res); k <- length(vars)
-    pf_ <- function(r, df) { t <- r * sqrt(df / (1 - r^2)); p <- ifelse(abs(r) >= 1, 0, 2 * stats::pt(-abs(t), df)); if (tails == "one") p / 2 else p }
+    if (meth == "kendall") {   # ppcor::pcor.test(method = "kendall"): tau matrisinin tersinden kısmi tau
+      R <- diag(k)
+      for (i in seq_len(k)) for (j in seq_len(k)) if (i < j) {
+        M <- stats::cor(d[, c(vars[i], vars[j], ctl), drop = FALSE], method = "kendall"); Pm <- tryCatch(solve(M), error = function(e) NULL)
+        if (is.null(Pm)) rders_stop("SINGULAR_FIT", "Kendall tau matrisi tekil; kısmi tau hesaplanamıyor.", message = "singular tau matrix")
+        R[i, j] <- R[j, i] <- -Pm[1, 2] / sqrt(Pm[1, 1] * Pm[2, 2]) }
+    }
+    pf_ <- function(r, df, gp = kc) {
+      if (meth == "kendall") { nn <- n - gp; st <- r / sqrt(2 * (2 * nn + 5) / (9 * nn * (nn - 1))); p <- 2 * stats::pnorm(-abs(st)); return(if (tails == "one") p / 2 else p) }
+      t <- r * sqrt(df / (1 - r^2)); p <- ifelse(abs(r) >= 1, 0, 2 * stats::pt(-abs(t), df)); if (tails == "one") p / 2 else p }
+    df_lab <- if (meth == "kendall") "N" else "sd"
     sidew <- if (tails == "two") "2 yönlü" else "1 yönlü"
     mat_rows <- function(R, P, df_, labs, grp) { out <- list()
-      for (i in seq_along(labs)) { r1 <- list(stat = "Korelasyon"); r2 <- list(stat = paste0("Anlamlılık (", sidew, ")")); r3 <- list(stat = "sd")
-        for (j in seq_along(labs)) { key <- paste0("v", j); r1[[key]] <- R[i, j]; r2[[key]] <- if (i == j) NA_real_ else P[i, j]; r3[[key]] <- if (i == j) 0 else df_ }
-        for (r in list(r1, r2, r3)) { r[["_group"]] <- paste0(grp, labs[i]); if (identical(r$stat, "sd")) r[["_digits"]] <- 0; if (startsWith(r$stat, "Anlaml")) r[["_type"]] <- "pvalue"; out[[length(out) + 1L]] <- r } }
+      for (i in seq_along(labs)) { r1 <- list(stat = "Korelasyon"); r2 <- list(stat = paste0("Anlamlılık (", sidew, ")")); r3 <- list(stat = df_lab)
+        for (j in seq_along(labs)) { key <- paste0("v", j); r1[[key]] <- R[i, j]; r2[[key]] <- if (i == j) NA_real_ else P[i, j]; r3[[key]] <- if (meth == "kendall") n else if (i == j) 0 else df_ }
+        for (r in list(r1, r2, r3)) { r[["_group"]] <- paste0(grp, labs[i]); if (identical(r$stat, df_lab)) r[["_digits"]] <- 0; if (startsWith(r$stat, "Anlaml")) r[["_type"]] <- "pvalue"; out[[length(out) + 1L]] <- r } }
       out }
-    if (zo) { Z <- stats::cor(d[, all_v, drop = FALSE]); PZ <- pf_(Z, n - 2); diag(PZ) <- NA
-      .a_table(ctx, "pc_zero", "Sıfırıncı Derece Korelasyonlar (kontrol değişkeni yok)", mat_rows(Z, PZ, n - 2, all_v, ""),
+    if (zo) { Z <- stats::cor(d[, all_v, drop = FALSE], method = if (meth == "kendall") "kendall" else "pearson"); PZ <- pf_(Z, n - 2, 0); diag(PZ) <- NA
+      .a_table(ctx, "pc_zero", "Sıfırıncı Derece Korelasyonlar (kontrol değişkeni yok)", mat_rows(Z, PZ, if (meth == "kendall") n else n - 2, all_v, ""),
                c(list(.a_c("stat", "", "text")), lapply(seq_along(all_v), function(j) .a_c(paste0("v", j), all_v[j], "number", 3, bounded = TRUE))),
-               footnotes = "Hücreler sıfırıncı derece (Pearson) korelasyonlarını içerir.") }
+               footnotes = sprintf("Hücreler sıfırıncı derece (%s) korelasyonlarını içerir.", c(pearson = "Pearson", spearman = "Spearman", kendall = "Kendall tau-b")[[meth]])) }
     P <- pf_(R, df); diag(P) <- NA
     .a_table(ctx, "pc_partial", paste0("Kısmi Korelasyonlar (kontrol: ", paste(ctl, collapse = ", "), ")"), mat_rows(R, P, df, vars, ""),
              c(list(.a_c("stat", "", "text")), lapply(seq_len(k), function(j) .a_c(paste0("v", j), vars[j], "number", 3, bounded = TRUE))),
-             footnotes = sprintf("Kontrol değişkenleri: %s. Serbestlik derecesi = N − 2 − kontrol sayısı = %d.", paste(ctl, collapse = ", "), df))
+             footnotes = c(sprintf("Kontrol değişkenleri: %s. Serbestlik derecesi = N − 2 − kontrol sayısı = %d.", paste(ctl, collapse = ", "), df),
+               if (meth == "spearman") "Spearman kısmi korelasyon: değişkenler sıralara çevrilip Pearson kısmi korelasyon hesaplanmıştır." else NULL,
+               if (meth == "kendall") "Kendall kısmi tau (ppcor::pcor.test ile aynı): τ matrisinin tersinden; Z = τ / √(2(2(N−g)+5) / (9(N−g)(N−g−1))) (g = kontrol sayısı), p normal dağılımdan." else NULL))
     ap <- character(); ip <- character()
     for (i in seq_len(k - 1)) for (j in (i + 1):k) { r <- R[i, j]; p <- P[i, j]; sig <- p < .05
-      r0 <- stats::cor(d[[vars[i]]], d[[vars[j]]])
-      ap <- c(ap, sprintf("%s kontrol edildiğinde %s ile %s arasında %s kısmi korelasyon bulundu, r(%d) = %s, %s.", paste(ctl, collapse = " ve "), vars[i], vars[j], if (sig) paste(.a_r_word(r), if (r > 0) "pozitif ve anlamlı" else "negatif ve anlamlı") else "anlamlı olmayan", as.integer(df), .a_fmtb(r), .a_p(p)))
+      r0 <- stats::cor(d[[vars[i]]], d[[vars[j]]], method = if (meth == "kendall") "kendall" else "pearson")
+      ap <- c(ap, sprintf("%s kontrol edildiğinde %s ile %s arasında %s kısmi korelasyon bulundu, %s = %s, %s.", paste(ctl, collapse = " ve "), vars[i], vars[j], if (sig) paste(.a_r_word(r), if (r > 0) "pozitif ve anlamlı" else "negatif ve anlamlı") else "anlamlı olmayan",
+        switch(meth, pearson = sprintf("r(%d)", as.integer(df)), spearman = sprintf("r_s(%d)", as.integer(df)), kendall = sprintf("τ(N = %d)", as.integer(n))), .a_fmtb(r), .a_p(p)))
       ip <- c(ip, sprintf("%s – %s: sıfırıncı derece korelasyon r = %s iken %s kontrol edildiğinde kısmi korelasyon %s oldu (p %s). %s", vars[i], vars[j], .a_fmtb(r0), paste(ctl, collapse = ", "), .a_fmtb(r), .a_pt(p),
         if (abs(r) < abs(r0) - .05) "Kontrol değişkenleri ilişkinin bir kısmını açıklıyor (ilişki zayıfladı)." else if (abs(r) > abs(r0) + .05) "Kontrol değişkenleri ilişkiyi güçlendirdi (baskılayıcı etki)." else "Kontrol değişkenlerinin ilişkiyi belirgin değiştirmediği görülüyor.")) }
     ip <- c(ip, "Kısmi korelasyon, kontrol değişkenlerinin her iki değişken üzerindeki doğrusal etkisi çıkarıldıktan sonra kalan ilişkiyi ölçer.")
@@ -137,11 +156,16 @@ rders_partial_cor <- function(data, opts = list()) {
     ctx$code <- c("# Kısmi korelasyon (SPSS: Analiz > Korelasyon > Kısmi)",
       sprintf("degiskenler <- %s; kontrol <- %s", .a_vec(vars), .a_vec(ctl)),
       "tam <- data[complete.cases(data[c(degiskenler, kontrol)]), ]    # liste bazında dışlama",
-      "# Her değişkeni kontrol değişkenlerine regresle, artıkların korelasyonunu al",
+      if (meth == "spearman") "tam[c(degiskenler, kontrol)] <- lapply(tam[c(degiskenler, kontrol)], rank)   # Spearman: sıralara Pearson kısmi",
+      if (meth == "kendall") c("# Kendall kısmi tau (ppcor::pcor.test(method = \"kendall\") ile aynı): tau matrisinin tersinden",
+        "ciftler <- combn(degiskenler, 2, simplify = FALSE); n <- nrow(tam); g <- length(kontrol)",
+        "for (cf in ciftler) { P <- solve(cor(tam[c(cf, kontrol)], method = \"kendall\")); r <- -P[1, 2] / sqrt(P[1, 1] * P[2, 2])",
+        "  z <- r / sqrt(2 * (2 * (n - g) + 5) / (9 * (n - g) * (n - 1 - g))); print(c(tau = r, z = z, p = 2 * pnorm(-abs(z)))) }"),
+      if (meth != "kendall") c("# Her değişkeni kontrol değişkenlerine regresle, artıkların korelasyonunu al",
       "artik <- sapply(degiskenler, function(v) resid(lm(tam[[v]] ~ as.matrix(tam[kontrol]))))",
       "R <- cor(artik); R                                          # kısmi korelasyon matrisi",
       "df <- nrow(tam) - 2 - length(kontrol)                       # serbestlik derecesi",
-      "t <- R * sqrt(df / (1 - R^2)); 2 * pt(-abs(t), df)          # iki yönlü p (köşegen anlamsız)",
+      "t <- R * sqrt(df / (1 - R^2)); 2 * pt(-abs(t), df)          # iki yönlü p (köşegen anlamsız)"),
       if (zo) "cor(tam[c(degiskenler, kontrol)])                   # sıfırıncı derece korelasyonlar")
     .a_done(ctx, "partial_cor", "Kısmi Korelasyon")
   })

@@ -1,6 +1,7 @@
 import { openFilePicker } from '../components/MenuBar';
 import { newDataset, openDialog, openSample } from '../state/actions';
 import { useStore } from '../state/store';
+import { LessonCard, useBuiltinLessons } from './LessonCard';
 
 function Big({ title, desc, onClick, primary }: { title: string; desc: string; onClick: () => void; primary?: boolean }) {
   return (
@@ -14,6 +15,7 @@ function Big({ title, desc, onClick, primary }: { title: string; desc: string; o
 
 export function Welcome() {
   const loading = useStore((s) => s.loadingFile);
+  const packs = useBuiltinLessons();
   return (
     <div className="h-full overflow-auto">
       <div className="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-12">
@@ -26,6 +28,13 @@ export function Welcome() {
           <Big title="Örnek veriyle dene" desc="Öğrenci notları: 100 gözlem, 16 değişken; tüm analizler denenebilir" onClick={() => void openSample()} />
           <Big title="Boş veri ile başla" desc="Tabloya verilerinizi elle girin" onClick={newDataset} />
         </div>
+        {packs && packs.length > 0 && (
+          <section aria-label="Ders paketleri">
+            <h2 className="mb-1 text-base font-semibold">Ders paketleri</h2>
+            <p className="mb-3 mt-0 text-sm text-muted">Sorular, veriler ve adım adım yönergeler tek dosyada. Bir paket seçin.</p>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">{packs.map((e) => <LessonCard key={e.file} e={e} />)}</ul>
+          </section>
+        )}
         {loading && <p role="status" className="text-sm text-muted">Dosya okunuyor…</p>}
         <section aria-label="Üç adımda kullanım">
           <h2 className="mb-3 text-base font-semibold">Üç adımda</h2>

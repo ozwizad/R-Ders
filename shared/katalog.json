@@ -4,12 +4,12 @@
   "menus": [
     { "id": "betimsel", "label": "Betimsel İstatistikler", "items": ["frequencies", "descriptives", "explore", "crosstabs"] },
     { "id": "ortalama", "label": "Ortalamaları Karşılaştır", "items": ["means", "ttest_one", "ttest_ind", "ttest_paired", "anova_oneway"] },
-    { "id": "glm", "label": "Genel Doğrusal Model", "items": ["glm_univariate", "anova_rm"] },
+    { "id": "glm", "label": "Genel Doğrusal Model", "items": ["glm_univariate", "varcomp", "anova_rm"] },
     { "id": "korelasyon", "label": "Korelasyon", "items": ["correlation", "partial_cor"] },
     { "id": "regresyon", "label": "Regresyon", "items": ["linreg", "logreg"] },
     { "id": "olcek", "label": "Ölçek", "items": ["reliability"] },
     { "id": "boyut", "label": "Boyut İndirgeme", "items": ["factor"] },
-    { "id": "nonpar", "label": "Parametrik Olmayan Testler", "items": ["chisq_gof", "binomial", "runs", "ks_one", "np_two_independent", "np_k_independent", "np_two_related", "np_k_related"] },
+    { "id": "nonpar", "label": "Parametrik Olmayan Testler", "items": ["np_one_sample", "chisq_gof", "binomial", "runs", "ks_one", "np_two_independent", "np_k_independent", "np_two_related", "np_k_related"] },
     { "id": "grafik", "label": "Grafikler", "items": ["graph_histogram", "graph_bar", "graph_box", "graph_scatter", "graph_line", "graph_pie"] }
   ],
   "analyses": {
@@ -107,14 +107,17 @@
         { "id": "robust", "label": "Welch ve Brown-Forsythe", "type": "multi", "default": [], "group": "Seçenekler", "choices": [ ["welch","Welch"], ["bf","Brown-Forsythe"] ] },
         { "id": "effect", "label": "Etki büyüklüğü (η², ω²)", "type": "bool", "default": true, "group": "Seçenekler" },
         { "id": "posthoc", "label": "Post hoc", "type": "multi", "default": [], "group": "Post Hoc",
-          "choices": [ ["tukey","Tukey HSD"], ["bonferroni","Bonferroni"], ["scheffe","Scheffé"], ["lsd","LSD"], ["sidak","Šidák"], ["games_howell","Games-Howell (eşit olmayan varyans)"], ["dunnett","Dunnett (ilk grup kontrol)"] ] },
+          "choices": [ ["tukey","Tukey HSD"], ["bonferroni","Bonferroni"], ["snk","Student-Newman-Keuls (S-N-K)"], ["scheffe","Scheffé"], ["lsd","LSD"], ["sidak","Šidák"], ["games_howell","Games-Howell (eşit olmayan varyans)"], ["tamhane","Tamhane T2 (eşit olmayan varyans)"], ["dunnett","Dunnett (kontrol grubu aşağıda seçilir)"] ] },
+        { "id": "dunnett_control", "label": "Dunnett kontrol grubu", "type": "enum", "default": "first", "group": "Post Hoc", "choices": [ ["first","İlk grup"], ["last","Son grup (SPSS varsayılanı)"] ] },
+        { "id": "contrasts", "label": "Kontrast katsayıları (her satır bir kontrast; ör. 1, -0.5, -0.5; birden fazlası için ';' ile ayır)", "type": "text", "default": "", "group": "Kontrastlar" },
         { "id": "means_plot", "label": "Ortalamalar grafiği", "type": "bool", "default": false, "group": "Grafikler" }
       ]
     },
     "glm_univariate": {
       "title": "Tek Değişkenli (Faktöriyel ANOVA / ANCOVA)", "help": "Bir veya daha fazla faktörün ve ortak değişkenlerin bağımlı değişken üzerindeki etkisi, etkileşimler dahil.",
       "slots": [ { "id": "dv", "label": "Bağımlı Değişken", "min": 1, "max": 1, "measure": "scale" },
-                 { "id": "factors", "label": "Sabit Faktör(ler)", "min": 1, "max": 4, "measure": ["nominal","ordinal"] },
+                 { "id": "factors", "label": "Sabit Faktör(ler)", "min": 0, "max": 4, "measure": ["nominal","ordinal"] },
+                 { "id": "random", "label": "Rasgele Faktör(ler)", "min": 0, "max": 4, "measure": ["nominal","ordinal"] },
                  { "id": "covariates", "label": "Ortak Değişken(ler)", "min": 0, "max": 10, "measure": "scale" } ],
       "options": [
         { "id": "ss_type", "label": "Kareler toplamı türü", "type": "enum", "default": "3", "group": "Model", "choices": [ ["3","Tip III (SPSS varsayılanı)"], ["2","Tip II"], ["1","Tip I (sıralı)"] ] },
@@ -123,8 +126,19 @@
         { "id": "effect", "label": "Kısmi eta kare", "type": "bool", "default": true, "group": "Seçenekler" },
         { "id": "homogeneity", "label": "Levene testi", "type": "bool", "default": true, "group": "Seçenekler" },
         { "id": "emmeans", "label": "Kestirilmiş marjinal ortalamalar", "type": "bool", "default": false, "group": "EM Ortalamaları" },
-        { "id": "posthoc", "label": "Post hoc (faktörler için)", "type": "multi", "default": [], "group": "Post Hoc", "choices": [ ["tukey","Tukey HSD"], ["bonferroni","Bonferroni"], ["scheffe","Scheffé"] ] },
+        { "id": "posthoc", "label": "Post hoc (faktörler için)", "type": "multi", "default": [], "group": "Post Hoc", "choices": [ ["tukey","Tukey HSD"], ["bonferroni","Bonferroni"], ["scheffe","Scheffé"], ["lsd","LSD"], ["snk","Student-Newman-Keuls (S-N-K)"] ] },
+        { "id": "emmeans_compare", "label": "Ana etkileri karşılaştır", "type": "enum", "default": "none", "group": "EM Ortalamaları", "choices": [ ["none","Yok"], ["lsd","LSD"], ["bonferroni","Bonferroni"], ["sidak","Šidák"] ] },
         { "id": "profile_plot", "label": "Profil (etkileşim) grafiği", "type": "bool", "default": false, "group": "Grafikler" }
+      ]
+    },
+    "varcomp": {
+      "title": "Varyans Bileşenleri", "help": "Rasgele faktörlerin ve hatanın varyans bileşenlerini (ANOVA yöntemi, Tip I kareler toplamı) tahmin eder; toplam değişimin ne kadarının hangi kaynaktan geldiğini gösterir.",
+      "slots": [ { "id": "dv", "label": "Bağımlı Değişken", "min": 1, "max": 1, "measure": "scale" },
+                 { "id": "random", "label": "Rasgele Faktör(ler)", "min": 1, "max": 3, "measure": ["nominal","ordinal"] },
+                 { "id": "fixed", "label": "Sabit Faktör(ler)", "min": 0, "max": 3, "measure": ["nominal","ordinal"] } ],
+      "options": [
+        { "id": "method", "label": "Yöntem", "type": "enum", "default": "anova", "group": "Model", "choices": [ ["anova","ANOVA (Tip I KT)"] ] },
+        { "id": "interactions", "label": "Etkileşimleri modele ekle", "type": "bool", "default": false, "group": "Model" }
       ]
     },
     "anova_rm": {
@@ -158,6 +172,7 @@
                  { "id": "controls", "label": "Kontrol Değişkenleri", "min": 1, "max": 10, "measure": "scale" } ],
       "options": [
         { "id": "tails", "label": "Anlamlılık testi", "type": "enum", "default": "two", "group": "Model", "choices": [ ["two","İki yönlü"], ["one","Tek yönlü"] ] },
+        { "id": "method", "label": "Korelasyon türü", "type": "enum", "default": "pearson", "group": "Model", "choices": [ ["pearson","Pearson"], ["spearman","Spearman (sıralara Pearson)"], ["kendall","Kendall tau (ppcor)"] ] },
         { "id": "zero_order", "label": "Sıfırıncı derece korelasyonları da göster", "type": "bool", "default": false, "group": "Seçenekler" }
       ]
     },
@@ -214,10 +229,22 @@
         { "id": "scree", "label": "Yamaç (scree) grafiği", "type": "bool", "default": true, "group": "Çıkarım" }
       ]
     },
+    "np_one_sample": {
+      "title": "Tek Örneklem Konum Testleri (İşaret / Wilcoxon)", "help": "Bir değişkenin ortancasının belirli bir değere eşit olup olmadığını sınar (tek örneklem t testinin parametrik olmayan karşılığı).",
+      "slots": [ { "id": "vars", "label": "Test Değişkenleri", "min": 1, "max": 20, "measure": "scale" } ],
+      "options": [
+        { "id": "tests", "label": "Testler", "type": "multi", "default": ["wilcoxon"], "group": "Model", "choices": [ ["sign","İşaret testi"], ["wilcoxon","Wilcoxon işaretli sıralar"] ] },
+        { "id": "mu", "label": "Test değeri (hipotez ortanca)", "type": "number", "default": 0, "group": "Model" },
+        { "id": "alternative", "label": "Alternatif hipotez", "type": "enum", "default": "two", "group": "Model", "choices": [ ["two","İki yönlü (≠)"], ["greater","Büyük (>)"], ["less","Küçük (<)"] ] },
+        { "id": "conf", "label": "Güven düzeyi", "type": "number", "default": 0.95, "min": 0.5, "max": 0.999, "group": "Model" },
+        { "id": "exact", "label": "Kesin (exact) p: n ≥ 50 için de dene (R varsayılanı n < 50)", "type": "bool", "default": false, "group": "Seçenekler" }
+      ]
+    },
     "chisq_gof": {
       "title": "Ki-Kare Uyum İyiliği", "help": "Gözlenen frekansların beklenen dağılıma uyup uymadığını test eder.",
       "slots": [ { "id": "vars", "label": "Test Değişkenleri", "min": 1, "max": 10, "measure": "any" } ],
-      "options": [ { "id": "expected", "label": "Beklenen oranlar (boşsa eşit; virgülle, düzey sırasıyla)", "type": "text", "default": "", "group": "Model" } ]
+      "options": [ { "id": "expected", "label": "Beklenen oranlar (boşsa eşit; virgülle, düzey sırasıyla)", "type": "text", "default": "", "group": "Model" },
+        { "id": "est_params", "label": "Veriden tahmin edilen parametre sayısı (sd düşer)", "type": "number", "default": 0, "min": 0, "max": 10, "group": "Model" } ]
     },
     "binomial": {
       "title": "Binom Testi", "help": "İki sonuçlu bir değişkende gözlenen oranın test oranından farklı olup olmadığı.",
@@ -230,14 +257,18 @@
     "runs": {
       "title": "Seriler (Runs) Testi", "help": "Gözlemlerin sırasının rastgele olup olmadığını test eder.",
       "slots": [ { "id": "vars", "label": "Test Değişkenleri", "min": 1, "max": 10, "measure": "any" } ],
-      "options": [ { "id": "cut", "label": "Kesim noktası", "type": "enum", "default": "median", "group": "Model", "choices": [ ["median","Medyan"], ["mean","Ortalama"], ["mode","Mod"] ] } ]
+      "options": [ { "id": "cut", "label": "Kesim noktası", "type": "enum", "default": "median", "group": "Model", "choices": [ ["median","Medyan"], ["mean","Ortalama"], ["mode","Mod"], ["custom","Özel değer"] ] },
+        { "id": "cut_value", "label": "Özel kesim değeri (Kesim noktası = Özel değer ise)", "type": "number", "default": 0, "group": "Model" },
+        { "id": "continuity", "label": "Süreklilik düzeltmesi (SPSS; kapalıysa tseries::runs.test ile aynı)", "type": "bool", "default": true, "group": "Seçenekler" } ]
     },
     "ks_one": {
       "title": "Tek Örneklem Kolmogorov-Smirnov", "help": "Verinin belirli bir dağılıma (normal, düzgün, Poisson, üstel) uyup uymadığı.",
       "slots": [ { "id": "vars", "label": "Test Değişkenleri", "min": 1, "max": 20, "measure": "scale" } ],
       "options": [
         { "id": "dist", "label": "Test dağılımı", "type": "enum", "default": "normal", "group": "Model", "choices": [ ["normal","Normal"], ["uniform","Düzgün"], ["poisson","Poisson"], ["exponential","Üstel"] ] },
-        { "id": "lilliefors", "label": "Lilliefors düzeltmesi (normal için)", "type": "bool", "default": true, "group": "Model" }
+        { "id": "lilliefors", "label": "Lilliefors düzeltmesi (normal için)", "type": "bool", "default": true, "group": "Model" },
+        { "id": "params", "label": "Parametreler (boşsa veriden): normal 'ort, ss'; düzgün 'min, maks'; poisson 'λ'; üstel 'oran'", "type": "text", "default": "", "group": "Model" },
+        { "id": "cvm", "label": "Cramér-von Mises testi de", "type": "bool", "default": false, "group": "Seçenekler" }
       ]
     },
     "np_two_independent": {
@@ -246,8 +277,11 @@
                  { "id": "group", "label": "Gruplama Değişkeni", "min": 1, "max": 1, "measure": "any" } ],
       "options": [
         { "id": "levels", "label": "Gruplar (iki değer, virgülle; boşsa ilk iki düzey)", "type": "text", "default": "", "group": "Model" },
-        { "id": "tests", "label": "Testler", "type": "multi", "default": ["mw"], "group": "Model", "choices": [ ["mw","Mann-Whitney U"], ["ks","Kolmogorov-Smirnov Z"], ["ww","Wald-Wolfowitz seriler"], ["moses","Moses uç tepkiler"] ] },
+        { "id": "tests", "label": "Testler", "type": "multi", "default": ["mw"], "group": "Model", "choices": [ ["mw","Mann-Whitney U"], ["ks","Kolmogorov-Smirnov Z"], ["ww","Wald-Wolfowitz seriler"], ["moses","Moses uç tepkiler"], ["siegel","Siegel-Tukey (yayılım)"], ["mood","Mood (yayılım)"] ] },
+        { "id": "alternative", "label": "Alternatif hipotez", "type": "enum", "default": "two", "group": "Model", "choices": [ ["two","İki yönlü (≠)"], ["greater","Küçük (1. < 2.)"], ["less","Büyük (1. > 2.)"] ] },
         { "id": "exact", "label": "Kesin (exact) p değeri (küçük örneklem)", "type": "bool", "default": false, "group": "Seçenekler" },
+        { "id": "adjust_median", "label": "Siegel-Tukey: grupları kendi ortancasına göre ortala", "type": "bool", "default": false, "group": "Seçenekler" },
+        { "id": "rstyle", "label": "R çıktısını da göster (wilcox.test / ks.test: W, D ve p)", "type": "bool", "default": false, "group": "Seçenekler" },
         { "id": "effect", "label": "Etki büyüklüğü (r = Z/√N)", "type": "bool", "default": true, "group": "Seçenekler" }
       ]
     },
@@ -257,7 +291,8 @@
                  { "id": "group", "label": "Gruplama Değişkeni", "min": 1, "max": 1, "measure": "any" } ],
       "options": [
         { "id": "tests", "label": "Testler", "type": "multi", "default": ["kw"], "group": "Model", "choices": [ ["kw","Kruskal-Wallis H"], ["median","Medyan testi"], ["jt","Jonckheere-Terpstra"] ] },
-        { "id": "posthoc", "label": "İkili karşılaştırmalar (Dunn, Bonferroni düzeltmeli)", "type": "bool", "default": false, "group": "Post Hoc" }
+        { "id": "posthoc", "label": "İkili karşılaştırmalar (post hoc)", "type": "bool", "default": false, "group": "Post Hoc" },
+        { "id": "posthoc_method", "label": "Post hoc yöntemi", "type": "enum", "default": "dunn", "group": "Post Hoc", "choices": [ ["dunn","Dunn-Bonferroni (SPSS)"], ["nemenyi","Nemenyi (ki-kare yaklaşımı, PMCMRplus kwAllPairsNemenyiTest method='Chisq')"] ] }
       ]
     },
     "np_two_related": {
@@ -265,13 +300,20 @@
       "slots": [ { "id": "pairs", "label": "Test Çiftleri (sırayla 1.–2. ölçüm)", "min": 2, "max": 40, "measure": "any", "paired": true } ],
       "options": [
         { "id": "tests", "label": "Testler", "type": "multi", "default": ["wilcoxon"], "group": "Model", "choices": [ ["wilcoxon","Wilcoxon işaretli sıralar"], ["sign","İşaret testi"], ["mcnemar","McNemar (iki düzeyli)"], ["mh","Marjinal homojenlik"] ] },
+        { "id": "alternative", "label": "Alternatif hipotez", "type": "enum", "default": "two", "group": "Model", "choices": [ ["two","İki yönlü (≠)"], ["greater","Küçük (1. < 2.)"], ["less","Büyük (1. > 2.)"] ] },
+        { "id": "conf", "label": "Güven düzeyi (işaret testi ortanca fark GA)", "type": "number", "default": 0.95, "min": 0.5, "max": 0.999, "group": "Model" },
+        { "id": "exact", "label": "Kesin (exact) p (Wilcoxon: wilcox.test exact; işaret: binom.test)", "type": "bool", "default": false, "group": "Seçenekler" },
+        { "id": "rstyle", "label": "R çıktısını da göster (V, S, kesin p, güven aralığı)", "type": "bool", "default": false, "group": "Seçenekler" },
         { "id": "effect", "label": "Etki büyüklüğü (r)", "type": "bool", "default": true, "group": "Seçenekler" }
       ]
     },
     "np_k_related": {
       "title": "K İlişkili Örneklem (Friedman)", "help": "Aynı kişilerin üç veya daha fazla ölçümünü sıralar üzerinden karşılaştırır.",
       "slots": [ { "id": "vars", "label": "Test Değişkenleri (ölçümler)", "min": 3, "max": 20, "measure": "any" } ],
-      "options": [ { "id": "tests", "label": "Testler", "type": "multi", "default": ["friedman"], "group": "Model", "choices": [ ["friedman","Friedman"], ["kendall_w","Kendall W"], ["cochran","Cochran Q (iki düzeyli)"] ] } ]
+      "options": [
+        { "id": "tests", "label": "Testler", "type": "multi", "default": ["friedman"], "group": "Model", "choices": [ ["friedman","Friedman"], ["kendall_w","Kendall W"], ["cochran","Cochran Q (iki düzeyli)"], ["durbin","Durbin (dengeli tamamlanmamış blok; boş hücre = o blokta o tedavi yok)"] ] },
+        { "id": "posthoc", "label": "İkili karşılaştırmalar (Friedman / Durbin)", "type": "bool", "default": false, "group": "Post Hoc" },
+        { "id": "posthoc_method", "label": "Friedman post hoc yöntemi", "type": "enum", "default": "dunn", "group": "Post Hoc", "choices": [ ["dunn","SPSS (Dunn-Bonferroni)"], ["nemenyi","Nemenyi (PMCMRplus frdAllPairsNemenyiTest)"] ] } ]
     },
     "graph_histogram": {
       "title": "Histogram", "help": "Sayısal bir değişkenin dağılımı.",

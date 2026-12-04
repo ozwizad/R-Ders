@@ -4,9 +4,9 @@ import { ImportError, MAX_CELLS, MAX_PROJECT_BYTES, MAX_VARIABLES } from './limi
 import { NameSet, validateVarName } from './names.ts';
 
 export class ProjectError extends ImportError {}
-const fail = (path: string, why: string): never => { throw new ProjectError(`Proje dosyası geçersiz: ${path} ${why}.`); };
+export const fail = (path: string, why: string): never => { throw new ProjectError(`Proje dosyası geçersiz: ${path} ${why}.`); };
 
-const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+export const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_DEPTH = 32;
 const MAX_STR = 20_000_000;
 const MAX_NODES = 30_000_000;
@@ -14,11 +14,11 @@ const MAX_EDITOR = 2_000_000;
 const MAX_OUTPUTS = 2000;
 const MAX_BLOCKS = 5000;
 
-type O = Record<string, unknown>;
-const isObj = (x: unknown): x is O => typeof x === 'object' && x !== null && !Array.isArray(x);
+export type O = Record<string, unknown>;
+export const isObj = (x: unknown): x is O => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /** Tüm JSON ağacı: derinlik, düğüm sayısı, dize boyutu ve tehlikeli anahtarlar. */
-function walk(root: unknown): void {
+export function walk(root: unknown): void {
   let nodes = 0;
   const stack: [unknown, number][] = [[root, 0]];
   while (stack.length) {
@@ -37,24 +37,24 @@ function walk(root: unknown): void {
   }
 }
 
-function onlyKeys(o: O, allowed: string[], path: string) {
+export function onlyKeys(o: O, allowed: string[], path: string) {
   for (const k of Object.keys(o)) if (!allowed.includes(k)) fail(path, `bilinmeyen alan "${k.slice(0, 40)}" içeriyor`);
 }
-const str = (x: unknown, path: string, max = 100_000): string => {
+export const str = (x: unknown, path: string, max = 100_000): string => {
   if (typeof x !== 'string') return fail(path, 'metin olmalı');
   if (x.length > max) return fail(path, 'çok uzun');
   return x;
 };
-const optStr = (x: unknown, path: string, max?: number) => (x === undefined ? undefined : str(x, path, max));
-const num = (x: unknown, path: string): number => (typeof x === 'number' && Number.isFinite(x) ? x : fail(path, 'sayı olmalı'));
-const bool = (x: unknown, path: string): boolean => (typeof x === 'boolean' ? x : fail(path, 'true/false olmalı'));
-const arr = (x: unknown, path: string, max: number): unknown[] => {
+export const optStr = (x: unknown, path: string, max?: number) => (x === undefined ? undefined : str(x, path, max));
+export const num = (x: unknown, path: string): number => (typeof x === 'number' && Number.isFinite(x) ? x : fail(path, 'sayı olmalı'));
+export const bool = (x: unknown, path: string): boolean => (typeof x === 'boolean' ? x : fail(path, 'true/false olmalı'));
+export const arr = (x: unknown, path: string, max: number): unknown[] => {
   if (!Array.isArray(x)) return fail(path, 'liste olmalı');
   if (x.length > max) return fail(path, 'çok uzun');
   return x;
 };
-const obj = (x: unknown, path: string): O => (isObj(x) ? x : fail(path, 'nesne olmalı'));
-const oneOf = <T extends string>(x: unknown, set: readonly T[], path: string): T =>
+export const obj = (x: unknown, path: string): O => (isObj(x) ? x : fail(path, 'nesne olmalı'));
+export const oneOf = <T extends string>(x: unknown, set: readonly T[], path: string): T =>
   (typeof x === 'string' && (set as readonly string[]).includes(x) ? (x as T) : fail(path, `şunlardan biri olmalı: ${set.join(', ')}`));
 
 const MEASURES = ['nominal', 'ordinal', 'scale'] as const;
@@ -62,7 +62,7 @@ const ROLES = ['input', 'target', 'both', 'none'] as const;
 const COLTYPES = ['text', 'number', 'integer', 'pvalue', 'percent', 'ci'] as const;
 const PLOTKINDS = ['histogram', 'bar', 'pie', 'box', 'scatter', 'line', 'qq', 'scree'] as const;
 
-function checkDataset(x: unknown): void {
+export function checkDataset(x: unknown): void {
   const d = obj(x, 'dataset');
   onlyKeys(d, ['name', 'sourceFile', 'variables', 'rows'], 'dataset');
   str(d.name, 'dataset.name', 500);

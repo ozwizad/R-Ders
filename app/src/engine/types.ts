@@ -173,3 +173,48 @@ export interface ProjectFile {
   editorCode: string;
   savedAt: string;
 }
+
+// ---------- Ders paketi (docs/ders-paketi.md) ----------
+export interface LessonStep {
+  text: string;
+  action?: {
+    /** katalog id'si */
+    analysis: string;
+    /** slot id -> değişken adları, option id -> değer (AnalysisDialog'un kullandığı nesne) */
+    opts: AnalysisOptions;
+    /** düğme metni, varsayılan "Diyaloğu aç" */
+    label?: string;
+  };
+}
+
+export interface LessonItem {
+  id: string;
+  kind: 'soru' | 'ornek';
+  title: string;
+  section?: string;
+  text: string;
+  hypotheses?: { h0: string; h1: string };
+  alpha?: number;
+  /** LessonPack.datasets anahtarı; soru açılınca bu veri yüklenir */
+  dataset?: string;
+  steps: LessonStep[];
+  /** hocanın R kodu: yalnızca gösterilir, asla otomatik çalıştırılmaz */
+  rCode?: { title: string; code: string }[];
+  notes?: string[];
+  expected?: { label: string; value: string }[];
+  answer?: string;
+}
+
+export interface LessonPack {
+  format: 'rders-ders';
+  version: 1;
+  title: string;
+  course?: string;
+  author?: string;
+  description?: string;
+  datasets: Record<string, Dataset>;
+  items: LessonItem[];
+}
+
+/** app/public/dersler/index.json öğesi */
+export interface LessonIndexEntry { file: string; title: string; course: string; description: string; items: number }

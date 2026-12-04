@@ -371,3 +371,78 @@ def f_csv_export_roundtrip_and_injection(pw):
         pr.append('negatif sayı bozuldu: ' + t[:200])
     s.errors and pr.append(str(s.errors)); s.close()
     return pr
+
+
+LESSON_FIXTURE = Path(__file__).resolve().parents[1] / 'fixtures' / 'ornek-ders.rders'
+
+
+@flow
+def f_ders_paketi(pw):
+    s = Session(pw).goto(); pr = []
+    p = s.page
+    load_file(s, LESSON_FIXTURE)
+    p.get_by_role('tab', name='Ders', exact=True).wait_for()
+    if p.get_by_role('tab', name='Ders', exact=True).get_attribute('aria-selected') != 'true':
+        pr.append('Ders sekmesi seçili açılmadı')
+    s.wait_ready()
+    p.get_by_role('heading', name='Örnek Ders · Uygulama 1').wait_for()
+    # soru listesi: bölüm başlıkları
+    for w in ['Giriş', 'k Örneklem']:
+        if p.get_by_role('heading', name=w).count() == 0:
+            pr.append(f'bölüm başlığı yok: {w}')
+    # klavye ile seçim: düğmeye odak + Enter
+    p.locator('[data-lesson-item=soru_1]').focus(); p.keyboard.press('Enter')
+    p.get_by_role('heading', name='Soru 1 · Betimsel istatistikler').wait_for()
+    p.get_by_role('tab', name='Veri Görünümü').click()
+    g = grid_info(s)
+    if g != {'cols': 2, 'rows': 12}:
+        pr.append(f'ders verisi yüklenmedi: {g}')
+    p.get_by_role('tab', name='Ders', exact=True).click()
+    # yorum, kod, kontrol
+    if p.get_by_text('Ortalama yaklaşık 18,67.').count():
+        pr.append('yorum baştan görünüyor')
+    p.get_by_role('button', name='Yorumu göster').click()
+    p.get_by_text('Ortalama yaklaşık 18,67.').wait_for()
+    p.get_by_text('Hocanın R kodu').click()
+    p.get_by_role('button', name='Editöre kopyala').click()
+    p.get_by_text('Kontrol', exact=True).wait_for()
+    # action düğmesi: diyalog önceden doldurulmuş
+    p.get_by_role('button', name=re.compile('Betimsel diyaloğunu aç')).click()
+    dlg = p.get_by_role('dialog'); dlg.wait_for()
+    chips = dlg.locator('[role=listbox][aria-labelledby=slot-vars] [data-var]')
+    if chips.count() != 1 or chips.first.get_attribute('data-var') != 'puan':
+        pr.append('diyalog değişkenleri önceden doldurulmadı')
+    n = s.outputs().count()
+    s.ok(dlg)
+    s.wait_new_output(n)
+    if s.outputs().count() != n + 1:
+        pr.append('çıktı gelmedi')
+    p.get_by_role('tab', name='Ders', exact=True).click()
+    p.get_by_role('button', name='Sorular', exact=True).click()
+    if p.locator('[data-lesson-item=soru_1] [aria-label="Tamamlandı"]').count() != 1:
+        pr.append('tamamlandı işareti yok')
+    # ikinci soru: çok değişkenli action
+    p.locator('[data-lesson-item=soru_2]').click()
+    p.get_by_role('button', name=re.compile('Diyaloğu aç')).click()
+    dlg = p.get_by_role('dialog'); dlg.wait_for()
+    if dlg.locator('[role=listbox][aria-labelledby=slot-group] [data-var=grup]').count() != 1:
+        pr.append('gruplama değişkeni önceden doldurulmadı')
+    p.keyboard.press('Escape')
+    # hoca düzenleyicisi
+    s.menu('Dosya', 'Ders Paketini Düzenle…')
+    ed = p.get_by_role('dialog'); ed.wait_for()
+    ed.get_by_role('button', name='+ Soru ekle').click()
+    ed.get_by_label('Başlık').fill('Yeni soru')
+    ed.get_by_role('button', name='Son çalıştırılan analizi adım olarak ekle').click()
+    with p.expect_download() as d:
+        ed.get_by_role('button', name=re.compile('Kaydet')).click()
+    saved = json.loads(Path(d.value.path()).read_text(encoding='utf-8'))
+    if saved.get('format') != 'rders-ders' or len(saved['items']) != 3:
+        pr.append('hoca düzenleyicisi paketi yanlış kaydetti')
+    elif not saved['items'][2]['steps'] or saved['items'][2]['steps'][0].get('action', {}).get('analysis') != 'descriptives':
+        pr.append('son analiz adım olarak eklenmedi')
+    s.shot('flow-ders.png')
+    if s.errors:
+        pr.append(str(s.errors)[:300])
+    s.close()
+    return pr

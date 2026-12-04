@@ -1,6 +1,6 @@
 # R-Ders — SPSS tarzı, R motorlu istatistik öğretim aracı
 
-> **Durum (2026-12-04): v1.0 tamam.** Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
+> **Durum (2026-12-04): v1.1 — ders paketleri + İST377/İST367 kapsamı.** v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
 
 > Çalışma adı: **R-Ders** (değiştirilebilir). Bu dosya projenin "beyni": her ajan/oturum işe başlamadan önce okur.
 
@@ -53,6 +53,11 @@ Tek kod tabanından **web** (sıfır kurulum) ve **Windows .exe** (kurulumsuz/ta
 - **K25 Güvenlik:** CSP (script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'), dangerouslySetInnerHTML yok, dış ağ isteği yok, dosya boyutu sınırları, ayrıştırıcılar bozuk dosyaya dayanıklı, `npm audit` temiz, Tauri izinleri en az (shell yok). Dönüşüm ifadeleri (Değişken hesapla/Filtre) `eval` olmadan kendi ayrıştırıcımızla.
 - **K26 Göz dostu arayüz:** kırık beyaz zemin (saf beyaz değil), yumuşak koyu tema (saf siyah değil), WCAG AA kontrast, yazı boyutu ayarı, ilk açılışta karşılama ekranı ve "Hangi testi seçmeliyim?" sihirbazı.
 - **Kapsam:** "SPSS'teki her şey" değil; istatistik lisans müfredatındaki SPSS Analiz menüsü (katalogdaki 32 analiz/grafik) + Dönüştür/Veri menüsünün temel işlemleri.
+
+### v1.1 kararları (2026-12-04, "ders materyalini sadeleştir")
+- **K27 Ders paketi:** `.rders` içinde `"format": "rders-ders"` = soru + veri + adım + hocanın R kodu + beklenen değerler tek dosyada (bkz. docs/ders-paketi.md). Hazır paketler `app/public/dersler/` (index.json). Pakette R kodu yalnızca gösterilir, asla otomatik çalışmaz; action'lar katalogla doğrulanır.
+- **K28 Pilot dersler:** İST377 (Uygulama 1–3, SPSS notları) ve İST367 (Uygulama 1–7, SPSS çözümleri) paketleri hocanın kendi verisi/.sav dosyalarıyla üretilir (`/home/claude/build/build_packs.py`, `build_ist367.py`). Kabul ölçütü: hocanın R kodundaki ve SPSS çözümündeki her sayı R-Ders'te birebir (r/tests/test_ist377.R, test_ist367.R; app/scripts/run-lessons.mjs).
+- **K29:** SPSS ile R'ın farklı sonuç verdiği yerlerde (süreklilik düzeltmesi, kesin/asimptotik p) ikisi de gösterilir (`rstyle`, `continuity` seçenekleri); paket notu farkı açıklar.
 
 ## Performans bütçesi (hedef cihaz: 4 GB RAM, çift çekirdek eski laptop)
 - İlk açılış: ilerleme çubuklu yükleme ekranı, arayüz < 1 sn'de etkileşimli (R arka planda yüklenir); önbellekten sonra R hazır < 3 sn — Hf 3'te ölçülüp kesinleşecek

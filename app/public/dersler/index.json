@@ -1,0 +1,72 @@
+[
+ {
+  "file": "ist377-uygulama-1.rders",
+  "title": "İST377 · Uygulama 1 — Tek Örneklem Testleri",
+  "course": "İST377 Parametrik Olmayan İstatistiksel Yöntemler",
+  "description": "İşaret ve Wilcoxon testleri, seriler (rasgelelik) testi, ki-kare / Kolmogorov-Smirnov / Cramér-von Mises uyum testleri. 12 soru + 2 çözümlü SPSS örneği.",
+  "items": 14
+ },
+ {
+  "file": "ist377-uygulama-2.rders",
+  "title": "İST377 · Uygulama 2 — İki Örneklem Testleri",
+  "course": "İST377 Parametrik Olmayan İstatistiksel Yöntemler",
+  "description": "Bağımlı örneklemler (işaret, Wilcoxon, McNemar), bağımsız örneklemler (Mann-Whitney), yayılım testleri (Siegel-Tukey, Mood) ve iki örneklem Kolmogorov-Smirnov. 19 soru + 2 çözümlü SPSS örneği.",
+  "items": 21
+ },
+ {
+  "file": "ist377-uygulama-3.rders",
+  "title": "İST377 · Uygulama 3 — k Örneklem ve İlişki",
+  "course": "İST377 Parametrik Olmayan İstatistiksel Yöntemler",
+  "description": "Kruskal-Wallis, Friedman, Durbin, Cochran Q, Spearman ve Kendall (kısmi dahil). 8 soru + 2 çözümlü SPSS örneği.",
+  "items": 10
+ },
+ {
+  "file": "ist367-uygulama-1.rders",
+  "title": "İST367 · Uygulama 1 — Tek Yönlü ANOVA",
+  "course": "İST367 İstatistiksel Yöntemler II",
+  "description": "Normallik (Shapiro-Wilk), Levene, tek yönlü ANOVA, dönüşüm ve aykırı değer incelemesi, varyanslar eşit değilken Welch / Brown-Forsythe. 3 soru.",
+  "items": 3
+ },
+ {
+  "file": "ist367-uygulama-2.rders",
+  "title": "İST367 · Uygulama 2 — Çoklu Karşılaştırmalar",
+  "course": "İST367 İstatistiksel Yöntemler II",
+  "description": "Uygulama 1'in soruları, ek olarak LSD / S-N-K alt kümeleri, dik kontrastlar, Dunnett (placebo kontrol) ve Tamhane T2. 3 soru.",
+  "items": 3
+ },
+ {
+  "file": "ist367-uygulama-3.rders",
+  "title": "İST367 · Uygulama 3 — Rasgele Etkili Model ve Varyans Bileşenleri",
+  "course": "İST367 İstatistiksel Yöntemler II",
+  "description": "Rasgele seçilmiş denemeler (fırınlar, bayiler): normallik, Levene, F testi (σ²τ = 0) ve varyans bileşenleri / ICC. 2 soru.",
+  "items": 2
+ },
+ {
+  "file": "ist367-uygulama-4.rders",
+  "title": "İST367 · Uygulama 4 — Tekrarlı Ölçümlü ANOVA",
+  "course": "İST367 İstatistiksel Yöntemler II",
+  "description": "Tek faktörlü tekrarlı ölçümler (3 ve 4 zaman noktası), Mauchly küresellik testi, Greenhouse-Geisser düzeltmesi ve LSD karşılaştırmaları; denekler arası faktörlü model. 3 soru.",
+  "items": 3
+ },
+ {
+  "file": "ist367-uygulama-5.rders",
+  "title": "İST367 · Uygulama 5 — Bloklu Düzenler: Sabit, Rasgele, Karma",
+  "course": "İST367 İstatistiksel Yöntemler II",
+  "description": "Tam bloklu düzende sabit-sabit, rasgele-rasgele ve karma model; EMS ve Satterthwaite paydaları, varyans bileşenleri; eksik gözlemli bloklu düzen. 4 soru (1a, 1b, 1c, 2).",
+  "items": 4
+ },
+ {
+  "file": "ist367-uygulama-6.rders",
+  "title": "İST367 · Uygulama 6 — Dengeli Tamamlanmamış Bloklar",
+  "course": "İST367 İstatistiksel Yöntemler II",
+  "description": "BIBD: tamamlanmamış blokta Tip III KT, EM ortalamaları ve düzeltilmiş LSD, ölçek (nominal) hatasına dikkat. 2 soru.",
+  "items": 2
+ },
+ {
+  "file": "ist367-uygulama-7.rders",
+  "title": "İST367 · Uygulama 7 — Latin Kare Düzenleri",
+  "course": "İST367 İstatistiksel Yöntemler II",
+  "description": "Latin kare: üç faktörlü ana etki modeli, S-N-K ve Tukey karşılaştırmaları, yöntemler rasgele olduğunda varyans bileşeni; eksik gözlemli Latin kare. 3 soru.",
+  "items": 3
+ }
+]

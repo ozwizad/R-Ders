@@ -43,7 +43,7 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
-  --color-panel2: var(--panel-2);
+  --color-panel2: var(--panel2);
   --color-line: var(--border);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
@@ -107,7 +107,7 @@ body {
 /* ---------- Yazdırma / PDF ---------- */
 @media print {
   :root, :root.dark {
-    --bg: #fff; --panel: #fff; --panel-2: #f2f2f2; --border: #bbb; --fg: #000; --muted: #333; --accent: #1f3f6e;
+    --bg: #fff; --panel: #fff; --panel-2: #f2f2f2; --panel2: #f2f2f2; --border: #bbb; --fg: #000; --muted: #333; --accent: #1f3f6e;
     --accent-soft: #eee; --ok: #1d5a2b; --warn: #6b4000; --danger: #8a1f1a; --ok-soft: #fff; --warn-soft: #fff; --danger-soft: #fff;
     --row-alt: #fff; --sel: #eee;
   }

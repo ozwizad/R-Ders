@@ -82,7 +82,7 @@ rders_explore <- function(data, opts = list()) {
       rows <- list(); anyast <- FALSE
       for (cb in combos) {
         x <- cb$x; n <- length(x)
-        lil <- if (n >= 5) .a_lilliefors(x) else list(D = NA_real_, p = NA_real_)
+        lil <- if (n >= 3) .a_lilliefors(x) else list(D = NA_real_, p = NA_real_)
         sw <- if (n >= 3 && n <= 5000 && sd(x) > 0) tryCatch(stats::shapiro.test(x), error = function(e) NULL) else NULL
         kp <- if (is.na(lil$p)) NA_real_ else if (lil$p >= .2) .a_cell(.2, "*") else lil$p
         if (!is.na(lil$p) && lil$p >= .2) anyast <- TRUE

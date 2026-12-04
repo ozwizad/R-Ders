@@ -1,0 +1,191 @@
+// Sol paneldeki "Ders" sekmesi: soru listesi ve soru görünümü. Tüm metin düz metindir (React kaçışlar; HTML yok).
+import { useMemo, useState } from 'react';
+import type { LessonItem, LessonStep } from '../engine/types';
+import { Button } from '../components/Button';
+import { IconArrowLeft, IconCheck, IconCopy, IconWarn } from '../components/Icons';
+import { catalog, closeLesson, lessonAction, openDialog, pasteCode, selectLessonItem, toast } from '../state/actions';
+import { useStore } from '../state/store';
+
+function Paragraphs({ text }: { text: string }) {
+  const parts = text.split(/\n{2,}/).filter((p) => p.trim());
+  return <>{parts.map((p, i) => <p key={i} className="m-0 whitespace-pre-line break-words">{p}</p>)}</>;
+}
+
+function ItemList() {
+  const lesson = useStore((s) => s.lesson)!;
+  const done = useStore((s) => s.lessonDone);
+  const { pack, warnings } = lesson;
+  const groups = useMemo(() => {
+    const m = new Map<string, LessonItem[]>();
+    for (const it of pack.items) { const k = it.section ?? ''; m.set(k, [...(m.get(k) ?? []), it]); }
+    return Array.from(m.entries());
+  }, [pack]);
+  const onlyUngrouped = groups.length === 1 && groups[0][0] === '';
+  return (
+    <div className="flex flex-col gap-3 p-3">
+      <header>
+        <h2 className="m-0 break-words text-base font-semibold">{pack.title}</h2>
+        {pack.course && <p className="m-0 break-words text-sm text-muted">{pack.course}</p>}
+        {pack.author && <p className="m-0 text-xs text-muted">Hazırlayan: {pack.author}</p>}
+        {pack.description && <div className="mt-1.5 flex flex-col gap-1 break-words text-sm"><Paragraphs text={pack.description} /></div>}
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button onClick={() => openDialog({ kind: 'lessoneditor' })}>Ders paketini düzenle…</Button>
+          <Button variant="ghost" onClick={closeLesson}>Ders paketini kapat</Button>
+        </div>
+      </header>
+      {warnings.length > 0 && (
+        <details className="rounded-md border border-warn bg-warnsoft p-2 text-sm">
+          <summary className="cursor-pointer font-medium"><IconWarn /> Paket uyarıları ({warnings.length})</summary>
+          <ul className="m-0 mt-1 list-disc pl-5 text-xs">{warnings.map((w, i) => <li key={i} className="break-words">{w}</li>)}</ul>
+        </details>
+      )}
+      <nav aria-label="Sorular" className="flex flex-col gap-3">
+        {groups.map(([section, list]) => (
+          <section key={section || '_'} aria-label={section || 'Sorular'}>
+            {!onlyUngrouped && <h3 className="m-0 mb-1 break-words text-xs font-semibold uppercase tracking-wide text-muted">{section || 'Diğer'}</h3>}
+            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              {list.map((it) => (
+                <li key={it.id}>
+                  <button type="button" onClick={() => selectLessonItem(it.id)} data-lesson-item={it.id}
+                    className="flex w-full items-start gap-2 rounded-md border border-line bg-panel px-2.5 py-2 text-left text-sm hover:border-accent hover:bg-accentsoft">
+                    <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center ${done[it.id] ? 'text-ok' : 'text-transparent'}`} role="img" aria-label={done[it.id] ? 'Tamamlandı' : 'Henüz yapılmadı'}>{done[it.id] ? <IconCheck /> : null}</span>
+                    <span className="min-w-0 flex-1 break-words">{it.title}</span>
+                    {it.kind === 'ornek' && <span className="shrink-0 rounded border border-line px-1.5 text-xs text-muted">Örnek</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function StepRow({ step, index }: { step: LessonStep; index: number }) {
+  const ds = useStore((s) => s.dataset);
+  const a = step.action;
+  const missing = useMemo(() => {
+    if (!a) return [] as string[];
+    const names = new Set((ds?.variables ?? []).map((v) => v.name.toLocaleLowerCase('tr')));
+    const slotIds = new Set(catalog.analyses[a.analysis]?.slots.map((s) => s.id) ?? []);
+    const out: string[] = [];
+    for (const [k, v] of Object.entries(a.opts)) if (slotIds.has(k) && Array.isArray(v)) for (const n of v) if (!names.has(n.toLocaleLowerCase('tr'))) out.push(n);
+    return out;
+  }, [a, ds]);
+  const title = a ? catalog.analyses[a.analysis]?.title : undefined;
+  return (
+    <li className="pl-1">
+      <span className="block break-words whitespace-pre-line">{step.text}</span>
+      {a && title && (
+        <span className="mt-1.5 flex flex-wrap items-center gap-2">
+          <Button variant="primary" disabled={!ds || missing.length > 0} onClick={() => lessonAction(a.analysis, a.opts)} aria-label={`${index + 1}. adım: ${a.label ?? 'Diyaloğu aç'} (${title})`}>{a.label ?? 'Diyaloğu aç'}</Button>
+          {missing.length > 0 && <span className="flex items-start gap-1 text-xs text-warn" role="status"><IconWarn /><span>Veride bulunmayan değişken: {missing.slice(0, 5).join(', ')}</span></span>}
+        </span>
+      )}
+    </li>
+  );
+}
+
+function ItemView({ item, index, total }: { item: LessonItem; index: number; total: number }) {
+  const lesson = useStore((s) => s.lesson)!;
+  const [showAnswer, setShowAnswer] = useState(false);
+  const items = lesson.pack.items;
+  const dsInfo = item.dataset ? lesson.pack.datasets[item.dataset] : undefined;
+  return (
+    <article className="flex flex-col gap-3 p-3" aria-labelledby="lesson-item-title">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" onClick={() => selectLessonItem(null)}><IconArrowLeft />Sorular</Button>
+        <span className="flex-1" />
+        <span className="text-xs text-muted tnum">{index + 1} / {total}</span>
+      </div>
+      <header>
+        {item.section && <p className="m-0 text-xs text-muted break-words">{item.section}</p>}
+        <h2 id="lesson-item-title" className="m-0 break-words text-lg font-semibold leading-snug">{item.title}</h2>
+        {dsInfo && <p className="m-0 mt-0.5 break-words text-xs text-muted">Veri: {dsInfo.sourceFile ?? dsInfo.name} · {dsInfo.rows.length} gözlem</p>}
+      </header>
+      <div className="flex flex-col gap-2 text-sm"><Paragraphs text={item.text} /></div>
+
+      {(item.hypotheses || item.alpha !== undefined) && (
+        <section aria-label="Hipotezler" className="rounded-md border border-line bg-accentsoft p-2.5 text-sm">
+          {item.hypotheses && <>
+            <p className="m-0 break-words"><b className="font-semibold">H<sub>0</sub>:</b> {item.hypotheses.h0}</p>
+            <p className="m-0 mt-1 break-words"><b className="font-semibold">H<sub>1</sub>:</b> {item.hypotheses.h1}</p>
+          </>}
+          {item.alpha !== undefined && <p className="m-0 mt-1 tnum"><b className="font-semibold">α</b> = {String(item.alpha).replace('.', ',')}</p>}
+        </section>
+      )}
+
+      {item.steps.length > 0 && (
+        <section aria-label="Adımlar">
+          <h3 className="m-0 mb-1.5 text-sm font-semibold">Adımlar</h3>
+          <ol className="m-0 list-decimal space-y-2.5 pl-6 text-sm marker:font-semibold marker:text-muted">
+            {item.steps.map((st, i) => <StepRow key={i} step={st} index={i} />)}
+          </ol>
+        </section>
+      )}
+
+      {item.notes && item.notes.length > 0 && (
+        <section aria-label="Notlar" className="flex flex-col gap-2">
+          {item.notes.map((n, i) => (
+            <div key={i} className="rounded-md border border-warn bg-warnsoft p-2.5 text-sm"><b className="font-semibold">Dikkat: </b><span className="whitespace-pre-line break-words">{n}</span></div>
+          ))}
+        </section>
+      )}
+
+      {item.rCode && item.rCode.length > 0 && (
+        <details className="rounded-md border border-line">
+          <summary className="cursor-pointer px-2.5 py-1.5 text-sm font-semibold">Hocanın R kodu</summary>
+          <div className="flex flex-col gap-3 border-t border-line p-2.5">
+            {item.rCode.map((c, i) => (
+              <div key={i} className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 break-words text-xs font-medium">{c.title}</span>
+                  <Button onClick={() => { pasteCode(c.code); toast('Kod düzenleyiciye kopyalandı (çalıştırılmadı).', 'ok'); }}><IconCopy />Editöre kopyala</Button>
+                </div>
+                <pre tabIndex={0} aria-label={`R kodu: ${c.title}`} className="m-0 max-h-72 overflow-auto rounded border border-line bg-panel2 p-2 font-mono text-[0.75rem] leading-relaxed">{c.code}</pre>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {item.expected && item.expected.length > 0 && (
+        <section aria-label="Kontrol">
+          <h3 className="m-0 mb-1 text-sm font-semibold">Kontrol</h3>
+          <p className="m-0 mb-1 text-xs text-muted">Sonuçlarınızı bu değerlerle karşılaştırın.</p>
+          <table className="w-full border-collapse text-sm">
+            <thead><tr><th scope="col" className="border-b border-line px-2 py-1 text-left font-medium">Değer</th><th scope="col" className="border-b border-line px-2 py-1 text-left font-medium">Beklenen</th></tr></thead>
+            <tbody>{item.expected.map((e, i) => (
+              <tr key={i}><td className="break-words border-b border-line/60 px-2 py-1 align-top">{e.label}</td><td className="break-words border-b border-line/60 px-2 py-1 align-top tnum">{e.value}</td></tr>
+            ))}</tbody>
+          </table>
+        </section>
+      )}
+
+      {item.answer && (
+        <section aria-label="Yorum">
+          <Button aria-expanded={showAnswer} aria-controls="lesson-answer" onClick={() => setShowAnswer((v) => !v)}>{showAnswer ? 'Yorumu gizle' : 'Yorumu göster'}</Button>
+          {showAnswer && <div id="lesson-answer" className="mt-2 flex flex-col gap-2 rounded-md border border-line bg-panel2 p-2.5 text-sm"><Paragraphs text={item.answer} /></div>}
+        </section>
+      )}
+
+      <nav aria-label="Sorular arası" className="flex items-center justify-between border-t border-line pt-2">
+        <Button disabled={index === 0} onClick={() => selectLessonItem(items[index - 1].id)}>← Önceki</Button>
+        <Button disabled={index === total - 1} onClick={() => selectLessonItem(items[index + 1].id)}>Sonraki →</Button>
+      </nav>
+    </article>
+  );
+}
+
+export function LessonPanel() {
+  const lesson = useStore((s) => s.lesson);
+  const cur = useStore((s) => s.lessonItem);
+  if (!lesson) return null;
+  const idx = cur ? lesson.pack.items.findIndex((i) => i.id === cur) : -1;
+  return (
+    <div className="h-full overflow-auto" aria-label="Ders paketi">
+      {idx >= 0 ? <ItemView key={cur} item={lesson.pack.items[idx]} index={idx} total={lesson.pack.items.length} /> : <ItemList />}
+    </div>
+  );
+}

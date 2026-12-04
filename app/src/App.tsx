@@ -22,6 +22,9 @@ const SortDialog = lazy(() => import('./features/TransformDialogs').then((m) => 
 const RandomDialog = lazy(() => import('./features/TransformDialogs').then((m) => ({ default: m.RandomDialog })));
 const MissingDialog = lazy(() => import('./features/VariableView').then((m) => ({ default: m.MissingDialog })));
 const ValueLabelsDialog = lazy(() => import('./features/VariableView').then((m) => ({ default: m.ValueLabelsDialog })));
+const LessonListDialog = lazy(() => import('./features/LessonDialogs').then((m) => ({ default: m.LessonListDialog })));
+const LessonEditorDialog = lazy(() => import('./features/LessonEditor').then((m) => ({ default: m.LessonEditorDialog })));
+const LessonPanel = lazy(() => import('./features/LessonPanel').then((m) => ({ default: m.LessonPanel })));
 const VariableView = lazy(() => import('./features/VariableView').then((m) => ({ default: m.VariableView })));
 const DataGrid = lazy(() => import('./features/DataGrid').then((m) => ({ default: m.DataGrid })));
 const CodePanel = lazy(() => import('./features/CodePanel').then((m) => ({ default: m.CodePanel })));
@@ -39,11 +42,13 @@ function DialogsInner() {
     case 'wizard': return <WizardDialog />;
     case 'shortcuts': return <ShortcutsDialog />;
     case 'about': return <AboutDialog />;
+    case 'lessonlist': return <LessonListDialog />;
+    case 'lessoneditor': return <LessonEditorDialog />;
     default: break;
   }
   if (!ds) return null;
   switch (d.kind) {
-    case 'analysis': return <AnalysisDialog key={d.id} id={d.id} />;
+    case 'analysis': return <AnalysisDialog key={d.id} id={d.id} init={d.init} />;
     case 'compute': return <ComputeDialog />;
     case 'recode': return <RecodeDialog same={d.same} key={String(d.same)} />;
     case 'filter': return <FilterDialog />;
@@ -59,16 +64,17 @@ function DataPanel() {
   const ds = useStore((s) => s.dataset)!;
   const tab = useStore((s) => s.dataTab);
   const labels = useStore((s) => s.showLabels);
+  const hasLesson = useStore((s) => !!s.lesson);
   const filterIdx = ds.variables.findIndex((v) => v.name === FILTER_VAR);
   const kept = filterIdx >= 0 ? ds.rows.filter((r) => r[filterIdx] !== 0).length : null;
-  const tabBtn = (id: 'data' | 'vars', label: string) => (
+  const tabBtn = (id: 'data' | 'vars' | 'lesson', label: string) => (
     <button role="tab" aria-selected={tab === id} onClick={() => setState({ dataTab: id })}
       className={`border-b-2 px-3 py-2 text-sm ${tab === id ? 'border-accent font-semibold' : 'border-transparent text-muted hover:text-fg'}`}>{label}</button>
   );
   return (
     <section className="panel-data flex h-full min-h-0 min-w-0 flex-col bg-panel" aria-label="Veri">
       <div role="tablist" className="flex flex-wrap items-center gap-x-1 border-b border-line px-2">
-        {tabBtn('data', 'Veri Görünümü')}{tabBtn('vars', 'Değişken Görünümü')}
+        {tabBtn('data', 'Veri Görünümü')}{tabBtn('vars', 'Değişken Görünümü')}{hasLesson && tabBtn('lesson', 'Ders')}
         <div className="flex-1" />
         {tab === 'data' && <label className="flex items-center gap-1.5 px-2 text-xs"><input type="checkbox" className="accent-[var(--accent)]" checked={labels} onChange={(e) => setShowLabels(e.target.checked)} />Değer etiketlerini göster</label>}
         <span className="truncate px-2 text-xs text-muted tnum" title={ds.sourceFile ?? ds.name}>{ds.sourceFile ?? ds.name} · {ds.rows.length} × {ds.variables.filter((v) => v.name !== FILTER_VAR).length}</span>
@@ -79,7 +85,7 @@ function DataPanel() {
           <button className="text-accent underline" onClick={() => doFilter(null)}>Kaldır</button>
         </div>
       )}
-      <div className="min-h-0 flex-1" role="tabpanel"><Suspense fallback={<Loading />}>{tab === 'data' ? <DataGrid /> : <VariableView />}</Suspense></div>
+      <div className="min-h-0 flex-1" role="tabpanel"><Suspense fallback={<Loading />}>{tab === 'lesson' && hasLesson ? <LessonPanel /> : tab === 'vars' ? <VariableView /> : <DataGrid />}</Suspense></div>
     </section>
   );
 }

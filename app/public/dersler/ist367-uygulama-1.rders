@@ -1,0 +1,1058 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST367 · Uygulama 1 — Tek Yönlü ANOVA",
+ "course": "İST367 İstatistiksel Yöntemler II",
+ "author": "Ders materyalinden derlendi",
+ "description": "Normallik (Shapiro-Wilk), Levene, tek yönlü ANOVA, dönüşüm ve aykırı değer incelemesi, varyanslar eşit değilken Welch / Brown-Forsythe. 3 soru.",
+ "datasets": {
+  "s1": {
+   "name": "Uygulama1_Soru1",
+   "sourceFile": "Soru1.sav",
+   "variables": [
+    {
+     "name": "notlar",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "egitim",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "okuyarak"
+      },
+      {
+       "value": 2,
+       "label": "dinleyerek"
+      },
+      {
+       "value": 3,
+       "label": "yazarak"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     77,
+     1
+    ],
+    [
+     91,
+     1
+    ],
+    [
+     81,
+     1
+    ],
+    [
+     84,
+     1
+    ],
+    [
+     88,
+     1
+    ],
+    [
+     69,
+     1
+    ],
+    [
+     68,
+     1
+    ],
+    [
+     76,
+     1
+    ],
+    [
+     87,
+     1
+    ],
+    [
+     78,
+     1
+    ],
+    [
+     85,
+     1
+    ],
+    [
+     82,
+     1
+    ],
+    [
+     80,
+     1
+    ],
+    [
+     83,
+     1
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     72,
+     2
+    ],
+    [
+     76,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     74,
+     2
+    ],
+    [
+     67,
+     2
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     81,
+     2
+    ],
+    [
+     79,
+     2
+    ],
+    [
+     79,
+     2
+    ],
+    [
+     68,
+     2
+    ],
+    [
+     77,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     57,
+     3
+    ],
+    [
+     69,
+     3
+    ],
+    [
+     66,
+     3
+    ],
+    [
+     74,
+     3
+    ],
+    [
+     81,
+     3
+    ],
+    [
+     92,
+     3
+    ],
+    [
+     78,
+     3
+    ],
+    [
+     79,
+     3
+    ],
+    [
+     80,
+     3
+    ],
+    [
+     69,
+     3
+    ],
+    [
+     59,
+     3
+    ],
+    [
+     60,
+     3
+    ],
+    [
+     74,
+     3
+    ],
+    [
+     76,
+     3
+    ],
+    [
+     84,
+     3
+    ]
+   ]
+  },
+  "s2": {
+   "name": "Uygulama1_Soru2",
+   "sourceFile": "Soru2.sav",
+   "variables": [
+    {
+     "name": "sicaklik",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "ilac",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "placebo"
+      },
+      {
+       "value": 2,
+       "label": "aspirin"
+      },
+      {
+       "value": 3,
+       "label": "anacin"
+      },
+      {
+       "value": 4,
+       "label": "tylenol"
+      },
+      {
+       "value": 5,
+       "label": "bufferin"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "ln_sicaklik",
+     "type": "numeric",
+     "label": "ln(sicaklik)  [Dönüştür → Değişken hesapla: ln(sicaklik)]",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 4,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "sicaklik_17siz",
+     "type": "numeric",
+     "label": "sicaklik (17. gözlem çıkarıldı)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 4,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     98.3,
+     1,
+     4.588,
+     98.3
+    ],
+    [
+     98.7,
+     1,
+     4.5921,
+     98.7
+    ],
+    [
+     98.1,
+     1,
+     4.586,
+     98.1
+    ],
+    [
+     99.9,
+     1,
+     4.6042,
+     99.9
+    ],
+    [
+     96.2,
+     1,
+     4.5664,
+     96.2
+    ],
+    [
+     98.6,
+     1,
+     4.5911,
+     98.6
+    ],
+    [
+     96,
+     2,
+     4.5643,
+     96
+    ],
+    [
+     96.6,
+     2,
+     4.5706,
+     96.6
+    ],
+    [
+     95.3,
+     2,
+     4.557,
+     95.3
+    ],
+    [
+     98.1,
+     2,
+     4.586,
+     98.1
+    ],
+    [
+     94.6,
+     2,
+     4.5497,
+     94.6
+    ],
+    [
+     96.6,
+     2,
+     4.5706,
+     96.6
+    ],
+    [
+     97.2,
+     3,
+     4.5768,
+     97.2
+    ],
+    [
+     97.4,
+     3,
+     4.5788,
+     97.4
+    ],
+    [
+     96.9,
+     3,
+     4.5737,
+     96.9
+    ],
+    [
+     97.8,
+     3,
+     4.5829,
+     97.8
+    ],
+    [
+     94,
+     3,
+     4.5433,
+     null
+    ],
+    [
+     97,
+     3,
+     4.5747,
+     97
+    ],
+    [
+     95.1,
+     4,
+     4.5549,
+     95.1
+    ],
+    [
+     95.7,
+     4,
+     4.5612,
+     95.7
+    ],
+    [
+     94.4,
+     4,
+     4.5475,
+     94.4
+    ],
+    [
+     97.2,
+     4,
+     4.5768,
+     97.2
+    ],
+    [
+     93.7,
+     4,
+     4.5401,
+     93.7
+    ],
+    [
+     95.7,
+     4,
+     4.5612,
+     95.7
+    ],
+    [
+     96.1,
+     5,
+     4.5654,
+     96.1
+    ],
+    [
+     96.5,
+     5,
+     4.5695,
+     96.5
+    ],
+    [
+     95.4,
+     5,
+     4.5581,
+     95.4
+    ],
+    [
+     98.2,
+     5,
+     4.587,
+     98.2
+    ],
+    [
+     94.5,
+     5,
+     4.5486,
+     94.5
+    ],
+    [
+     96.5,
+     5,
+     4.5695,
+     96.5
+    ]
+   ]
+  },
+  "s3": {
+   "name": "Uygulama1_Soru3",
+   "sourceFile": "Soru3.sav",
+   "variables": [
+    {
+     "name": "kilo",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 2,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "diyetturu",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "Diyet1"
+      },
+      {
+       "value": 2,
+       "label": "Diyet2"
+      },
+      {
+       "value": 3,
+       "label": "Diyet3"
+      },
+      {
+       "value": 4,
+       "label": "Diyet4"
+      },
+      {
+       "value": 5,
+       "label": "Diyet5"
+      },
+      {
+       "value": 6,
+       "label": "Diyet6"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     5.3181199938442,
+     1
+    ],
+    [
+     5.64190707093811,
+     1
+    ],
+    [
+     7.86441990499457,
+     1
+    ],
+    [
+     6.01859321449623,
+     1
+    ],
+    [
+     4.69134788222914,
+     1
+    ],
+    [
+     6.55961523749324,
+     1
+    ],
+    [
+     6.8772960714974,
+     1
+    ],
+    [
+     6.90975328164481,
+     1
+    ],
+    [
+     6.89060912014717,
+     1
+    ],
+    [
+     7.18841273649695,
+     2
+    ],
+    [
+     7.60589000105312,
+     2
+    ],
+    [
+     7.33367639565768,
+     2
+    ],
+    [
+     10.8,
+     2
+    ],
+    [
+     7.66949525100769,
+     2
+    ],
+    [
+     7.85709386490249,
+     2
+    ],
+    [
+     5.8636311755981,
+     2
+    ],
+    [
+     11.2887858104269,
+     2
+    ],
+    [
+     6.07764224334903,
+     2
+    ],
+    [
+     6.85540879860993,
+     3
+    ],
+    [
+     8.30967689598773,
+     3
+    ],
+    [
+     12.5,
+     3
+    ],
+    [
+     8.38228942895144,
+     3
+    ],
+    [
+     5.12929754892937,
+     3
+    ],
+    [
+     7.40610338123702,
+     3
+    ],
+    [
+     5.52942908751142,
+     3
+    ],
+    [
+     4.17526610411206,
+     3
+    ],
+    [
+     5.9375362050824,
+     3
+    ],
+    [
+     8.41980084540759,
+     4
+    ],
+    [
+     6.85540879860993,
+     4
+    ],
+    [
+     8.30967689598773,
+     4
+    ],
+    [
+     6.87626461189077,
+     4
+    ],
+    [
+     8.38228942895144,
+     4
+    ],
+    [
+     7.12929754892937,
+     4
+    ],
+    [
+     7.40610338123702,
+     4
+    ],
+    [
+     7.82484569102686,
+     4
+    ],
+    [
+     7.85979918056211,
+     4
+    ],
+    [
+     6.84854348245668,
+     5
+    ],
+    [
+     4.6821312271242,
+     5
+    ],
+    [
+     5.26785815906333,
+     5
+    ],
+    [
+     5.28320372873799,
+     5
+    ],
+    [
+     5.85220247977447,
+     5
+    ],
+    [
+     5.98393628068719,
+     5
+    ],
+    [
+     6.73815249459596,
+     5
+    ],
+    [
+     4.65801104587075,
+     5
+    ],
+    [
+     6.73815249459596,
+     5
+    ],
+    [
+     6.71780469502369,
+     6
+    ],
+    [
+     5.78689738136671,
+     6
+    ],
+    [
+     6.03787091992214,
+     6
+    ],
+    [
+     8.00636756765025,
+     6
+    ],
+    [
+     8.29379960884682,
+     6
+    ],
+    [
+     6.64378973314767,
+     6
+    ],
+    [
+     7.8458075026378,
+     6
+    ],
+    [
+     7.32184971378836,
+     6
+    ],
+    [
+     7.21964204013074,
+     6
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u1_s1",
+   "kind": "soru",
+   "title": "Soru 1 · Öğrenme metotları",
+   "text": "45 öğrenciye okuyarak, yazarak ve dinleyerek olmak üzere 3 ayrı eğitim metodu tatbik edilmiş ve kurs sonunda aşağıdaki notlar elde edilmiştir. Öğrenme metotları arasında fark olup olmadığını %5 anlamlılık düzeyinde test ediniz.\n\nOkuyarak (1):   77 91 81 84 88 69 68 76 87 78 85 82 80 83 90\nDinleyerek (2): 72 76 80 82 74 67 87 81 79 79 68 77 83 88 84\nYazarak (3):    57 69 66 74 81 92 78 79 80 69 59 60 74 76 84",
+   "steps": [
+    {
+     "text": "Veri hazır: her satır bir gözlem; \"notlar\" bağımlı değişken, \"egitim\" grup kodu (değer etiketleriyle). Değişken Görünümü'nde egitim ölçeğinin \"Nominal\" olduğunu kontrol edin. (SPSS: Variable View → Values sütunu ile etiketleme.) egitim: 1 = okuyarak, 2 = dinleyerek, 3 = yazarak."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = notlar, Faktör Listesi = egitim; \"Normallik testleri\" işaretli. Her grup için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests)",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "notlar"
+       ],
+       "factor": [
+        "egitim"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = notlar, Faktör = egitim; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "notlar"
+       ],
+       "factor": [
+        "egitim"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "ANOVA tablosu (aynı çıktıda): Gruplar arası KT = 503.244 (sd 2), Gruplar içi KT = 2575.067 (sd 42), F = 4.104. p < α ise H0 reddedilir; F > F(0.05; 2, 42) ≈ 3.23 olması da aynı sonucu verir."
+    }
+   ],
+   "section": "Tek Yönlü ANOVA",
+   "hypotheses": {
+    "h0": "µ1 = µ2 = µ3 (not bakımından öğrenme metotları arasında fark yoktur)",
+    "h1": "En az bir µj diğerlerinden farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "s1",
+   "notes": [
+    "SPSS çözümünde Levene F değeri F(0.05; 2, 42) tablosunda bulunmadığı için 2 ve 40 serbestlik dereceli tablo değeri (3.23) kullanılmış; R-Ders tam p değerini verir."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (okuyarak / dinleyerek / yazarak)",
+     "value": "0.559 / 0.777 / 0.824"
+    },
+    {
+     "label": "Levene (sd1, sd2)",
+     "value": "1.931 (2, 42), p = 0.158"
+    },
+    {
+     "label": "ANOVA",
+     "value": "F = 4.104 (2, 42), p = 0.024; KT: 503.244 / 2575.067 / 3078.311"
+    }
+   ],
+   "answer": "Üç grupta da normallik sağlanıyor (S-W p > 0.05) ve Levene p = 0.158 olduğu için varyanslar homojen. ANOVA p = 0.024 < 0.05: öğrenme metotlarının not ortalamaları eşit değil."
+  },
+  {
+   "id": "u1_s2",
+   "kind": "soru",
+   "title": "Soru 2 · Ateş düşürücü ilaçlar",
+   "text": "Yapılan bir araştırmada piyasada bulunan 5 farklı ateş düşürücü ilacın hastalar üzerindeki etkisi araştırılmak isteniyor. Bu amaçla seçilen 30 hasta 5 farklı gruba bölünüyor ve her gruba farklı ilaç veriliyor. İlaç alındıktan bir saat sonra sıcaklıklar Fahrenheit olarak ölçülüyor. Sıcaklığı düşürme etkisi bakımından ilaçlar arasında fark olup olmadığını %5 anlamlılık düzeyinde test ediniz.\n\nPlacebo (1):  98.3 98.7 98.1 99.9 96.2 98.6\nAspirin (2):  96.0 96.6 95.3 98.1 94.6 96.6\nAnacin (3):   97.2 97.4 96.9 97.8 94.0 97.0\nTylenol (4):  95.1 95.7 94.4 97.2 93.7 95.7\nBufferin (5): 96.1 96.5 95.4 98.2 94.5 96.5",
+   "steps": [
+    {
+     "text": "Veri hazır: her satır bir gözlem; \"sicaklik\" bağımlı değişken, \"ilac\" grup kodu (değer etiketleriyle). Değişken Görünümü'nde ilac ölçeğinin \"Nominal\" olduğunu kontrol edin. (SPSS: Variable View → Values sütunu ile etiketleme.) ilac: 1 = placebo, 2 = aspirin, 3 = anacin, 4 = tylenol, 5 = bufferin. Pakette iki ek sütun var: ln_sicaklik (ln dönüşümü) ve sicaklik_17siz (17. gözlem eksik). Aşağıdaki ara adımlar bunlarla yapılır."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = sicaklik, Faktör Listesi = ilac; \"Normallik testleri\" işaretli. Her grup için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests) Anacin grubunda S-W p = 0.011 < 0.05: normallik sağlanmıyor.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "sicaklik"
+       ],
+       "factor": [
+        "ilac"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "1. yol, logaritmik dönüşüm: Dönüştür → Değişken hesapla… Hedef değişken = ln_sicaklik, ifade = ln(sicaklik). (SPSS: Transform → Compute Variable.) Paketteki veride bu sütun hazır. Dönüştürülmüş değişkenle normalliği yeniden sınayın.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "ln_sicaklik"
+       ],
+       "factor": [
+        "ilac"
+       ],
+       "normality": true
+      },
+      "label": "ln_sicaklik için normallik"
+     }
+    },
+    {
+     "text": "Dönüşüm normalliği düzeltmedi (anacin S-W p = 0.010). Bu yüzden 2. yola, aykırı değer incelemesine geçilir: Kutu grafiğinde (Keşfet çıktısı, \"Aykırı değerler\" açık) anacin grubunda 17. gözlem (94.0) uç değer olarak görünür.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "sicaklik"
+       ],
+       "factor": [
+        "ilac"
+       ],
+       "outliers": true,
+       "boxplot": true,
+       "normality": false
+      },
+      "label": "Aykırı değer incelemesi"
+     }
+    },
+    {
+     "text": "17. gözlemi çıkarma: Veri Görünümü'nde 17. satırın sicaklik hücresini boşaltın ya da Veri → Gözlem seç / Filtre… ile o satırı dışlayın. (SPSS: Data → Select Cases ya da hücreyi silme.) Pakette sicaklik_17siz sütunu bu hâlidir; normalliği onunla yeniden sınayın. Anacin artık n = 5, S-W p = 0.685.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "sicaklik_17siz"
+       ],
+       "factor": [
+        "ilac"
+       ],
+       "normality": true
+      },
+      "label": "Normallik (17. gözlem çıkarılmış)"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = sicaklik_17siz, Faktör = ilac; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "sicaklik_17siz"
+       ],
+       "factor": [
+        "ilac"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "ANOVA tablosu (aynı çıktıda): gruplar arası KT = 31.550 (sd 4), gruplar içi KT = 30.172 (sd 24), F = 6.274. F > F(0.05; 4, 24) = 2.78 ve p < α olduğundan H0 reddedilir."
+    }
+   ],
+   "section": "Tek Yönlü ANOVA",
+   "hypotheses": {
+    "h0": "µ1 = µ2 = µ3 = µ4 = µ5 (sıcaklığı düşürme bakımından ilaçlar arasında fark yoktur)",
+    "h1": "En az bir µj diğerlerinden farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "s2",
+   "notes": [
+    "Dönüştür → Değişken hesapla ve Veri → Gözlem seç adımları menüyle yapılır, \"Diyaloğu aç\" düğmesi yoktur; bu yüzden adımlar metin olarak verildi ve sonucu hazır sütunlarla yeniden sınayan Keşfet düğmeleri eklendi.",
+    "Sorunun hocadaki çözümünde 17. gözlem çıkarıldığı için toplam sd 28 (n = 29) görünür; ln_sicaklik sütununda tüm 30 gözlem durur.",
+    "Keşfet çıktısında Kolmogorov-Smirnov (Lilliefors) p değeri .10–.20 aralığına düşerse R-Ders ile SPSS arasında en çok 0.015 fark görebilirsiniz: SPSS tablo enterpolasyonu, R-Ders Dallal-Wilkinson yaklaşımını kullanır. p < .10 ve p > .20 (SPSS'te \".200*\") bölgelerinde sayılar aynıdır. Kararı veren Shapiro-Wilk (n < 50) bu farktan etkilenmez."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (placebo / aspirin / anacin / tylenol / bufferin)",
+     "value": "0.453 / 0.892 / 0.011 / 0.892 / 0.824"
+    },
+    {
+     "label": "ln dönüşümü sonrası S-W p (anacin)",
+     "value": "0.010 (hâlâ normal değil); placebo 0.437"
+    },
+    {
+     "label": "17. gözlem çıkarıldıktan sonra S-W p (anacin, n = 5)",
+     "value": "0.685"
+    },
+    {
+     "label": "Levene (17. gözlemsiz)",
+     "value": "0.744 (4, 24), p = 0.571"
+    },
+    {
+     "label": "ANOVA (17. gözlemsiz)",
+     "value": "F = 6.274 (4, 24), p = 0.001; KT: 31.550 / 30.172 / 61.722"
+    }
+   ],
+   "answer": "Anacin grubu normal değil (p = 0.011); logaritmik dönüşüm düzeltmedi, 17. gözlem (94.0) aykırı değer olduğu için çıkarılınca normallik sağlandı (p = 0.685). Levene p = 0.571, varyanslar homojen. ANOVA p = 0.001 < 0.05: ilaçların ortalama sıcaklıkları eşit değil."
+  },
+  {
+   "id": "u1_s3",
+   "kind": "soru",
+   "title": "Soru 3 · Fare diyetleri",
+   "text": "DNA'sı insan DNA'sına en çok benzeyen hayvanlardan biri fare olduğundan insan DNA'sında araştırılmak istenen özellikler bu denek hayvanlarında test edilir. Bu denek hayvanlarının belirli bir olgunluğa, kiloya ulaşması için farelere 6 farklı diyet türü uygulanmıştır. Bu diyet türlerinin farelere aldırdıkları kilo bakımından aralarında farklılık olup olmadığı %5 anlamlılık düzeyinde araştırılmak istenmektedir. Bunun için 6 grupta toplam 54 denekli örneklem seçilmiştir. Verilen bilgilere göre uygun hipotezleri kurarak gerekli istatistiksel analizi gerçekleştiriniz ve sonucu yorumlayınız.\n\nDiyet1: 5.32 5.64 7.86 6.02 4.69 6.56 6.88 6.91 6.89\nDiyet2: 7.19 7.61 7.33 10.80 7.67 7.86 5.86 11.29 6.08\nDiyet3: 6.86 8.31 12.50 8.38 5.13 7.41 5.53 4.18 5.94\nDiyet4: 8.42 6.86 8.31 6.88 8.38 7.13 7.41 7.82 7.86\nDiyet5: 6.85 4.68 5.27 5.28 5.85 5.98 6.74 4.66 6.74\nDiyet6: 6.72 5.79 6.04 8.01 8.29 6.64 7.85 7.32 7.22",
+   "steps": [
+    {
+     "text": "Veri hazır: her satır bir gözlem; \"kilo\" bağımlı değişken, \"diyetturu\" grup kodu (değer etiketleriyle). Değişken Görünümü'nde diyetturu ölçeğinin \"Nominal\" olduğunu kontrol edin. (SPSS: Variable View → Values sütunu ile etiketleme.) diyetturu: 1 = Diyet1 … 6 = Diyet6."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = kilo, Faktör Listesi = diyetturu; \"Normallik testleri\" işaretli. Her grup için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests)",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "kilo"
+       ],
+       "factor": [
+        "diyetturu"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = kilo, Faktör = diyetturu; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test. Burada Levene p = 0.028 < 0.05: varyanslar homojen DEĞİL.",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "kilo"
+       ],
+       "factor": [
+        "diyetturu"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "Normallik sağlanıp varyans homojenliği sağlanmadığında klasik F yerine dayanıklı (robust) testler kullanılır: Welch ve Brown-Forsythe. Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA → Seçenekler → Dayanıklı testler. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options → Brown-Forsythe, Welch",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "kilo"
+       ],
+       "factor": [
+        "diyetturu"
+       ],
+       "homogeneity": false,
+       "descriptives": false,
+       "robust": [
+        "welch",
+        "bf"
+       ]
+      },
+      "label": "Welch ve Brown-Forsythe"
+     }
+    }
+   ],
+   "section": "Tek Yönlü ANOVA",
+   "hypotheses": {
+    "h0": "µ1 = µ2 = … = µ6 (aldırdıkları kilo bakımından diyetler arasında fark yoktur)",
+    "h1": "En az bir µj diğerlerinden farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "s3",
+   "notes": [
+    "Levene anlamsız olsaydı klasik ANOVA F değeri yorumlanırdı; burada o tablo yerine robust testler okunur.",
+    "Keşfet çıktısında Kolmogorov-Smirnov (Lilliefors) p değeri .10–.20 aralığına düşerse R-Ders ile SPSS arasında en çok 0.015 fark görebilirsiniz: SPSS tablo enterpolasyonu, R-Ders Dallal-Wilkinson yaklaşımını kullanır. p < .10 ve p > .20 (SPSS'te \".200*\") bölgelerinde sayılar aynıdır. Kararı veren Shapiro-Wilk (n < 50) bu farktan etkilenmez."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (Diyet1 … Diyet6)",
+     "value": "0.844 / 0.066 / 0.300 / 0.201 / 0.214 / 0.758"
+    },
+    {
+     "label": "Levene",
+     "value": "2.768 (5, 48), p = 0.028"
+    },
+    {
+     "label": "Welch",
+     "value": "F = 6.232 (5, 21.969), p = 0.001"
+    },
+    {
+     "label": "Brown-Forsythe",
+     "value": "F = 2.917 (5, 24.099), p = 0.034"
+    }
+   ],
+   "answer": "Her diyette S-W p > 0.05 (normallik tamam), ama Levene p = 0.028: varyanslar homojen değil. Bu yüzden Welch (p = 0.001) ve Brown-Forsythe (p = 0.034) kullanılır; ikisi de H0'ı reddeder: diyetlerin ortalama kiloları eşit değil."
+  }
+ ]
+}

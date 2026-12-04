@@ -37,6 +37,7 @@ export function MenuBar() {
   const canRedo = useStore((s) => s.redo.length > 0);
   const hasOut = useStore((s) => s.outputs.length > 0);
   const has = !!ds;
+  const hasLesson = useStore((s) => !!s.lesson);
   const filtered = !!ds?.variables.some((v) => v.name === FILTER_VAR);
   const trigger = 'rounded px-3 py-1.5 text-sm outline-none data-[highlighted]:bg-panel2 data-[state=open]:bg-accentsoft data-[state=open]:text-accent';
   const menu = (label: string, body: ReactNode) => (
@@ -55,9 +56,12 @@ export function MenuBar() {
         <Item onSelect={newDataset}>Yeni</Item>
         <Item onSelect={openFilePicker} shortcut="Ctrl+O">Aç… (.csv .xlsx .sav .rders)</Item>
         <Item onSelect={() => void openSample()}>Örnek veri</Item>
+        <Item onSelect={() => openDialog({ kind: 'lessonlist' })}>Ders Paketleri…</Item>
         <Sep />
         <Item disabled={!has} onSelect={saveProject} shortcut="Ctrl+S">Kaydet (.rders)</Item>
         <Item disabled={!has} onSelect={saveProject}>Farklı kaydet…</Item>
+        <Sep />
+        <Item onSelect={() => openDialog({ kind: 'lessoneditor' })}>{hasLesson ? 'Ders Paketini Düzenle…' : 'Ders Paketi Oluştur…'}</Item>
         <Sep />
         <Sub label="Veriyi dışa aktar" disabled={!has}>
           <Item onSelect={() => exportData('csv')}>CSV (.csv)</Item>

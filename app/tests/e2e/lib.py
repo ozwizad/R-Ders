@@ -118,15 +118,15 @@ class Session:
                 continue
             t = o['type']
             if t == 'bool':
-                dlg.get_by_label(o['label'], exact=True).set_checked(True)
+                dlg.get_by_role('checkbox', name=o['label'], exact=True).set_checked(True)
             elif t == 'multi':
                 for v, l in o['choices']:
                     if v not in exclude.get(o['id'], ()):
-                        dlg.get_by_label(l, exact=True).set_checked(True)
+                        dlg.get_by_role('checkbox', name=l, exact=True).set_checked(True)
             elif t == 'enum' and o['id'] in enum:
                 v = enum[o['id']]; lbl = dict((a, b) for a, b in o['choices'])[v]
                 if len(o['choices']) <= 4:
-                    dlg.get_by_label(lbl, exact=True).check()
+                    dlg.get_by_role('radio', name=lbl, exact=True).check()
                 else:
                     dlg.get_by_label(o['label'], exact=True).select_option(label=lbl)
 

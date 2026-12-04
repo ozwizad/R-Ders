@@ -22,7 +22,9 @@ rders_anova_oneway <- function(data, opts = list()) {
     fv <- .a_slot(data, opts, "factor", min = 1, max = 1, label = "Faktör")
     do_desc <- .a_bool(opts, "descriptives", TRUE); do_hom <- .a_bool(opts, "homogeneity", TRUE)
     robust <- .a_multi(opts, "robust", character(), c("welch", "bf")); do_eff <- .a_bool(opts, "effect", TRUE)
-    ph <- .a_multi(opts, "posthoc", character(), c("tukey", "bonferroni", "scheffe", "lsd", "sidak", "games_howell", "dunnett"))
+    ph <- .a_multi(opts, "posthoc", character(), c("tukey", "snk", "bonferroni", "scheffe", "lsd", "sidak", "games_howell", "tamhane", "dunnett"))
+    dun_ctl <- .a_enum(opts, "dunnett_control", "first", c("first", "last"))
+    ctr_txt <- paste(as.character(unlist(rders_opt(opts, "contrasts", ""))), collapse = ";")
     do_plot <- .a_bool(opts, "means_plot", FALSE)
     if (fv %in% dvs) rders_stop("BAD_OPTION", "Bağımlı değişken ile faktör aynı değişken olamaz.", message = "duplicate variables")
     ctx <- .a_ctx(); .a_heading(ctx, "Tek Yönlü ANOVA")
@@ -86,25 +88,21 @@ rders_anova_oneway <- function(data, opts = list()) {
                         "Rastgele etkili omega kare, dengeli düzen varsayımıyla (n = N/k) hesaplanmıştır."))
       }
       sigpairs <- character()
+      ctr <- .a_parse_contrasts(ctr_txt, k, ctx)
       for (m in ph) {
         if (m == "dunnett" && k < 2) next
-        p_ <- .a_posthoc(m, lev, o$m, o$n, o$msw, o$dfw, o$v)
+        if (m == "snk") { .a_subsets_table(ctx, paste0("aw_subsets_snk_", v), .a_subsets("snk", lev, o$m, o$n, o$msw, o$dfw), fv, v, o$msw); next }
+        cidx <- if (dun_ctl == "last") k else 1L
+        p_ <- .a_posthoc(m, lev, o$m, o$n, o$msw, o$dfw, o$v, control = cidx)
         .a_ph_table(ctx, paste0("aw_ph_", m, "_", v), m, v, p_,
-                    extra_note = if (m == "dunnett") "Dunnett t (2 yönlü) kontrol grubu ilk düzeydir; p değerleri çok değişkenli t dağılımının sayısal integralidir (hata < 1e-4)." else NULL)
-        if (m == "tukey") {
-          ts <- .a_tukey_subsets(lev, o$m, o$n, o$msw, o$dfw)
-          ns <- length(ts$sets); hrows <- lapply(seq_along(ts$lev), function(i) { r <- list(level = ts$lev[i], n = ts$n[i])
-            for (s in seq_len(ns)) r[[paste0("s", s)]] <- if (i %in% ts$sets[[s]]) ts$m[i] else NA_real_; r })
-          hrows[[length(hrows) + 1L]] <- c(list(level = "p", n = NA_real_), setNames(as.list(ts$sig), paste0("s", seq_len(ns))))
-          .a_table(ctx, paste0("aw_subsets_", v), paste0("Homojen Alt Kümeler (Tukey HSD): ", v), hrows,
-            c(list(.a_c("level", fv, "text"), .a_c("n", "N", "integer")), lapply(seq_len(ns), function(s) .a_c(paste0("s", s), as.character(s), "number", 3))),
-            groups = list(.a_gm("", 2), .a_gm("Alfa = 0.05 için alt küme", ns)),
-            footnotes = sprintf("Harmonik ortalama örneklem büyüklüğü = %s kullanılmıştır. Aynı alt kümedeki grupların ortalamaları birbirinden anlamlı farklı değildir.", .a_fmt(ts$nh, 3)))
-        }
+                    extra_note = if (m == "dunnett") "Dunnett t testleri bir grubu kontrol olarak alır ve diğer tüm grupları onunla karşılaştırır; p değerleri çok değişkenli t dağılımının sayısal integralidir (hata < 1e-8)." else if (m == "tamhane") "Tamhane T2: Welch serbestlik dereceli, Šidák düzeltmeli ikili t testleri (varyanslar eşit varsayılmaz)." else NULL,
+                    label = if (m == "dunnett") sprintf("Dunnett t (2 yönlü; kontrol: %s)", lev[cidx]) else NULL)
+        if (m == "tukey") .a_subsets_table(ctx, paste0("aw_subsets_", v), .a_subsets("tukey", lev, o$m, o$n, o$msw, o$dfw), fv, v, o$msw)
         if (is.null(sigpairs) || !length(sigpairs)) { sp <- p_[p_$p < .05 & match(p_$i, lev) < match(p_$j, lev), , drop = FALSE]
           if (m == "dunnett") sp <- p_[p_$p < .05, , drop = FALSE]
           sigpairs <- if (nrow(sp)) sprintf("%s – %s (p %s)", sp$i, sp$j, vapply(sp$p, .a_pt, "")) else "(anlamlı çift yok)"; attr(sigpairs, "m") <- m }
       }
+      if (!is.null(ctr)) .a_contrast_tables(ctx, v, fv, lev, o, ctr)
       if (do_plot) .a_plot(ctx, paste0("aw_plot_", v), paste0("Ortalamalar Grafiği: ", v), "line", list(categories = I(lev), series = list(list(name = v, values = rders_arr(o$m)))), fv, paste0(v, " ortalaması"))
       useW <- lv$mean$p < .05 && !is.na(wl[["F"]])
       stat_txt <- if (useW) sprintf("varyans homojenliği varsayımı ihlal edildiği için (Levene %s) Welch testi kullanıldı: F(%s, %s) = %s, %s", .a_p(lv$mean$p), format(wl[["df1"]]), .a_fmt(wl[["df2"]]), .a_fmt(wl[["F"]]), .a_p(wl[["p"]]))
@@ -133,7 +131,12 @@ rders_anova_oneway <- function(data, opts = list()) {
         if ("sidak" %in% ph) "p_lsd <- pairwise.t.test(y, g, p.adjust.method = \"none\")$p.value; 1 - (1 - p_lsd)^choose(nlevels(g), 2)  # Šidák",
         if ("scheffe" %in% ph) c("# Scheffé: F = (fark^2 / (MSE*(1/ni+1/nj))) / (k-1), p = pf(F, k-1, df_hata, lower.tail = FALSE)"),
         if ("games_howell" %in% ph) "# Games-Howell: q = |fark| / sqrt((v_i/n_i + v_j/n_j)/2); p = ptukey(q, k, df_welch, lower.tail = FALSE)",
-        if ("dunnett" %in% ph) "# Dunnett (kontrol = ilk grup): çok değişkenli t dağılımı gerekir (paket: multcomp::glht(fit, multcomp::mcp(g = \"Dunnett\")))",
+        if ("dunnett" %in% ph) sprintf("# Dunnett (kontrol = %s grup): çok değişkenli t dağılımı gerekir (paket: multcomp::glht(fit, multcomp::mcp(g = \"Dunnett\"))); R-Ders iki boyutlu sayısal integral kullanır", if (dun_ctl == "last") "son" else "ilk"),
+        if ("tamhane" %in% ph) "# Tamhane T2: Welch t (df Welch-Satterthwaite) ve Šidák düzeltmesi: p = 1 - (1 - p_welch)^choose(k, 2)",
+        if ("snk" %in% ph) c("# S-N-K: ortalamalar sıralanır; r ortalamayı kapsayan aralık için q = (maks - min) / sqrt(MSE / n_h), p = ptukey(q, r, df_hata, lower.tail = FALSE)",
+                            "# Aralıklar büyükten küçüğe sınanır; anlamlı olmayan bir aralığın içindeki aralıklar da anlamlı sayılmaz (homojen alt küme)"),
+        if (!is.null(ctr)) c("# Kontrastlar: değer = sum(c * ortalama); SH = sqrt(MSE * sum(c^2 / n)); t = değer / SH; sd = N - k",
+                            "# (varyanslar eşit değilse: SH = sqrt(sum(c^2 * s^2 / n)), sd Welch-Satterthwaite)"),
         if (do_plot) "plot(tapply(y, g, mean), type = \"b\", xaxt = \"n\"); axis(1, 1:nlevels(g), levels(g))"))))
     .a_done(ctx, "anova_oneway", "Tek Yönlü ANOVA")
   })

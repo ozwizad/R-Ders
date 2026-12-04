@@ -79,3 +79,27 @@ Bu ortamda derlenemedi: Windows için Rust standart kütüphanesi indirilemiyor.
 - docs/BOYUT.md
 - app/README.md
 - docs/ekran/*.png: 16 gerçek ekran görüntüsü
+
+---
+
+## v1.1 (2026-12-04 akşam) — Ders paketleri
+
+**Ne eklendi**
+- **Ders paketi** (`.rders`, format `rders-ders`): soru metni + veri + adım adım yönerge (düğmeyle önceden doldurulmuş diyalog) + hocanın R kodu + "Kontrol" değerleri + gizli yorum, tek dosyada. Sol panelde **Ders** sekmesi. Hoca için **Dosya → Ders Paketi Oluştur…** düzenleyicisi. Biçim: `docs/ders-paketi.md`.
+- **Hazır paketler** (Karşılama ekranı ve Dosya → Ders Paketleri):
+  - İST377 Uygulama 1–3: 39 soru + 6 çözümlü SPSS örneği.
+  - İST367 Uygulama 1–7: 20 soru (hocanın kendi .sav verileri).
+- **Yeni analizler / seçenekler:** Tek örneklem işaret/Wilcoxon (`np_one_sample`), alternatif hipotez ve güven düzeyi, Siegel-Tukey, Mood, Durbin, Nemenyi (KW ve Friedman), SPSS tarzı Friedman/medyan ikili karşılaştırmaları, kısmi Spearman/Kendall, KS'de verilen parametreler, Cramér-von Mises, seriler testinde özel kesim ve süreklilik düzeltmesi, ki-kare uyumda tahmin edilen parametre; **Varyans Bileşenleri** (`varcomp`), GLM'de rasgele faktör (EMS, Satterthwaite), S-N-K, Tamhane, kontrastlar, Dunnett kontrol seçimi (kesin integral), EMM ikili karşılaştırmaları (BIBD).
+- "R çıktısını da göster" (`rstyle`): SPSS ve R'ın farklı p verdiği yerlerde ikisi yan yana.
+
+**Doğrulama:** R testleri 1.388 (yeni: test_ist377 180, test_ist367 148), vitest 196, e2e 45/45, 10 paketin 131 adımı gerçek WebR'da hatasız; hocanın R kodundaki ve SPSS çözümlerindeki sayılar birebir (ayrıntı: `r/docs/ist377-dogrulama.md`, `r/docs/spss-karsilastirma-ist367.md`).
+
+**Ders materyalinde bulunan hatalar (paketlerde not olarak var):**
+- İST377 U1 S9: R kodundaki veri soru metnindekinden farklı.
+- İST377 U1 S11: Poisson uyumunda sd 5 alınmış; λ tahmin edildiği için doğrusu 4.
+- İST377 U1 S10: SPSS (düzeltmeli) p = .068, hocanın R kodu (tseries) p = .040 — karar değişiyor.
+- İST377 SPSS notu Yorum 17: "B ve C" yazılmış, doğrusu B ve D.
+- İST367 U6 S2: SPSS tablosunda Test/Gün satır etiketleri yer değiştirmiş.
+- İST367 U2 çözüm PDF'inde Diyet5 satırı soru metninden farklı basılmış.
+
+**Bilinen sınırlar:** Lilliefors p, .10–.20 aralığında SPSS'ten ±.015 sapabilir (karar değişmez). İST377 Uygulama 2 soru metinleri materyalde yoktu, görevler R kodundan çıkarıldı. Siegel-Tukey ve kısmi Kendall, DescTools/ppcor ile doğrudan çalıştırılarak değil formülle doğrulandı.
