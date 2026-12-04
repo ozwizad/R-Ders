@@ -1,6 +1,6 @@
 # R-Ders — SPSS tarzı, R motorlu istatistik öğretim aracı
 
-> **Durum (2026-12-04): v1.1 — ders paketleri + İST377/İST367 kapsamı.** v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
+> **Durum (2026-12-04): v1.1 — ders paketleri + İST377/İST367 kapsamı. Sonraki adımlar: docs/ROADMAP.md (onay bekliyor, başlanmadı).** v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
 
 > Çalışma adı: **R-Ders** (değiştirilebilir). Bu dosya projenin "beyni": her ajan/oturum işe başlamadan önce okur.
 
