@@ -1,0 +1,343 @@
+import type { AnalysisOptions, AnalysisResult, CellValue, Dataset, OutputItem, ProjectFile, RError, Variable } from '../engine/types';
+import type { REngine } from '../engine/REngine';
+import { dataApi, FILTER_VAR, generateRunCode, makeEngine, type RecodeRule, type SortKey } from '../lib/ext';
+import { downloadBlob } from '../lib/download';
+import { safeFileName } from '../lib/apa';
+import { getState, lsSet, setState, type DialogState, type Toast } from './store';
+import { MAX_FILE_BYTES } from '../data/limits';
+import katalog from '../generated/katalog.json';
+import type { Catalog } from '../engine/types';
+
+export const catalog = katalog as unknown as Catalog;
+const MAX_UNDO = 30;
+
+let toastId = 1;
+export function toast(text: string, tone: Toast['tone'] = 'info', ms = 4500) {
+  const id = toastId++;
+  setState((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone }] }));
+  if (ms > 0) setTimeout(() => dismissToast(id), ms);
+}
+export function dismissToast(id: number) { setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })); }
+const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+export function openDialog(d: DialogState) { setState({ dialog: d }); }
+export const closeDialog = () => setState({ dialog: null });
+
+// ---------- Motor ----------
+let engine: REngine | null = null;
+let enginePromise: Promise<REngine> | null = null;
+let synced: Dataset | null = null;
+let syncTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function getEngine(): Promise<REngine> {
+  if (!enginePromise) {
+    enginePromise = makeEngine().then(async (e) => {
+      engine = e;
+      e.onStatus((st) => setState({ engineStatus: st }));
+      e.init().catch((err) => setState({ engineStatus: { state: 'error', message: errMsg(err) } }));
+      return e;
+    });
+    enginePromise.catch((err) => setState({ engineStatus: { state: 'error', message: errMsg(err) } }));
+  }
+  return enginePromise;
+}
+
+async function ensureSynced() {
+  const e = await getEngine();
+  const ds = getState().dataset;
+  if (ds && ds !== synced) { await e.setData(ds); synced = ds; }
+}
+function scheduleSync() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { ensureSynced().catch(() => undefined); }, 400);
+}
+
+// ---------- Veri değişikliği (geri al / yinele) ----------
+export function commit(ds: Dataset) {
+  setState((s) => ({
+    dataset: ds, undo: s.dataset ? [...s.undo.slice(-(MAX_UNDO - 1)), s.dataset] : s.undo, redo: [], dirty: true,
+  }));
+  scheduleSync();
+}
+export function replaceDataset(ds: Dataset | null, opts?: { keepOutputs?: boolean }) {
+  setState((s) => ({ dataset: ds, undo: [], redo: [], dirty: false, sel: null, dataTab: 'data', outputs: opts?.keepOutputs ? s.outputs : [] }));
+  synced = null;
+  if (ds) scheduleSync();
+}
+export function undo() {
+  const s = getState();
+  if (!s.undo.length || !s.dataset) return;
+  const prev = s.undo[s.undo.length - 1];
+  setState({ dataset: prev, undo: s.undo.slice(0, -1), redo: [...s.redo, s.dataset], dirty: true });
+  scheduleSync();
+}
+export function redo() {
+  const s = getState();
+  if (!s.redo.length || !s.dataset) return;
+  const nxt = s.redo[s.redo.length - 1];
+  setState({ dataset: nxt, redo: s.redo.slice(0, -1), undo: [...s.undo, s.dataset], dirty: true });
+  scheduleSync();
+}
+
+/** Hata fırlatabilecek veri işlemini sarar; Türkçe mesajı bildirim olarak gösterir. */
+function guarded<T>(fn: () => T): T | undefined {
+  try { return fn(); } catch (e) { toast(errMsg(e), 'error', 7000); return undefined; }
+}
+
+// ---------- Dosyalar ----------
+const KINDS = /\.(csv|tsv|txt|xlsx|sav|rders)$/i;
+export async function openFile(file: File) {
+  if (!KINDS.test(file.name)) { toast('Desteklenmeyen dosya türü. .csv, .xlsx, .sav ya da .rders seçin.', 'error'); return; }
+  if (file.size > MAX_FILE_BYTES) { toast(`Dosya çok büyük (${MAX_FILE_BYTES / 1048576} MB üzeri).`, 'error'); return; }
+  setState({ loadingFile: true });
+  try {
+    if (/\.rders$/i.test(file.name)) {
+      const p = await dataApi.loadProject(file);
+      setState({ outputs: p.outputs ?? [], editorCode: p.editorCode ?? '' });
+      replaceDataset(p.dataset, { keepOutputs: true });
+      toast(`"${file.name}" açıldı.`, 'ok');
+    } else {
+      const { dataset, warnings } = await dataApi.importFile(file);
+      replaceDataset({ ...dataset, sourceFile: file.name });
+      toast(`"${file.name}" açıldı: ${dataset.rows.length} gözlem, ${dataset.variables.length} değişken.`, 'ok');
+      warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
+    }
+  } catch (e) { toast(`Dosya açılamadı: ${errMsg(e)}`, 'error', 8000); }
+  finally { setState({ loadingFile: false }); }
+}
+
+export async function openSample() {
+  setState({ loadingFile: true });
+  try { replaceDataset(await dataApi.sampleDataset()); toast('Örnek veri yüklendi.', 'ok'); }
+  catch (e) { toast(`Örnek veri yüklenemedi: ${errMsg(e)}`, 'error'); }
+  finally { setState({ loadingFile: false }); }
+}
+
+export function newDataset() {
+  const variables: Variable[] = Array.from({ length: 5 }, (_, i) => ({
+    name: `degisken${i + 1}`, type: 'numeric', label: '', valueLabels: [], missing: [], measure: 'scale', decimals: 2, width: 8, role: 'input',
+  }));
+  replaceDataset({ name: 'Adsız', variables, rows: Array.from({ length: 20 }, () => variables.map(() => null)) });
+}
+
+export function datasetBaseName(): string {
+  const ds = getState().dataset;
+  return safeFileName((ds?.sourceFile ?? ds?.name ?? 'rders').replace(/\.[^.]+$/, ''), 'rders');
+}
+
+export function saveProject() {
+  const s = getState();
+  if (!s.dataset) return;
+  guarded(() => {
+    const p: ProjectFile = { format: 'rders', version: 1, dataset: s.dataset!, outputs: s.outputs, editorCode: s.editorCode, savedAt: new Date().toISOString() };
+    downloadBlob(dataApi.saveProject(p), `${datasetBaseName()}.rders`);
+    setState({ dirty: false });
+    toast('Proje kaydedildi.', 'ok');
+  });
+}
+export function exportData(kind: 'csv' | 'sav') {
+  const ds = getState().dataset;
+  if (!ds) return;
+  guarded(() => {
+    if (kind === 'sav') {
+      const r = dataApi.exportSav(ds); downloadBlob(r.blob, `${datasetBaseName()}.sav`); r.warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
+    } else downloadBlob(dataApi.exportCsv(ds), `${datasetBaseName()}.csv`);
+  });
+}
+
+// ---------- Düzenleme ----------
+export function coerceCell(v: Variable, raw: string): { ok: true; value: CellValue } | { ok: false; error: string } {
+  const t = raw.trim();
+  if (t === '') return { ok: true, value: null };
+  if (v.type === 'string') return { ok: true, value: raw };
+  const n = Number(t.replace(',', '.'));
+  if (!Number.isFinite(n)) return { ok: false, error: `"${v.name}" sayısal bir değişken; "${t}" bir sayı değil.` };
+  return { ok: true, value: n };
+}
+
+export function editCell(row: number, col: number, raw: string): boolean {
+  const ds = getState().dataset;
+  if (!ds) return false;
+  const c = coerceCell(ds.variables[col], raw);
+  if (!c.ok) { toast(c.error, 'warn'); return false; }
+  if (ds.rows[row]?.[col] === c.value) return true;
+  const out = guarded(() => dataApi.setCell(ds, row, col, c.value));
+  if (out) commit(out);
+  return !!out;
+}
+export function addVariable(index?: number) {
+  const ds = getState().dataset; if (!ds) return;
+  const i = index ?? ds.variables.length;
+  const names = ds.variables.map((v) => v.name);
+  let k = ds.variables.length + 1; while (names.includes(`degisken${k}`)) k++;
+  const out = guarded(() => dataApi.insertVariable(ds, i, { name: `degisken${k}` }));
+  if (out) { commit(out); setState({ sel: { kind: 'col', col: i } }); }
+}
+export function addCase(index?: number) {
+  const ds = getState().dataset; if (!ds) return;
+  const i = index ?? ds.rows.length;
+  const out = guarded(() => dataApi.insertCase(ds, i));
+  if (out) { commit(out); setState({ sel: { kind: 'row', row: i } }); }
+}
+export function deleteSelection() {
+  const { dataset: ds, sel } = getState();
+  if (!ds || !sel) { toast('Silmek için bir satır numarası ya da sütun başlığı seçin.', 'info'); return; }
+  if (sel.kind === 'col') { const out = guarded(() => dataApi.deleteVariable(ds, sel.col)); if (out) { commit(out); setState({ sel: null }); } }
+  else if (sel.kind === 'row') { const out = guarded(() => dataApi.deleteCase(ds, sel.row)); if (out) { commit(out); setState({ sel: null }); } }
+  else toast('Hücre silinemez; satır numarasını ya da sütun başlığını seçin.', 'info');
+}
+export function updateVariable(col: number, patch: Partial<Variable>): string | null {
+  const ds = getState().dataset; if (!ds) return null;
+  try { commit(dataApi.updateVariable(ds, col, patch)); return null; } catch (e) { return errMsg(e); }
+}
+
+// ---------- Dönüştür / Veri ----------
+export function doCompute(target: string, expr: string, label?: string): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try { commit(dataApi.computeVariable(ds, target, expr, label)); return null; } catch (e) { return errMsg(e); }
+}
+export function validateCompute(expr: string, target: string): string | null {
+  const ds = getState().dataset; if (!ds) return null;
+  if (!expr.trim()) return null;
+  try { dataApi.computeVariable({ ...ds, rows: ds.rows.slice(0, 30) }, target || '__gecici', expr); return null; } catch (e) { return errMsg(e); }
+}
+export function doRecode(source: string, target: string | null, rules: RecodeRule[]): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try { commit(dataApi.recodeVariable(ds, source, target, rules)); return null; } catch (e) { return errMsg(e); }
+}
+export function doFilter(expr: string | null): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try {
+    if (expr === null) {
+      const i = ds.variables.findIndex((v) => v.name === FILTER_VAR);
+      if (i >= 0) commit(dataApi.deleteVariable(ds, i));
+      return null;
+    }
+    const r = dataApi.filterCases(ds, expr); commit(r.dataset); toast(r.note, 'ok', 7000); return null;
+  } catch (e) { return errMsg(e); }
+}
+export function doRandom(pct: number, seed?: number): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try { const r = dataApi.selectRandom(ds, pct, seed); commit(r.dataset); toast(r.note, 'ok', 7000); return null; } catch (e) { return errMsg(e); }
+}
+export function doSort(keys: SortKey[]): string | null {
+  const ds = getState().dataset; if (!ds) return 'Veri yok.';
+  try { commit(dataApi.sortCases(ds, keys)); return null; } catch (e) { return errMsg(e); }
+}
+
+// ---------- Analiz ----------
+let runToken = 0;
+function newItem(partial: Omit<OutputItem, 'id' | 'createdAt'>): OutputItem {
+  return { ...partial, id: `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, createdAt: new Date().toISOString() };
+}
+function pushOutput(item: OutputItem) {
+  setState((s) => {
+    // İlk çıktıda (kullanıcı panel boyutunu hiç değiştirmediyse) çıktıya daha çok yer aç: geniş tablolar 1366 px'te sığsın.
+    const first = s.outputs.length === 0 && !localStorage.getItem('rders-sizes') && s.sizes.left > 26;
+    return { outputs: [...s.outputs, item], selectedOutput: item.id, ...(first ? { sizes: { ...s.sizes, left: 24 } } : {}) };
+  });
+}
+const errResult = (analysis: string, title: string, e: RError): AnalysisResult => ({ analysis, title, blocks: [], error: e });
+
+export function previewCode(id: string, opts: AnalysisOptions): string {
+  const ds = getState().dataset;
+  if (!ds) return '';
+  try { return generateRunCode(id, opts, ds); } catch (e) { return `# Kod önizlemesi üretilemedi: ${errMsg(e)}`; }
+}
+
+export async function runAnalysis(id: string, opts: AnalysisOptions) {
+  const s = getState();
+  if (!s.dataset) return;
+  const title = catalog.analyses[id]?.title ?? id;
+  const my = ++runToken;
+  setState({ busy: { label: `${title} çalışıyor…` } });
+  const callCode = previewCode(id, opts);
+  try {
+    await ensureSynced();
+    const e = await getEngine();
+    const result = await e.runAnalysis(id, opts);
+    if (my !== runToken) return; // iptal edildi
+    if (result.saved?.columns?.length && !result.error) {
+      const ds = getState().dataset;
+      if (ds) { const out = guarded(() => dataApi.applySaved(ds, result.saved!)); if (out) commit(out); }
+    }
+    pushOutput(newItem({ analysisId: id, title: result.error ? title : (result.title || title), opts, callCode, result }));
+  } catch (e) {
+    if (my !== runToken) return;
+    pushOutput(newItem({ analysisId: id, title, opts, callCode, result: errResult(id, title, { code: 'ENGINE', message: errMsg(e), trMessage: 'Motor bir hata verdi.', fix: 'Sayfayı yenileyip tekrar deneyin.' }) }));
+  } finally { if (my === runToken) setState({ busy: null }); }
+}
+
+export async function runEditor(code?: string) {
+  const s = getState();
+  const src = (code ?? s.editorCode).trim();
+  if (!src) return;
+  if (s.busy) { toast('Önce çalışan işin bitmesini bekleyin ya da İptal edin.', 'info'); return; }
+  const my = ++runToken;
+  setState({ busy: { label: 'R kodu çalışıyor…' } });
+  try {
+    await ensureSynced();
+    const e = await getEngine();
+    const r = await e.run(src);
+    if (my !== runToken) return;
+    if (r.analysis) {
+      pushOutput(newItem({ analysisId: r.analysis.analysis, title: r.analysis.title, callCode: src, result: r.analysis }));
+      setState({ consoleOut: { text: r.stdout || 'Tamamlandı.' } });
+    } else if (r.error) {
+      setState({ consoleOut: { text: r.error.trMessage || r.error.message, error: true } });
+      pushOutput(newItem({ analysisId: 'console', title: 'R konsolu', callCode: src, result: errResult('console', 'R konsolu', r.error) }));
+    } else {
+      const text = [r.stdout, r.stderr].filter(Boolean).join('\n');
+      setState({ consoleOut: { text: text || '(çıktı yok)' } });
+      if (text.trim()) pushOutput(newItem({ analysisId: 'console', title: 'R konsolu', callCode: src, result: { analysis: 'console', title: 'R konsolu', blocks: [{ type: 'text', style: 'console', text }] } }));
+    }
+  } catch (e) {
+    setState({ consoleOut: { text: errMsg(e), error: true } });
+  } finally { if (my === runToken) setState({ busy: null }); }
+}
+
+export async function cancelRun() {
+  runToken++;
+  // Motor yeniden başlayana kadar "meşgul" kal: bu sırada gönderilen bir çalıştırma isteği kaybolup sonsuza dek beklerdi.
+  setState({ busy: { label: 'R motoru yeniden başlatılıyor…' } });
+  synced = null; // motor yeniden başlar: veri tekrar yüklenecek
+  try { await (await getEngine()).cancel(); toast('İşlem iptal edildi.', 'info'); }
+  catch (e) { toast(errMsg(e), 'error'); }
+  finally { setState({ busy: null }); }
+  scheduleSync();
+}
+
+export function pasteCode(code: string) {
+  setState((s) => ({ editorCode: s.editorCode.trim() ? `${s.editorCode.replace(/\s+$/, '')}\n\n${code}\n` : `${code}\n`, showCode: true }));
+  lsSet('rders-showcode', true);
+}
+
+// ---------- Çıktı ----------
+export function removeOutput(id: string) { setState((s) => ({ outputs: s.outputs.filter((o) => o.id !== id) })); }
+export function toggleOutputHidden(id: string) { setState((s) => ({ outputs: s.outputs.map((o) => (o.id === id ? { ...o, hidden: !o.hidden } : o)) })); }
+export function moveOutput(id: string, dir: -1 | 1) {
+  setState((s) => {
+    const i = s.outputs.findIndex((o) => o.id === id); const j = i + dir;
+    if (i < 0 || j < 0 || j >= s.outputs.length) return {};
+    const a = s.outputs.slice(); [a[i], a[j]] = [a[j], a[i]]; return { outputs: a };
+  });
+}
+export function clearOutputs() { setState({ outputs: [] }); }
+
+// ---------- Ayarlar ----------
+export function setTheme(t: 'system' | 'light' | 'dark') { setState({ theme: t }); lsSet('rders-theme-pref', t); applyTheme(); }
+export function setFont(f: 'small' | 'medium' | 'large') { setState({ font: f }); lsSet('rders-font', f); applyTheme(); }
+export function isDarkNow(): boolean {
+  const t = getState().theme;
+  return t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+export function applyTheme() {
+  document.documentElement.classList.toggle('dark', isDarkNow());
+  document.documentElement.dataset.font = getState().font;
+  try { localStorage.setItem('rders-theme', isDarkNow() ? 'dark' : 'light'); } catch { /* */ }
+}
+export function setShowCode(v: boolean) { setState({ showCode: v }); lsSet('rders-showcode', v); }
+export function setShowLabels(v: boolean) { setState({ showLabels: v }); lsSet('rders-labels', v); }
+export function setSizes(sz: { left: number; mid: number }) { setState({ sizes: sz }); lsSet('rders-sizes', sz); }
+export function saveMemory(id: string, m: { slots: Record<string, string[]>; opts: AnalysisOptions }) {
+  setState((s) => { const memory = { ...s.memory, [id]: m }; lsSet('rders-memory', memory); return { memory }; });
+}

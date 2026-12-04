@@ -1,0 +1,16 @@
+{"variables": {
+  "ders_calisma_saati": {"label": "Haftalık ders çalışma saati", "measure": "scale"},
+  "devamsizlik": {"label": "Devamsızlık (ders sayısı)", "measure": "scale"},
+  "onceki_not": {"label": "Önceki dönem not ortalaması", "measure": "scale"},
+  "final_notu": {"label": "Final notu (0-100)", "measure": "scale"},
+  "on_test": {"label": "Ön test puanı", "measure": "scale"},
+  "son_test": {"label": "Son test puanı", "measure": "scale"},
+  "takip": {"label": "İzleme testi puanı", "measure": "scale"},
+  "gecti": {"label": "Dersi geçti mi?", "measure": "nominal", "valueLabels": [{"value": 0, "label": "Kaldı"}, {"value": 1, "label": "Geçti"}]},
+  "memnuniyet": {"label": "Ders memnuniyeti", "measure": "ordinal", "valueLabels": [{"value": 1, "label": "Çok düşük"}, {"value": 2, "label": "Düşük"}, {"value": 3, "label": "Orta"}, {"value": 4, "label": "Yüksek"}, {"value": 5, "label": "Çok yüksek"}]},
+  "madde1": {"label": "Madde 1 (1 = Hiç katılmıyorum ... 5 = Tamamen katılıyorum)", "measure": "ordinal"},
+  "madde2": {"label": "Madde 2 (1 = Hiç katılmıyorum ... 5 = Tamamen katılıyorum)", "measure": "ordinal"},
+  "madde3": {"label": "Madde 3 (1 = Hiç katılmıyorum ... 5 = Tamamen katılıyorum)", "measure": "ordinal"},
+  "madde4": {"label": "Madde 4 (1 = Hiç katılmıyorum ... 5 = Tamamen katılıyorum)", "measure": "ordinal"},
+  "madde5": {"label": "Madde 5 (1 = Hiç katılmıyorum ... 5 = Tamamen katılıyorum)", "measure": "ordinal"}
+}}

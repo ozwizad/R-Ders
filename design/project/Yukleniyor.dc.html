@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>R yükleniyor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#174A87}
+</style>
+</helmet>
+<div style="width:720px;height:440px;box-sizing:border-box;background:#F4F5F7;font-family:Inter,system-ui,sans-serif;color:#1B1F24;display:flex;align-items:center;justify-content:center">
+<div style="width:440px;background:#FFFFFF;border:1px solid #DDE1E6;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:20px;font-weight:600;color:#1F5FAD">R-Ders</div>
+<div style="font-size:14px;line-height:1.5">Arayüz hazır. Veri yükleyip değişkenleri tanımlayabilirsin; R arka planda açılıyor.</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#5B636E"><span>R motoru indiriliyor (ilk açılış)</span><span>{{pct}}%</span></div>
+<div style="height:6px;background:#E4E7EB;border-radius:3px"><div style="height:6px;width:{{pctW}};background:#1F5FAD;border-radius:3px"></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+<div style="display:flex;gap:8px"><span style="color:#3F8A2E">✓</span>Arayüz yüklendi</div>
+<div style="display:flex;gap:8px"><span style="color:#1F5FAD">●</span>WebR 0.6 başlatılıyor</div>
+<div style="display:flex;gap:8px;color:#5B636E"><span>○</span>Analiz fonksiyonları (jsonlite)</div>
+</div>
+<div style="font-size:12px;color:#5B636E;border-top:1px solid #E4E7EB;padding-top:12px">Sonraki açılışlarda önbellekten gelir. Verin bilgisayarından çıkmaz.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ilerleme":{"editor":"range","min":0,"max":100,"step":1,"default":62,"unit":"%"},"$preview":{"width":720,"height":440}}'>
+class Component extends DCLogic {
+renderVals() { const p = this.props.ilerleme ?? 62; return { pct: p, pctW: p + '%' }; }
+}
+</script>
+</body>
+</html>

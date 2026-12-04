@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#3f5f8a"/>
+  <rect x="190" y="560" width="120" height="270" rx="18" fill="#a9c1df"/>
+  <rect x="352" y="450" width="120" height="380" rx="18" fill="#c9d9ed"/>
+  <rect x="514" y="640" width="120" height="190" rx="18" fill="#a9c1df"/>
+  <rect x="150" y="830" width="724" height="22" rx="11" fill="#e8eff8"/>
+  <text x="700" y="560" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="470" text-anchor="middle" fill="#ffffff">R</text>
+</svg>

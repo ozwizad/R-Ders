@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Doğrusal Regresyon diyaloğu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#174A87}
+</style>
+</helmet>
+<div style="width:920px;height:680px;box-sizing:border-box;background:#E9ECF0;padding:20px;font-family:Inter,system-ui,sans-serif;font-size:13px;color:#1B1F24">
+<div role="dialog" aria-label="Doğrusal Regresyon" style="background:#FFFFFF;border:1px solid #C9CFD6;border-radius:8px;height:100%;display:flex;flex-direction:column;overflow:hidden">
+
+<div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #DDE1E6">
+<span style="font-weight:600;font-size:14px">Doğrusal Regresyon</span>
+<div style="flex:1"></div>
+<button aria-label="Kapat" style="border:0;background:none;width:32px;height:32px;border-radius:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B1F24" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<div style="flex:1;display:flex;gap:16px;padding:16px;min-height:0">
+
+<!-- Değişken listesi -->
+<div style="width:220px;display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:500;color:#3A414A">Değişkenler</span>
+<div style="flex:1;border:1px solid #C9CFD6;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{pool}}" as="v" hint-placeholder-count="5">
+<button onClick="{{v.pick}}" style="text-align:left;border:0;border-radius:4px;padding:7px 8px;font:inherit;background:{{v.bg}};color:#1B1F24;display:flex;gap:8px;align-items:center"><span style="color:#5B636E;width:12px">{{v.icon}}</span>{{v.name}}</button>
+</sc-for>
+</div>
+<span style="color:#5B636E;font-size:12px">Çift tıkla veya sürükle · ◢ ölçek ● nominal</span>
+</div>
+
+<!-- Hedef kutular -->
+<div style="width:250px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:8px;align-items:flex-start">
+<button aria-label="Bağımlı değişkene taşı" onClick="{{toDv}}" style="margin-top:22px;width:32px;height:32px;border:1px solid #C9CFD6;background:#FFFFFF;border-radius:4px;font:inherit;color:#1F5FAD">→</button>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:500;color:#3A414A">Bağımlı Değişken</span>
+<div style="border:1px solid #C9CFD6;border-radius:6px;min-height:36px;padding:4px;display:flex;align-items:center">
+<sc-if value="{{hasDv}}" hint-placeholder-val="{{ true }}"><button onClick="{{clearDv}}" style="border:0;background:#E8EFF8;border-radius:4px;padding:6px 8px;font:inherit;color:#1F5FAD;width:100%;text-align:left">◢ {{dv}}</button></sc-if>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:8px;align-items:flex-start;flex:1">
+<button aria-label="Bağımsız değişkenlere taşı" onClick="{{toIv}}" style="margin-top:22px;width:32px;height:32px;border:1px solid #C9CFD6;background:#FFFFFF;border-radius:4px;font:inherit;color:#1F5FAD">→</button>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;height:100%">
+<span style="font-weight:500;color:#3A414A">Bağımsız Değişkenler</span>
+<div style="flex:1;border:1px solid #C9CFD6;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{ivList}}" as="v" hint-placeholder-count="2">
+<button onClick="{{v.remove}}" style="border:0;background:#E8EFF8;border-radius:4px;padding:6px 8px;font:inherit;color:#1F5FAD;text-align:left">{{v.icon}} {{v.name}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+<sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div style="background:#FDF1E8;color:#8A3A0B;border-radius:6px;padding:8px 10px;font-size:12px">⚠ {{warn}}</div></sc-if>
+</div>
+
+<!-- Seçenekler (akordeon) -->
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+<span style="font-weight:500;color:#3A414A">Seçenekler</span>
+<div style="border:1px solid #DDE1E6;border-radius:6px">
+<div style="padding:8px 10px;font-weight:500;border-bottom:1px solid #DDE1E6">▾ İstatistikler</div>
+<div style="padding:8px 10px;display:flex;flex-direction:column;gap:6px">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked="{{ci}}" onChange="{{toggleCi}}"> Güven aralıkları (%95)</label>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Standardize katsayılar (β)</label>
+</div>
+<div style="padding:8px 10px;font-weight:500;border-top:1px solid #DDE1E6;border-bottom:1px solid #DDE1E6">▾ Varsayım Kontrolleri</div>
+<div style="padding:8px 10px;display:flex;flex-direction:column;gap:6px">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked="{{asm}}" onChange="{{toggleAsm}}"> Normallik, VIF, Breusch-Pagan, Durbin-Watson</label>
+</div>
+<div style="padding:8px 10px;font-weight:500;border-top:1px solid #DDE1E6">▸ Grafikler</div>
+</div>
+<span style="font-weight:500;color:#3A414A;margin-top:6px">Kod önizlemesi <span style="font-weight:400;color:#5B636E">(canlı, R çalışmaz)</span></span>
+<pre style="flex:1;margin:0;background:#FBFBFC;border:1px solid #DDE1E6;border-radius:6px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;color:#1B1F24;overflow:auto">{{code}}</pre>
+</div>
+</div>
+
+<div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid #DDE1E6;background:#F7F8FA">
+<button style="border:1px solid #C9CFD6;background:#FFFFFF;font:inherit;padding:8px 14px;border-radius:4px;color:#1B1F24">Sıfırla</button>
+<div style="flex:1"></div>
+<button style="border:1px solid #C9CFD6;background:#FFFFFF;font:inherit;padding:8px 14px;border-radius:4px;color:#1B1F24">İptal</button>
+<button style="border:1px solid #1F5FAD;background:#FFFFFF;font:inherit;padding:8px 14px;border-radius:4px;color:#1F5FAD">Kodu Yapıştır</button>
+<button style="border:0;background:#1F5FAD;font:inherit;font-weight:500;padding:8px 18px;border-radius:4px;color:#FFFFFF">Tamam</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":920,"height":680}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 'onceki_not', dv: 'final_notu', ivs: ['ders_calisma_saati','devamsizlik'], ci: true, asm: true, warn: '' }; }
+  renderVals() {
+    const all = [['ders_calisma_saati','◢'],['devamsizlik','◢'],['onceki_not','◢'],['final_notu','◢'],['cinsiyet','●'],['bolum','●']];
+    const icon = {}; all.forEach(a => icon[a[0]] = a[1]);
+    const s = this.state;
+    const used = [s.dv].concat(s.ivs);
+    const pool = all.filter(a => used.indexOf(a[0]) < 0).map(a => ({ name: a[0], icon: a[1], bg: s.sel === a[0] ? '#DCE7F5' : 'transparent', pick: () => this.setState({ sel: a[0] }) }));
+    const ivList = s.ivs.map(n => ({ name: n, icon: icon[n], remove: () => this.setState({ ivs: s.ivs.filter(x => x !== n) }) }));
+    const free = s.sel && used.indexOf(s.sel) < 0;
+    const toDv = () => { if (!free) return; if (icon[s.sel] === '●') { this.setState({ warn: s.sel + ' nominal bir değişken; bağımlı değişken ölçek olmalı. Kategorik sonuç için Lojistik Regresyon kullanın.' }); return; } this.setState({ dv: s.sel, sel: '', warn: '' }); };
+    const toIv = () => { if (!free) return; this.setState({ ivs: s.ivs.concat([s.sel]), sel: '', warn: '' }); };
+    const ivTxt = s.ivs.length ? 'c(' + s.ivs.map(n => '"' + n + '"').join(', ') + ')' : 'c()';
+    const code = '# Doğrusal regresyon\n# Bağımlı: ' + (s.dv || '—') + '\n# Bağımsız: ' + (s.ivs.join(', ') || '—') + '\nsonuc <- rders_linreg(veri,\n  dv = "' + (s.dv || '') + '",\n  ivs = ' + ivTxt + ',\n  assumptions = ' + (s.asm ? 'TRUE' : 'FALSE') + ', ci = ' + (s.ci ? 'TRUE' : 'FALSE') + ')\n\n# Düz R karşılığı:\n# model <- lm(' + (s.dv || 'y') + ' ~ ' + (s.ivs.join(' + ') || '1') + ', data = veri)\n# summary(model)';
+    return { pool, ivList, dv: s.dv, hasDv: !!s.dv, clearDv: () => this.setState({ dv: '' }), toDv, toIv, warn: s.warn, ci: s.ci, asm: s.asm, toggleCi: () => this.setState({ ci: !s.ci }), toggleAsm: () => this.setState({ asm: !s.asm }), code };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* K26: kırık beyaz / yumuşak koyu tema. Değerler lib/tokens.ts ile aynı (test doğrular). */
+:root {
+  --bg: #F6F4EF;
+  --panel: #FBFAF7;
+  --panel2: #EFECE4;
+  --border: #D6D1C4;
+  --fg: #22262B;
+  --muted: #5A616A;
+  --accent: #2B5A96;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E1E9F3;
+  --ok: #2A6A3C;
+  --warn: #8A5300;
+  --danger: #A3302A;
+  --ok-soft: #E4EFE4;
+  --warn-soft: #F4EAD3;
+  --danger-soft: #F5E2DF;
+  --row-alt: #F3F0E9;
+  --sel: #D8E4F2;
+}
+:root.dark {
+  --bg: #1E2124;
+  --panel: #25282C;
+  --panel2: #2D3135;
+  --border: #3E4349;
+  --fg: #E3E1DC;
+  --muted: #A3A8AE;
+  --accent: #8DB4E8;
+  --accent-fg: #14181D;
+  --accent-soft: #2B3745;
+  --ok: #7DC595;
+  --warn: #E0B060;
+  --danger: #F09A92;
+  --ok-soft: #243229;
+  --warn-soft: #3A3223;
+  --danger-soft: #3D2A28;
+  --row-alt: #292D31;
+  --sel: #33465C;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel-2);
+  --color-line: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accentfg: var(--accent-fg);
+  --color-accentsoft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-oksoft: var(--ok-soft);
+  --color-warnsoft: var(--warn-soft);
+  --color-dangersoft: var(--danger-soft);
+  --color-rowalt: var(--row-alt);
+  --color-sel: var(--sel);
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --font-apa: "Times New Roman", Times, "Liberation Serif", serif;
+}
+
+:root { color-scheme: light; font-size: 16px; }
+:root.dark { color-scheme: dark; }
+:root[data-font="small"] { font-size: 14px; }
+:root[data-font="large"] { font-size: 18px; }
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+@layer base {
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+}
+
+/* Odak halkası her zaman görünür */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 3px; }
+
+/* Tek animasyon: 120 ms solma; azaltılmış harekette yok */
+@keyframes rders-fade { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: rders-fade 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } * { transition: none !important; } }
+
+/* Kaydırma çubukları sakin */
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---------- APA tablosu ---------- */
+.apa-wrap { font-family: var(--font-apa); color: var(--fg); }
+.apa-table { border-collapse: collapse; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--fg); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.apa-table th, .apa-table td { padding: 0.15rem 0.6rem; font-weight: normal; vertical-align: baseline; white-space: nowrap; }
+.apa-table thead tr:last-child th { border-bottom: 1px solid var(--fg); }
+.apa-table th.grp { text-align: center; }
+.apa-table th.grp.has-label { border-bottom: 1px solid var(--fg); }
+.apa-table td.num, .apa-table th.num { text-align: right; }
+.apa-table td.txt, .apa-table th.txt { text-align: left; }
+.apa-table td.grpcell { vertical-align: top; }
+
+/* ---------- Yazdırma / PDF ---------- */
+@media print {
+  :root, :root.dark {
+    --bg: #fff; --panel: #fff; --panel-2: #f2f2f2; --border: #bbb; --fg: #000; --muted: #333; --accent: #1f3f6e;
+    --accent-soft: #eee; --ok: #1d5a2b; --warn: #6b4000; --danger: #8a1f1a; --ok-soft: #fff; --warn-soft: #fff; --danger-soft: #fff;
+    --row-alt: #fff; --sel: #eee;
+  }
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff; }
+  body { font-size: 12pt; }
+  .no-print, .app-menubar, .app-statusbar, .panel-data, .panel-code, .splitter, .output-outline, .output-toolbar, .item-actions, .block-actions, [role="dialog"], .toast-host { display: none !important; }
+  .app-shell, .app-panels, .panel-output, .output-body, .output-scroll { display: block !important; height: auto !important; overflow: visible !important; width: auto !important; position: static !important; }
+  .output-item { break-before: page; border: 0 !important; box-shadow: none !important; }
+  .output-item:first-of-type { break-before: auto; }
+  .output-block { break-inside: avoid; }
+  .output-item.is-hidden { display: none !important; }
+  .code-disclosure { display: none !important; }
+}
