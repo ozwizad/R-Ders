@@ -7,7 +7,7 @@ import { IconCode, IconMoon, IconSun } from './components/Icons';
 import { Button } from './components/Button';
 import { Welcome } from './features/Welcome';
 import { FILTER_VAR } from './lib/ext';
-import { applyTheme, cancelRun, doFilter, doSplit, doWeight, getEngine, isDarkNow, openFile, redo, runEditor, saveProject, setFont, setShowCode, setShowLabels, setSizes, setTheme, undo, toast } from './state/actions';
+import { applyTheme, cancelRun, doFilter, doSplit, doWeight, getEngine, isDarkNow, openFile, redo, runEditor, saveProject, setFont, setOutputStyle, setShowCode, setShowLabels, setSizes, setTheme, undo, toast } from './state/actions';
 import { getState, setState, useStore } from './state/store';
 
 // Ağır ve ilk açılışta gerekmeyen bölümler ayrı parçalarda, ihtiyaç olunca yüklenir.
@@ -128,6 +128,8 @@ export default function App() {
   const sizes = useStore((s) => s.sizes);
   const dataTab = useStore((s) => s.dataTab); // Değişken Görünümü'nde Etiket/Ölçü sütunları görünsün diye panel geçici genişler
   const dirty = useStore((s) => s.dirty);
+  const savedAt = useStore((s) => s.savedAt);
+  const outputStyle = useStore((s) => s.outputStyle);
   const wrap = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -181,8 +183,12 @@ export default function App() {
         <label className="flex items-center gap-1 text-xs text-muted">Yazı
           <select aria-label="Yazı boyutu" value={font} onChange={(e) => setFont(e.target.value as 'small' | 'medium' | 'large')} className="rounded border border-line bg-panel px-1 py-1 text-sm text-fg">
             <option value="small">Küçük</option><option value="medium">Orta</option><option value="large">Büyük</option></select></label>
+        <label className="flex items-center gap-1 text-xs text-muted">Çıktı stili
+          <select aria-label="Çıktı stili" value={outputStyle} onChange={(e) => setOutputStyle(e.target.value === 'apa' ? 'apa' : 'spss')} className="rounded border border-line bg-panel px-1 py-1 text-sm text-fg">
+            <option value="spss">SPSS</option><option value="apa">APA</option></select></label>
         <button type="button" aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} title={dark ? 'Açık tema' : 'Koyu tema'} onClick={() => setTheme(dark ? 'light' : 'dark')}
           className="grid h-8 w-8 place-items-center rounded-md border border-line bg-panel hover:bg-panel2">{dark ? <IconSun /> : <IconMoon />}</button>
+        {savedAt !== null && !dirty && <span className="text-xs text-muted" role="status" data-testid="saved-chip">Kaydedildi ✓</span>}
         <StatusChip />
       </header>
       <main ref={wrap} className="app-panels flex min-h-0 flex-1">

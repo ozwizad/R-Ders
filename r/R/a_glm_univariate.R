@@ -100,7 +100,7 @@ rders_glm_univariate <- function(data, opts = list()) {
         rows <- list(list(src = "Ortalamaya dayalı", f = l1$F, df1 = l1$df1, df2 = l1$df2, p = l1$p), list(src = "Medyana dayalı", f = l2$F, df1 = l2$df1, df2 = l2$df2, p = l2$p),
                      list(src = "Medyana dayalı ve düzeltilmiş sd ile", f = l2$F, df1 = l2$df1, df2 = l2$df2adj, p = l2$padj), list(src = "Budanmış ortalamaya dayalı", f = l3$F, df1 = l3$df1, df2 = l3$df2, p = l3$p))
         .a_table(ctx, "glm_levene", "Hata Varyanslarının Eşitliği için Levene Testi (a)", rows,
-          list(.a_c("src", "", "text"), .a_c("f", "Levene istatistiği", "number", 3, italic = TRUE), .a_c("df1", "sd1", "integer"), .a_c("df2", "sd2", "number", 3), .a_c("p", "p", "pvalue", bounded = TRUE)),
+          list(.a_c("src", "", "text"), .a_c("f", "Levene istatistiği", "number", 3, italic = TRUE), .a_c("df1", "sd1", "integer"), .a_c("df2", "sd2", "number", 3), .a_c("p", "Sig.", "pvalue", bounded = TRUE)),
           footnotes = c("Bağımlı değişkenin hata varyansının gruplar arasında eşit olduğu boş hipotezini sınar.", paste0("a. Tasarım: Kesişim + ", paste(vapply(tl, disp, ""), collapse = " + "))))
         items[[1]] <- .a_item("Hata varyanslarının eşitliği (Levene)", l1$F, l1$p, l1$p >= .05, if (l1$p >= .05) "Varyanslar homojen varsayılabilir." else "Varyanslar homojen değil; sonuçları temkinli yorumlayın (daha dengeli gruplar ya da dönüşüm düşünün).")
       }
@@ -135,7 +135,7 @@ rders_glm_univariate <- function(data, opts = list()) {
                                           peta = ssA[t + 1L] / (ssA[t + 1L] + r$D * r$dfD), `_group` = srcn[t + 1L])
         rows[[length(rows) + 1L]] <- list(src = srcn[t + 1L], kind = sprintf("Hata (%s)", lt), ss = r$D * r$dfD, df = r$dfD, ms = r$D, f = NA_real_, p = NA_real_, peta = NA_real_, `_group` = srcn[t + 1L]) }
       cols <- list(.a_c("src", "Kaynak", "text"), .a_c("kind", "", "text"), .a_c("ss", "Tip III kareler toplamı", "number", 3), .a_c("df", "sd", "number", 3), .a_c("ms", "Kareler ortalaması", "number", 3),
-                   .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "p", "pvalue", bounded = TRUE))
+                   .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "Sig.", "pvalue", bounded = TRUE))
       if (do_eff) cols <- c(cols, list(.a_c("peta", "Kısmi eta kare", "number", 3, bounded = TRUE)))
       .a_table(ctx, "glm_tests", paste0("Denekler Arası Etkilerin Testleri (bağımlı değişken: ", dv, ")"), rows, cols,
                footnotes = c(sprintf("%s. %s", lett, exprs), "Her etki, beklenen kareler ortalamasına uygun hata terimiyle sınanır; birleşik hata teriminde serbestlik derecesi Satterthwaite yaklaşımıyla (kesirli) hesaplanır."))
@@ -155,7 +155,7 @@ rders_glm_univariate <- function(data, opts = list()) {
     for (t in seq_len(nterm)) rows[[length(rows) + 1L]] <- mk(disp(tl[t]), ss[t], dft[t], ms[t], Fv[t], pv[t], peta[t])
     rows <- c(rows, list(mk("Hata", sse, dfe, mse, NA_real_, NA_real_, NA_real_), mk("Toplam", sum(y^2), N, NA_real_, NA_real_, NA_real_, NA_real_, TRUE), mk("Düzeltilmiş toplam", sstc, N - 1, NA_real_, NA_real_, NA_real_, NA_real_, TRUE)))
     cols <- list(.a_c("src", "Kaynak", "text"), .a_c("ss", paste0("Tip ", tname, " kareler toplamı"), "number", 3), .a_c("df", "sd", "integer"), .a_c("ms", "Kareler ortalaması", "number", 3),
-                 .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "p", "pvalue", bounded = TRUE))
+                 .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "Sig.", "pvalue", bounded = TRUE))
     if (do_eff) cols <- c(cols, list(.a_c("peta", "Kısmi eta kare", "number", 3, bounded = TRUE)))
     .a_table(ctx, "glm_tests", paste0("Denekler Arası Etkilerin Testleri (bağımlı değişken: ", dv, ")"), rows, cols,
              footnotes = c(sprintf("a. R kare = %s (Düzeltilmiş R kare = %s)", .a_fmtb(r2, 3), .a_fmtb(adj, 3)),
@@ -182,7 +182,7 @@ rders_glm_univariate <- function(data, opts = list()) {
       for (tm in terms_f[!vapply(strsplit(terms_f, ":"), function(v) any(v %in% fn[isr]), TRUE)]) { fv_ <- strsplit(tm, ":")[[1]]; e <- emm(fv_); names(e)[length(fv_) + 1:4] <- c("mean", "se", "lo", "hi")
         rows <- lapply(seq_len(nrow(e)), function(r) c(setNames(as.list(vapply(fv_, function(f) as.character(e[[f]][r]), "")), paste0("l", seq_along(fv_))), list(mean = e$mean[r], se = e$se[r], lo = e$lo[r], hi = e$hi[r])))
         .a_table(ctx, paste0("glm_emm_", gsub(":", "_", tm)), paste0("Kestirilmiş Marjinal Ortalamalar: ", disp(tm)), rows,
-          c(lapply(seq_along(fv_), function(i) .a_c(paste0("l", i), fs[as.integer(substring(fv_[i], 2))], "text")), list(.a_c("mean", "Ortalama", "number", 3), .a_c("se", "Std. hata", "number", 3), .a_c("lo", "%95 GA alt", "number", 3), .a_c("hi", "%95 GA üst", "number", 3))),
+          c(lapply(seq_along(fv_), function(i) .a_c(paste0("l", i), fs[as.integer(substring(fv_[i], 2))], "text")), list(.a_c("mean", "Ortalama", "number", 3), .a_c("se", "Std. Hata", "number", 3), .a_c("lo", "%95 GA alt", "number", 3), .a_c("hi", "%95 GA üst", "number", 3))),
           footnotes = c(paste0("Bağımlı değişken: ", dv), if (nc) paste0("Modelde yer alan ortak değişkenler şu değerlerde değerlendirilmiştir: ", paste(sprintf("%s = %s", cv, .a_fmt(cmeans, 3)), collapse = ", "))))
       }
     }
@@ -195,7 +195,7 @@ rders_glm_univariate <- function(data, opts = list()) {
         pr <- 2 * stats::pt(-abs(dif / se), dfe); pa <- switch(emc, lsd = pr, bonferroni = min(1, pr * mp), sidak = 1 - (1 - pr)^mp)
         prow[[length(prow) + 1L]] <- list(i = lev[a], j = lev[b2], diff = .a_cell(dif, if (pa < .05) "*" else ""), se = se, p = pa, lo = dif - tcc * se, hi = dif + tcc * se, `_group` = fs[i]) }
       .a_table(ctx, paste0("glm_pair_f", i), paste0("İkili Karşılaştırmalar (kestirilmiş marjinal ortalamalara dayalı): ", fs[i]), prow,
-        list(.a_c("i", "(I)", "text"), .a_c("j", "(J)", "text"), .a_c("diff", "Ortalama farkı (I−J)", "number", 3), .a_c("se", "Std. hata", "number", 3), .a_c("p", "p (b)", "pvalue", bounded = TRUE), .a_c("lo", "Alt sınır (b)", "number", 3), .a_c("hi", "Üst sınır (b)", "number", 3)),
+        list(.a_c("i", "(I)", "text"), .a_c("j", "(J)", "text"), .a_c("diff", "Ortalama Fark (I-J)", "number", 3), .a_c("se", "Std. Hata", "number", 3), .a_c("p", "Sig. (b)", "pvalue", bounded = TRUE), .a_c("lo", "Alt sınır (b)", "number", 3), .a_c("hi", "Üst sınır (b)", "number", 3)),
         groups = list(.a_gm("", 5), .a_gm("Fark için %95 GA (b)", 2)),
         footnotes = c("*. Ortalama farkı .05 düzeyinde anlamlıdır.", paste0("b. Çoklu karşılaştırma düzeltmesi: ", c(lsd = "En küçük anlamlı fark (düzeltmesiz)", bonferroni = "Bonferroni", sidak = "Šidák")[[emc]], "."),
                       "Farklar ve standart hatalar, modelin kestirilmiş marjinal ortalamalarından (L·β kontrastları) hesaplanmıştır; eksik hücreli (BIBD) tasarımlarda düzeltilmiş ortalamaları kullanır."))

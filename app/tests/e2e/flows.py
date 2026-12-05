@@ -321,8 +321,9 @@ def f_export_docx_html_print(pw):
     if not any(len(t.rows) > 1 for t in doc.tables):
         pr.append('docx tabloları boş')
     txt = '\n'.join(p.text for p in doc.paragraphs)
-    if 'Tablo 1' not in txt:
-        pr.append('docx’te Tablo 1 başlığı yok')
+    # Varsayılan çıktı stili SPSS: tablo başlığı numarasız (kalın, ortalı); "Tablo n" yalnızca APA stilinde.
+    if 'Tablo 1' in txt:
+        pr.append('docx SPSS stilinde "Tablo 1" numarası içeriyor')
     z = zipfile.ZipFile(f)
     if not any(n.startswith('word/media/') for n in z.namelist()):
         pr.append('docx’te grafik görseli yok')

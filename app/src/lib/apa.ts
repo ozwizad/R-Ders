@@ -66,6 +66,18 @@ const DF_LABEL = /^(sd|df|sd ?[12]|df ?[12]|serbestlik derecesi)$/i;
 const ITALIC = new Set(['M', 'SD', 'SS', 'SE', 'SH', 'Ort.', 't', 'F', 'p', 'r', 'R', 'R²', 'Düz. R²', 'N', 'n', 'B', 'd', 'g', 'U', 'W', 'H', 'Z', 'z', 'χ²', 'Q', 'α', 'V', 'rs', 'W']);
 export function isItalicSymbol(label: string): boolean { return ITALIC.has(label.trim()); }
 
+export type OutputStyle = 'spss' | 'apa';
+export const OUTPUT_STYLES: readonly OutputStyle[] = ['spss', 'apa'];
+export function asOutputStyle(v: unknown): OutputStyle { return v === 'apa' ? 'apa' : 'spss'; }
+
+/** Uzun tablo: bu satır sayısını aşarsa ekranda ilk PREVIEW satır gösterilir (dışa aktarma her zaman tam). */
+export const LONG_TABLE_ROWS = 30;
+export const LONG_TABLE_PREVIEW = 20;
+export function isLongTable(totalRows: number): boolean { return totalRows > LONG_TABLE_ROWS; }
+export function visibleRowCount(totalRows: number, expanded: boolean): number {
+  return isLongTable(totalRows) && !expanded ? Math.min(LONG_TABLE_PREVIEW, totalRows) : totalRows;
+}
+
 export interface ModelHeader { label: string; italic: boolean; align: 'left' | 'right' }
 export interface ModelCell { text: string; sup?: string; bold: boolean; align: 'left' | 'right'; /** grup hücresi için satır birleştirme */ rowSpan?: number; skip?: boolean; indent: number }
 export interface ModelRow { cells: ModelCell[] }
@@ -78,6 +90,8 @@ export interface TableModel {
   footnotes: string[];
   note?: string;
   hasGroupCol: boolean;
+  /** Sol baştaki satır etiketi (stub) sütunu sayısı: gölgeli ve yatay kaydırmada yapışkan (0-2). */
+  stubCols: number;
 }
 
 /** _group değerini tekrar eden metin sütunlarını (ör. değişken adı hem grup hücresinde hem
@@ -113,6 +127,24 @@ export function dropRedundantGroupColumns(t: TableBlock): TableBlock {
     columnGroups = out;
   }
   return { ...t, columns, columnGroups };
+}
+
+/** Baştaki metin (sola dayalı) sütunlar stub sayılır; en çok 2, en az bir veri sütunu kalır. */
+export function stubColumnCount(headers: ModelHeader[], hasGroup: boolean): number {
+  let n = 0;
+  while (n < Math.min(2, headers.length - 1) && headers[n].align === 'left') n++;
+  return hasGroup ? Math.max(n, 1) : n;
+}
+
+/** p sütununda gösterilecek "< .001" olan bir hücre var mı (SPSS ".000" ipucu için). */
+export function hasTinyP(t: TableBlock): boolean {
+  return t.rows.some((r) => t.columns.some((c) => {
+    const ty = r._type === 'pvalue' ? 'pvalue' : c.type;
+    if (ty !== 'pvalue') return false;
+    const raw = r[c.key] as Cell | undefined;
+    const v = isFlagged(raw) ? raw.v : raw;
+    return typeof v === 'number' && Number.isFinite(v) && v < 0.001;
+  }));
 }
 
 /** Tablo bloğu -> APA tablo modeli (ekran, panoya kopyalama, Word, HTML aynı modeli kullanır). */
@@ -152,6 +184,7 @@ export function buildTableModel(t0: TableBlock, number?: number): TableModel {
   const model: TableModel = {
     number, title: t.title, headers, rows,
     footnotes: t.footnotes ?? [], note: t.note, hasGroupCol: hasGroup,
+    stubCols: stubColumnCount(headers, hasGroup),
   };
   if (t.columnGroups?.length) {
     // span: en az 1, toplam sütun sayısını (başlık sayısını) aşmaz
@@ -224,4 +257,42 @@ export function safeFileName(name: string, fallback = 'dosya'): string {
     .replace(/[. ]+$/, '')
     .slice(0, 80);
   return cleaned || fallback;
+}
+
+/** Word için sütun içerik genişliği tahmini (karakter): başlık ve en uzun hücre; birleşik (colspan) başlıklar dışarıda. */
+export function columnChars(m: TableModel): number[] {
+  const n = m.headers.length;
+  const w = m.headers.map((h) => h.label.length);
+  for (const r of m.rows) {
+    let ci = 0;
+    for (const c of r.cells) {
+      if (c.skip) { ci++; continue; }
+      const len = c.text.length + (c.sup?.length ?? 0) + c.indent * 2;
+      if (ci < n) w[ci] = Math.max(w[ci], len);
+      ci++;
+    }
+  }
+  return w.map((x) => Math.max(2, Math.min(60, x)));
+}
+
+export interface WordTableLayout { fontPt: number; landscape: boolean; widthPt: number; colPt: number[] }
+const PORTRAIT_PT = 451;  // A4, 1 inç kenar boşlukları
+const LANDSCAPE_PT = 698;
+/** Word tablo yerleşimi: yazı boyutu adaylarından sığan ilki; hiçbiri dikeyde sığmazsa yatay bölüm. */
+export function wordTableLayout(m: TableModel, sizes: number[]): WordTableLayout {
+  const chars = columnChars(m);
+  const natural = (pt: number) => chars.map((c) => c * pt * 0.52 + 14);
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const smallest = sizes[sizes.length - 1];
+  for (const landscape of [false, true]) {
+    const avail = landscape ? LANDSCAPE_PT : PORTRAIT_PT;
+    for (const pt of sizes) {
+      const cols = natural(pt);
+      if (sum(cols) <= avail) return { fontPt: pt, landscape, widthPt: sum(cols), colPt: cols };
+    }
+  }
+  const avail = LANDSCAPE_PT;
+  const cols = natural(smallest);
+  const k = avail / sum(cols);
+  return { fontPt: smallest, landscape: true, widthPt: avail, colPt: cols.map((c) => c * k) };
 }

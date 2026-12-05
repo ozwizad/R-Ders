@@ -41,16 +41,17 @@ export interface TableBlock {
 export type PlotKind = 'histogram' | 'bar' | 'pie' | 'box' | 'scatter' | 'line' | 'qq' | 'scree' | 'errorbar' | 'xy' | 'acf' | 'dendrogram' | 'scattermatrix';
 
 export interface HistogramData { breaks: number[]; counts: number[]; normal?: { x: number[]; y: number[] } | null; mean?: number; sd?: number; n?: number }
-export interface BarData { categories: string[]; series: { name: string; values: (number | null)[]; lower?: (number | null)[]; upper?: (number | null)[] }[] }
+export interface BarData { legendTitle?: string; categories: string[]; series: { name: string; values: (number | null)[]; lower?: (number | null)[]; upper?: (number | null)[] }[] }
 export interface PieData { categories: string[]; values: number[] }
 export interface BoxData { groups: { name: string; min: number; q1: number; median: number; q3: number; max: number; outliers: { value: number; row: number; extreme?: boolean }[] }[] }
-export interface ScatterData { series: { name: string; x: number[]; y: number[] }[]; fit?: { x: number[]; y: number[]; label?: string } | null }
-export interface LineData { categories: string[]; series: { name: string; values: (number | null)[] }[] }
+export interface ScatterData { legendTitle?: string; series: { name: string; x: number[]; y: number[] }[]; fit?: { x: number[]; y: number[]; label?: string } | null }
+export interface LineData { legendTitle?: string; categories: string[]; series: { name: string; values: (number | null)[] }[] }
 export interface QQData { theoretical: number[]; sample: number[]; line?: { x: number[]; y: number[] } }
 export interface ScreeData { x: number[]; y: number[] }
-export interface ErrorBarData { categories: string[]; series: { name: string; mean: (number | null)[]; lower: (number | null)[]; upper: (number | null)[] }[]; note?: string }
-export interface XYSeries { name: string; x: (number | null)[]; y: (number | null)[]; mode?: 'line' | 'step' | 'points' | 'linepoints'; dash?: boolean; censor?: { x: number[]; y: number[] } }
-export interface XYData { series: XYSeries[]; hlines?: { y: number; label?: string; dash?: boolean }[]; vlines?: { x: number; label?: string }[]; xCategories?: string[] }
+export interface ErrorBarData { legendTitle?: string; categories: string[]; series: { name: string; mean: (number | null)[]; lower: (number | null)[]; upper: (number | null)[] }[]; note?: string }
+export interface XYSeries { name: string; x: (number | null)[]; y: (number | null)[]; mode?: 'line' | 'step' | 'points' | 'linepoints'; dash?: boolean; thin?: boolean; censor?: { x: number[]; y: number[] } }
+export interface XYBand { name: string; x: (number | null)[]; lower: (number | null)[]; upper: (number | null)[] }
+export interface XYData { series: XYSeries[]; bands?: XYBand[]; hlines?: { y: number; label?: string; dash?: boolean }[]; vlines?: { x: number; label?: string }[]; xCategories?: string[] }
 export interface ACFData { lags: number[]; values: (number | null)[]; bound?: number | null }
 export interface DendrogramData { labels: string[]; merge: [number, number][]; height: number[]; order: number[] }
 export interface ScatterMatrixData { vars: string[]; data: (number | null)[][] }

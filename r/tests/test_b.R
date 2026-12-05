@@ -15,7 +15,10 @@ check <- function(cond, label) {
 near <- function(a, b, tol = 1e-8) { a <- as.numeric(unlist(a)); b <- as.numeric(unlist(b)); length(a) == length(b) && all(is.finite(a)) && max(abs(a - b)) < tol }
 J <- function(js) jsonlite::fromJSON(js, simplifyVector = FALSE)
 run <- function(id, data, opts) J(rders_run(id, data, opts))
-blk <- function(o, id) { b <- Filter(function(b) identical(b$id, id), o$blocks); if (length(b)) b[[1]] else NULL }
+unvert <- function(b) { if (is.null(b) || !length(b$rows) || is.null(b$rows[[1]]$statKey)) return(b)   # SPSS dikey tablo -> değişken başına satır
+  nv <- length(b$columns) - 1L
+  b$rows <- lapply(seq_len(nv), function(j) { r <- list(v = b$columns[[j + 1L]]$label); for (rr in b$rows) { x <- rr[[paste0("v", j)]]; if (is.list(x)) x <- x$v; if (!is.null(x)) r[[rr$statKey]] <- x }; r }); b }
+blk <- function(o, id) { b <- Filter(function(b) identical(b$id, id), o$blocks); if (length(b)) unvert(b[[1]]) else NULL }
 col <- function(tb, key) vapply(tb$rows, function(r) { v <- r[[key]]; if (is.null(v)) NA_real_ else as.numeric(v) }, 0)
 txt <- function(o, style) { b <- Filter(function(b) identical(b$type, "text") && identical(b$style, style), o$blocks); if (length(b)) b[[1]]$text else "" }
 nplots <- function(o) sum(vapply(o$blocks, function(b) identical(b$type, "plot"), TRUE))
@@ -461,7 +464,7 @@ check(length(sc$series[[1]]$x) == n && near(sc$fit$y, predict(mfit, data.frame(x
 o <- run("graph_scatter", gd, list(x = "x", y = "y", group = "g", fit = "loess")); sc <- Filter(function(b) b$type == "plot", o$blocks)[[1]]$data; check(length(sc$series) == 2 && identical(sc$fit$label, "Loess") && length(sc$fit$x) == 60, "saçılım: gruplu + loess")
 big <- data.frame(x = rnorm(5000), y = rnorm(5000)); o <- run("graph_scatter", big, list(x = "x", y = "y", fit = "none")); sc <- Filter(function(b) b$type == "plot", o$blocks)[[1]]$data
 check(length(sc$series[[1]]$x) <= 2000 && length(sc$series[[1]]$x) == length(sc$series[[1]]$y) && is.null(sc$fit), "saçılım: ≤ 2000 nokta seyreltme")
-check(identical(run("graph_scatter", big, list(x = "x", y = "y", fit = "none"))$blocks[[2]]$data$series[[1]]$x, sc$series[[1]]$x), "seyreltme deterministik (aynı girdi, aynı noktalar)")
+check(identical(run("graph_scatter", big, list(x = "x", y = "y", fit = "none"))$blocks[[1]]$data$series[[1]]$x, sc$series[[1]]$x), "seyreltme deterministik (aynı girdi, aynı noktalar)")
 o <- run("graph_line", gd, list(x = "c", y = "x", group = "g")); ld <- Filter(function(b) b$type == "plot", o$blocks)[[1]]$data; check(near(unlist(ld$series[[2]]$values), tapply(gd$x, list(gd$c, gd$g), mean)[, ld$series[[2]]$name]), "çizgi grafik: grup başına ortalama")
 o <- run("graph_pie", gd, list(var = "c")); pd <- Filter(function(b) b$type == "plot", o$blocks)[[1]]$data; check(near(unlist(pd$values), as.numeric(table(gd$c))) && identical(unlist(pd$categories), names(table(gd$c))), "pasta grafik")
 for (id in c("graph_line", "graph_pie", "graph_scatter")) check(code_runs(run(id, gd, switch(id, graph_line = list(x = "c", y = "x"), graph_pie = list(var = "c"), graph_scatter = list(x = "x", y = "y", fit = "loess"))), gd), paste(id, "kodu çalışıyor"))

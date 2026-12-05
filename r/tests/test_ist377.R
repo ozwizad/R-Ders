@@ -18,7 +18,10 @@ near <- function(a, b, tol = 1e-8) { a <- as.numeric(unlist(a)); b <- as.numeric
 r3 <- function(a, b) isTRUE(abs(round(as.numeric(a), 3) - b) < 1e-9)   # SPSS 3 ondalık
 J <- function(js) jsonlite::fromJSON(js, simplifyVector = FALSE)
 run <- function(id, data, opts) J(rders_run(id, data, opts))
-blk <- function(o, id) { b <- Filter(function(b) identical(b$id, id), o$blocks); if (length(b)) b[[1]] else NULL }
+unvert <- function(b) { if (is.null(b) || !length(b$rows) || is.null(b$rows[[1]]$statKey)) return(b)   # SPSS dikey tablo -> değişken başına satır
+  nv <- length(b$columns) - 1L
+  b$rows <- lapply(seq_len(nv), function(j) { r <- list(v = b$columns[[j + 1L]]$label); for (rr in b$rows) { x <- rr[[paste0("v", j)]]; if (is.list(x)) x <- x$v; if (!is.null(x)) r[[rr$statKey]] <- x }; r }); b }
+blk <- function(o, id) { b <- Filter(function(b) identical(b$id, id), o$blocks); if (length(b)) unvert(b[[1]]) else NULL }
 rw <- function(o, id, i = 1) blk(o, id)$rows[[i]]
 col <- function(tb, key) vapply(tb$rows, function(r) { v <- r[[key]]; if (is.null(v)) NA_real_ else as.numeric(v) }, 0)
 code_runs <- function(o, data) tryCatch({ env <- new.env(); env$data <- data; utils::capture.output(suppressWarnings(suppressMessages(eval(parse(text = o$code), env)))); TRUE },

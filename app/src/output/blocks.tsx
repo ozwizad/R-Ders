@@ -9,9 +9,10 @@ import { isDarkNow, toast } from '../state/actions';
 import { useStore } from '../state/store';
 import { ApaTable } from './ApaTable';
 import { plotToSvgString, svgToPngBlob } from './exportPlot';
-import { PAL_SCREEN_DARK, PAL_SCREEN_LIGHT, PlotSvg, isWidePlot, plotSize } from './plots';
+import { PAL_SCREEN_DARK, PAL_SCREEN_LIGHT, ResponsivePlot } from './plots';
 
-export function TableBlockView({ block, number, anchor }: { block: TableBlock; number: number; anchor: string }) {
+export function TableBlockView({ block, number, anchor, pTip = false }: { block: TableBlock; number: number; anchor: string; pTip?: boolean }) {
+  const style = useStore((s) => s.outputStyle);
   const model = buildTableModel(block, number);
   const guard = async (fn: () => Promise<void> | void, ok: string) => { try { await fn(); toast(ok, 'ok', 2500); } catch (e) { toast(`İşlem başarısız: ${e instanceof Error ? e.message : String(e)}`, 'error'); } };
   return (
@@ -20,24 +21,25 @@ export function TableBlockView({ block, number, anchor }: { block: TableBlock; n
         <Button onClick={() => void guard(() => copyTableToClipboard(model), 'Tablo panoya kopyalandı; Word\'e yapıştırabilirsiniz.')}><IconCopy />Word'e kopyala</Button>
         <Button onClick={() => void guard(() => downloadText(modelToCsv(model), `${safeFileName(block.title, 'tablo')}.csv`, 'text/csv', true), 'CSV indirildi.')}><IconDownload />CSV indir</Button>
       </div>
-      <ApaTable model={model} />
+      <ApaTable model={model} style={style} interactive pTip={pTip} />
     </figure>
   );
 }
 
 export function PlotBlockView({ block, number, anchor }: { block: PlotBlock; number: number; anchor: string }) {
   useStore((s) => s.theme);
+  const style = useStore((s) => s.outputStyle);
   const pal = isDarkNow() ? PAL_SCREEN_DARK : PAL_SCREEN_LIGHT;
   const name = safeFileName(block.title, 'grafik');
   const guard = async (fn: () => Promise<void>, ok: string) => { try { await fn(); toast(ok, 'ok', 2500); } catch (e) { toast(`İşlem başarısız: ${e instanceof Error ? e.message : String(e)}`, 'error'); } };
   return (
     <figure id={anchor} className="output-block group relative m-0 rounded-md border border-transparent px-3 py-2 hover:border-line">
       <div className="block-actions absolute right-2 top-2 z-[1] flex gap-1 rounded-md bg-panel/90 opacity-0 focus-within:opacity-100 group-hover:opacity-100">
-        <Button onClick={() => void guard(async () => downloadBlob(new Blob([await plotToSvgString(block, number)], { type: 'image/svg+xml' }), `${name}.svg`), 'SVG indirildi.')}><IconDownload />SVG indir</Button>
-        <Button onClick={() => void guard(async () => downloadBlob(await svgToPngBlob(await plotToSvgString(block, number), 2), `${name}.png`), 'PNG indirildi.')}><IconDownload />PNG indir</Button>
+        <Button onClick={() => void guard(async () => downloadBlob(new Blob([await plotToSvgString(block, number, style)], { type: 'image/svg+xml' }), `${name}.svg`), 'SVG indirildi.')}><IconDownload />SVG indir</Button>
+        <Button onClick={() => void guard(async () => downloadBlob(await svgToPngBlob(await plotToSvgString(block, number, style), 2), `${name}.png`), 'PNG indirildi.')}><IconDownload />PNG indir</Button>
       </div>
-      <figcaption className="apa-wrap mb-1"><div style={{ fontWeight: 'bold' }}>Şekil {number}</div><div style={{ fontStyle: 'italic' }}>{block.title}</div></figcaption>
-      <div className="overflow-x-auto"><div style={isWidePlot(block) ? { width: plotSize(block).w } : { minWidth: 520, maxWidth: 640 }}><PlotSvg block={block} pal={pal} number={number} /></div></div>
+      {style === 'apa' && <figcaption className="apa-wrap mb-1"><div style={{ fontWeight: 'bold' }}>Şekil {number}</div><div style={{ fontStyle: 'italic' }}>{block.title}</div></figcaption>}
+      <div className="overflow-x-auto"><ResponsivePlot block={block} pal={pal} number={number} titleMode={style === 'apa' ? 'none' : 'spss'} /></div>
     </figure>
   );
 }

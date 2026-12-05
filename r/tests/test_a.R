@@ -54,13 +54,23 @@ fn <- blk(o, "freq_final_notu")$rows
 check(any(vapply(fn, function(r) identical(r$level, "Sistem") && r$n == 2, TRUE)), "frekans: eksik (Sistem) satırı n = 2")
 fv <- Filter(function(r) !identical(r$level, "Toplam") && !identical(r$level, "Sistem") && is.numeric(r$n), fn)
 check(near(sum(num(fv, "pct")), 98) && near(num(fv, "vpct")[1], 100 * as.numeric(table(dd$final_notu))[1] / 98), "frekans: yüzde (eksikler dahil) ve geçerli yüzde (eksikler hariç)")
-st <- blk(o, "freq_stats")$rows; sr <- st[[2]]; x <- dd$final_notu
-check(near(c(sr$n, sr$miss, sr$mean, sr$median, sr$sd, sr$var, sr$min, sr$max, sr$sum, sr$range), c(98, 2, mean(x, na.rm = TRUE), median(x, na.rm = TRUE), sd(x, na.rm = TRUE), var(x, na.rm = TRUE), min(x, na.rm = TRUE), max(x, na.rm = TRUE), sum(x, na.rm = TRUE), diff(range(x, na.rm = TRUE)))), "frekans istatistikleri")
-check(near(c(sr$q25, sr$q50, sr$q75, sr$p10, sr$p90), as.numeric(quantile(x, c(.25, .5, .75, .1, .9), type = 6, na.rm = TRUE))), "yüzdelikler SPSS tanımı (type 6)")
-check(near(sr$skew, rders_skew(x[!is.na(x)])), "frekans: çarpıklık")
-check(st[[1]]$mode == names(which.max(table(dd$cinsiyet))), "kategorik mod")
+# SPSS FREQUENCIES düzeni: satır = istatistik, sütun = değişken (v1 = cinsiyet, v2 = final_notu, v3 = bolum)
+fs <- blk(o, "freq_stats"); st <- fs$rows; x <- dd$final_notu
+sv <- function(lab, grp = NULL, col = "v2") { r <- Filter(function(r) identical(r$stat, lab) && (is.null(grp) || identical(r[["_group"]], grp)), st); if (!length(r)) stop(paste("istatistik satırı yok:", lab)); cv(r[[1]][[col]]) }
+sg <- function(grp, col = "v2") { r <- Filter(function(r) identical(r[["_group"]], grp), st); if (!length(r)) stop(paste("satır grubu yok:", grp)); cv(r[[1]][[col]]) }
+check(identical(vapply(fs$columns, function(c) c$label, ""), c("", "cinsiyet", "final_notu", "bolum")) && is.null(fs$columnGroups), "frekans istatistikleri: sütunlar = değişkenler (SPSS düzeni)")
+check(identical(vapply(st[1:2], function(r) r$stat, ""), c("Geçerli", "Eksik")) && all(vapply(st[1:2], function(r) identical(r[["_group"]], "N"), TRUE)), "frekans istatistikleri: 'N' grubu altında Geçerli / Eksik")
+check(identical(unname(vapply(st[3:6], function(r) r[["_group"]], "")), c("Ortalama", "Ortalamanın std. hatası", "Medyan", "Mod")), "frekans istatistikleri: SPSS satır sırası")
+check(near(c(sv("Geçerli"), sv("Eksik"), sg("Ortalama"), sg("Medyan"), sg("Std. sapma"), sg("Varyans"), sg("Minimum"), sg("Maksimum"), sg("Toplam"), sg("Ranj"), sg("Ortalamanın std. hatası")),
+           c(98, 2, mean(x, na.rm = TRUE), median(x, na.rm = TRUE), sd(x, na.rm = TRUE), var(x, na.rm = TRUE), min(x, na.rm = TRUE), max(x, na.rm = TRUE), sum(x, na.rm = TRUE), diff(range(x, na.rm = TRUE)), sd(x, na.rm = TRUE) / sqrt(98))), "frekans istatistikleri")
+pr <- Filter(function(r) identical(r[["_group"]], "Yüzdelikler"), st)
+check(identical(vapply(pr, function(r) r$stat, ""), c("10", "25", "50", "75", "90")) && near(vapply(pr, function(r) r$v2, 0), as.numeric(quantile(x, c(.1, .25, .5, .75, .9), type = 6, na.rm = TRUE))), "yüzdelikler: 'Yüzdelikler' grubu, SPSS tanımı (type 6)")
+check(near(sg("Çarpıklık"), rders_skew(x[!is.na(x)])) && near(sg("Çarpıklığın std. hatası"), .a_se_skew(98)), "frekans: çarpıklık ve std. hatası")
+check(sg("Mod", "v1") == names(which.max(table(dd$cinsiyet))), "kategorik mod")
+check(is.null(sg("Ortalama", "v1")) && is.null(sg("Std. sapma", "v3")) && is.null(sg("Yüzdelikler", "v1")), "kategorik değişkende sayısal istatistik hücreleri boş")
+check(sv("Geçerli", col = "v1") == 100 && sv("Eksik", col = "v1") == 0 && identical(st[[1]][["_type"]], "integer"), "N satırları tam sayı tipinde, her değişken için geçerli/eksik")
 check(has_blk(o, "bar_cinsiyet"), "çubuk grafik bloğu")
-o <- run(rders_frequencies, mtcars, list(vars = "cyl", chart = "histogram", stats = "mode")); check(has_blk(o, "hist_cyl") && o$blocks[[2]]$rows[[1]]$mode == "8", "mod ve histogram bloğu")
+o <- run(rders_frequencies, mtcars, list(vars = "cyl", chart = "histogram", stats = "mode")); check(has_blk(o, "hist_cyl") && o$blocks[[2]]$rows[[1]]$v1 == "8" && o$blocks[[2]]$rows[[1]]$stat == "", "mod ve histogram bloğu")
 check(err(rders_frequencies(mtcars, list(vars = "mpg", percentiles = "150")))$code == "BAD_OPTION", "frekans: geçersiz yüzdelik -> BAD_OPTION")
 
 # =============================================================================
@@ -206,7 +216,7 @@ yy <- c(g1, g2); gg <- factor(rep(c("E", "K"), c(length(g1), length(g2))))
 check(near(rs[[1]]$lf, anova(lm(abs(yy - ave(yy, gg)) ~ gg))[["F value"]][1]), "bağımsız: Levene F (ortalamaya dayalı, mutlak sapma ANOVA)")
 if (rders_has("car")) { lt <- car::leveneTest(yy, gg, center = mean); check(near(c(rs[[1]]$lf, rs[[1]]$lp), c(lt[["F value"]][1], lt[["Pr(>F)"]][1])), "bağımsız: Levene = car::leveneTest(center = mean)") }
 check(is.null(rs[[2]]$lf), "bağımsız: Welch satırında Levene boş")
-gc <- blk(o, "t2_test")$columnGroups; check(length(gc) == 3 && sum(vapply(gc, function(z) z$span, 0)) == length(blk(o, "t2_test")$columns) && gc[[2]]$span == 2, "bağımsız: columnGroups (Levene 2, t testi) sütun sayısıyla uyumlu")
+gc <- blk(o, "t2_test")$columnGroups; check(length(gc) == 4 && sum(vapply(gc, function(z) z$span, 0)) == length(blk(o, "t2_test")$columns) && gc[[2]]$span == 2, "bağımsız: columnGroups (Levene 2, t testi) sütun sayısıyla uyumlu")
 check(near(blk(o, "t2_group")$rows[[1]]$mean, mean(g1)) && blk(o, "t2_group")$rows[[2]]$n == length(g2), "bağımsız: Grup İstatistikleri")
 ef <- blk(o, "t2_effect")$rows; sp <- sqrt(((length(g1) - 1) * var(g1) + (length(g2) - 1) * var(g2)) / (length(g1) + length(g2) - 2)); d_ <- (mean(g1) - mean(g2)) / sp
 check(near(ef[[1]]$est, d_) && near(ef[[1]]$std, sp), "bağımsız: Cohen d ve standartlaştırıcı (havuzlanmış SS)")

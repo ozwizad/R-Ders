@@ -34,7 +34,7 @@ rders_correlation <- function(data, opts = list()) {
     if (miss == "listwise") { ok <- Reduce(`&`, lapply(X, function(x) !is.na(x))); .a_na_warn(ctx, sum(!ok), "Korelasyon (liste bazında)"); X <- lapply(X, function(x) { x[!ok] <- NA; x }) }
     else { nm <- vapply(X, function(x) sum(is.na(x)), 0); if (any(nm > 0)) .a_warn(ctx, "NA_PAIRWISE", sprintf("Eksik değerler çiftler bazında dışlandı (eksik sayıları: %s); N hücreden hücreye değişebilir.", paste(sprintf("%s = %d", vars[nm > 0], nm[nm > 0]), collapse = ", "))) }
     for (v in vars) if (all(is.na(X[[v]]))) rders_stop("ALL_NA", sprintf("'%s' değişkeninin tüm değerleri eksik.", v), fix = "colSums(!is.na(data))")
-    k <- length(vars); lbl <- c(pearson = "Pearson korelasyonu", spearman = "Spearman rho", kendall = "Kendall tau-b")
+    k <- length(vars); lbl <- c(pearson = "Pearson Korelasyonu", spearman = "Korelasyon Katsayısı", kendall = "Korelasyon Katsayısı")   # SPSS: "Pearson Correlation" / "Correlation Coefficient"
     ttl <- c(pearson = "Korelasyonlar", spearman = "Spearman Korelasyonları", kendall = "Kendall tau-b Korelasyonları")
     sidew <- if (tails == "two") "2 yönlü" else "1 yönlü"; res <- list()
     for (m in meth) {
@@ -45,7 +45,7 @@ rders_correlation <- function(data, opts = list()) {
       res[[m]] <- list(R = R, P = P, N = Nn)
       rows <- list()
       for (i in seq_len(k)) {
-        r1 <- list(stat = lbl[[m]]); r2 <- list(stat = paste0("p (", sidew, ")")); r3 <- list(stat = "N")
+        r1 <- list(stat = lbl[[m]]); r2 <- list(stat = paste0("Sig. (", sidew, ")")); r3 <- list(stat = "N")
         for (j in seq_len(k)) { key <- paste0("v", j)
           r1[[key]] <- if (i == j || is.na(R[i, j])) R[i, j] else .a_cell(R[i, j], if (flag) (if (tails == "two") .a_cflag(P[i, j]) else .a_cflag(P[i, j])) else "")
           r2[[key]] <- P[i, j]; r3[[key]] <- Nn[i, j] }

@@ -52,15 +52,15 @@ Geriye uyum: v0.1'deki `tables`, `assumptions`, `plots`, `apaText` alanları KAL
 | kind | data |
 |---|---|
 | `histogram` | `{ "breaks": [..], "counts": [..], "normal": { "x": [..], "y": [..] } \| null, "mean", "sd", "n" }` (normal eğrisi frekans ölçeğinde) |
-| `bar` | `{ "categories": [..], "series": [ { "name", "values": [..], "lower"?: [..], "upper"?: [..] } ] }` |
+| `bar` | `{ "legendTitle"?: "grup değişkeni", "categories": [..], "series": [ { "name", "values": [..], "lower"?: [..], "upper"?: [..] } ] }` |
 | `pie` | `{ "categories": [..], "values": [..] }` |
-| `box` | `{ "groups": [ { "name", "min", "q1", "median", "q3", "max", "outliers": [ { "value", "row" } ] } ] }` (bıyıklar 1.5×IQR, SPSS gibi) |
+| `box` | `{ "groups": [ { "name", "min", "q1", "median", "q3", "max", "outliers": [ { "value", "row", "extreme": bool } ] } ] }` (bıyıklar 1.5×IQR, SPSS gibi; `extreme` = 3×IQR dışı → ✱, değilse ○) |
 | `scatter` | `{ "series": [ { "name", "x": [..], "y": [..] } ], "fit": { "x": [..], "y": [..], "label": "y = 2.1x + 3, R² = .45" } \| null }` |
 | `line` | `{ "categories": [..], "series": [ { "name", "values": [..] } ] }` (profil/ortalama grafikleri de bu) |
 | `qq` | `{ "theoretical": [..], "sample": [..], "line": { "x": [a,b], "y": [c,d] } }` |
 | `scree` | `{ "x": [1..k], "y": [özdeğerler] }` |
 | `errorbar` (v0.3) | `{ "categories": [..], "series": [ { "name", "mean": [..], "lower": [..], "upper": [..] } ], "note": "%95 GA" }` |
-| `xy` (v0.3, genel çizgi/basamak/nokta) | `{ "series": [ { "name", "x": [..], "y": [..], "mode": "line"\|"step"\|"points"\|"linepoints", "dash"?: bool, "censor"?: { "x": [..], "y": [..] } } ], "hlines"?: [ { "y", "label", "dash"?: bool } ], "vlines"?: [ { "x", "label" } ], "xCategories"?: [..] }` — zaman serisi, kontrol kartı (UCL/CL/LCL = hlines), Kaplan-Meier (step + censor işaretleri), eğri tahmini |
+| `xy` (v0.3, genel çizgi/basamak/nokta) | `{ "series": [ { "name", "x": [..], "y": [..], "mode": "line"\|"step"\|"points"\|"linepoints", "dash"?: bool, "thin"?: bool, "censor"?: { "x": [..], "y": [..] } } ], "hlines"?: [ { "y", "label", "dash"?: bool } ], "vlines"?: [ { "x", "label" } ], "xCategories"?: [..], "bands"?: [ { "name", "x": [..], "lower": [..], "upper": [..] } ] }` — zaman serisi, kontrol kartı (UCL/CL/LCL = hlines), Kaplan-Meier (step + censor işaretleri), eğri tahmini |
 | `acf` (v0.3) | `{ "lags": [..], "values": [..], "bound": 0.196 }` (±bound güven sınırı) |
 | `dendrogram` (v0.3) | `{ "labels": [..sıralı yaprak etiketleri], "merge": [[a,b],..], "height": [..], "order": [..] }` (R `hclust` biçimi: negatif = yaprak, pozitif = önceki birleşme) |
 | `scattermatrix` (v0.3) | `{ "vars": [..], "data": [[..sütun1], [..sütun2], ..] }` (≤ 6 değişken) |
@@ -73,6 +73,16 @@ Geriye uyum: v0.1'deki `tables`, `assumptions`, `plots`, `apaText` alanları KAL
 - `scattermatrix`: `data[j]` = `vars[j]` sütunu, tüm sütunlar aynı uzunlukta; ilk 6 değişken çizilir; panel başına en çok 250 nokta gösterilir. Köşegende değişken adı + aralık.
 - `qq` (graph_qq): P-P için `theoretical` = çizim konumu (gözlenen birikimli olasılık), `sample` = beklenen birikimli olasılık, `line` köşegen; eğilimden arındırılmış grafiklerde `line.y = [0, 0]`. Eksen etiketleri bloğun `xLabel/yLabel` alanından gelir.
 - Çizim boyutu: dendrogram ve scattermatrix doğal boyutu veriden hesaplanır (`plotSize` in plots.tsx); diğerleri 640×400. SVG/PNG/Word/HTML dışa aktarma aynı boyutu kullanır.
+
+**Grafik görünümü (SPSS, docs/cikti-gorunumu.md §3) — çizim kuralları:**
+- Başlık SVG içinde tek kez çizilir: SPSS stilinde kalın ortalanmış; APA stilinde "Şekil n" + italik (`titleMode`: `spss` | `apa` | `none`; Word APA'da başlık metin paragrafı, görüntü başlıksız). Genişlik ekranda 360–760 px (kapsayıcıya uyar, en-boy 8:5); SVG/PNG/Word dışa aktarma 720×450 sabit. Dendrogram ve matris saçılım doğal boyutta kalır.
+- Çizim kutusu ince çerçeveli, yalnız yatay ızgara; eksen başlıkları tik etiketlerinin hemen dışında; tüm sayılar ondalık NOKTA.
+- `legendTitle` (bar, line, scatter, errorbar): gruplama değişkeni adı; lejant çizim kutusunun sağında dışarıdadır. Tek seride lejant yoktur.
+- `box`: tek renk; aykırı ○ + `row`, `extreme: true` ise ✱ + `row`; birbirine yakın etiketler "65, 81" diye birleşir.
+- `errorbar.note` ("Ortalama ve %95 GA") grafiğin altında SPSS diliyle "Hata çubukları: %95 GA" yazılır; `bar`'da `lower/upper` varsa aynı dipnot (%95 GA) eklenir.
+- `histogram`: çubuklar boşluksuz; sağda "Ortalama = …, Std. Sapma = …, N = …" kutusu (`mean`, `sd`, `n`).
+- `xy.bands`: gölgeli bant, lejantta TEK girdi (`name`, ör. "%95 GA"); rengi ilk `dash` serinin rengidir. `xy.series[].thin`: ince çizgi (uyum). x ekseni verinin son noktasında biter. c_ts.R ARIMA/üstel düzeltme öngörüleri GA'yı `bands` ile verir (KM'de GA bandı yok).
+- `acf`: y ekseni −1…1 sabit; ±`bound` kesikli çizgiler lejantta "Güven sınırları".
 
 Nokta sayısı ≤ 2000 (fazlaysa eşit aralıklı seyreltme).
 
@@ -94,3 +104,6 @@ Nokta sayısı ≤ 2000 (fazlaysa eşit aralıklı seyreltme).
 ## Hata
 `{ "error": { "code", "message", "trMessage", "fix" } }`
 Kodlar: `MISSING_PACKAGE`, `NON_NUMERIC`, `ALL_NA`, `TOO_FEW_OBS`, `SINGULAR_FIT`, `BAD_OPTION`, `NOT_TWO_LEVELS`, `CONSTANT` (seçilen değişken/madde sabit: tüm değerleri aynı, varyans sıfır; mesaj sabit değişkenlerin adını verir), `UNKNOWN`. Ek olarak çalışma zamanı kodları `CANCELLED` ve `ENGINE` motor tarafından üretilir. `warnings[].code` içinde de `CONSTANT` kullanılabilir (analiz sürer, ilgili tablo atlanır).
+
+### Dikey tablolar (v0.3)
+SPSS'in "Test İstatistikleri" düzeni: satır = istatistik, sütun = değişken/çift (`rders_b_vtbl`). Her satırda `statKey` (özgün istatistik anahtarı, ör. `"W"`, `"p"`) bulunur; testler ve dışa aktarıcılar satırı bu anahtarla bulur. Satır biçimi `_type` (`pvalue` | `integer` | `text`) ve `_digits` ile verilir.

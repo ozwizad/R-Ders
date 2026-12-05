@@ -64,10 +64,10 @@ rders_descriptives <- function(data, opts = list()) {
       if (!k %in% st) next
       lab <- .a_desc_spec[[k]][[1]]; ty <- .a_desc_spec[[k]][[2]]
       if (k == "mean" && "se_mean" %in% st) {
-        cols <- c(cols, list(.a_c("mean", "İstatistik"), .a_c("se_mean", "Std. hata"))); groups <- c(groups, list(.a_gm(lab, 2)))
+        cols <- c(cols, list(.a_c("mean", "İstatistik"), .a_c("se_mean", "Std. Hata"))); groups <- c(groups, list(.a_gm(lab, 2)))
         keys <- c(keys, "mean", "se_mean")
       } else if (k %in% c("skew", "kurt")) {
-        cols <- c(cols, list(.a_c(k, "İstatistik", "number", 3), .a_c(paste0("se_", k), "Std. hata", "number", 3)))
+        cols <- c(cols, list(.a_c(k, "İstatistik", "number", 3), .a_c(paste0("se_", k), "Std. Hata", "number", 3)))
         groups <- c(groups, list(.a_gm(lab, 2))); keys <- c(keys, k, paste0("se_", k))
       } else {
         cols <- c(cols, list(.a_c(k, lab, ty, 2))); groups <- c(groups, list(.a_gm("", 1))); keys <- c(keys, k)

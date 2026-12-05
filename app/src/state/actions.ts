@@ -2,7 +2,7 @@ import type { AnalysisOptions, AnalysisResult, CellValue, Dataset, LessonItem, L
 import type { REngine } from '../engine/REngine';
 import { dataApi, FILTER_VAR, generateRunCode, makeEngine, type RecodeRule, type SortKey } from '../lib/ext';
 import { downloadBlob } from '../lib/download';
-import { safeFileName } from '../lib/apa';
+import { safeFileName, type OutputStyle } from '../lib/apa';
 import { getState, lsSet, setState, type DialogState, type Toast } from './store';
 import { MAX_FILE_BYTES } from '../data/limits';
 import { fetchLessonPack, parseRdersFile, saveLesson } from '../data/lesson';
@@ -17,12 +17,21 @@ export const catalog = katalog as unknown as Catalog;
 const MAX_UNDO = 30;
 
 let toastId = 1;
-export function toast(text: string, tone: Toast['tone'] = 'info', ms = 4500) {
-  const id = toastId++;
-  setState((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone }] }));
-  if (ms > 0) setTimeout(() => dismissToast(id), ms);
+const toastTimers = new Map<number, ReturnType<typeof setTimeout>>();
+/** Bildirim: aynı ileti birikmez (sayaç artar, süre yenilenir). Varsayılan süre: bilgi/ok 3 sn, uyarı/hata 6 sn. */
+export function toast(text: string, tone: Toast['tone'] = 'info', ms?: number) {
+  const dur = ms ?? (tone === 'warn' || tone === 'error' ? 6000 : 3000);
+  const same = getState().toasts.find((t) => t.text === text && t.tone === tone);
+  const id = same ? same.id : toastId++;
+  if (same) setState((s) => ({ toasts: s.toasts.map((t) => (t.id === id ? { ...t, count: (t.count ?? 1) + 1 } : t)) }));
+  else setState((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone }] }));
+  const old = toastTimers.get(id); if (old) clearTimeout(old);
+  if (dur > 0) toastTimers.set(id, setTimeout(() => dismissToast(id), dur)); else toastTimers.delete(id);
 }
-export function dismissToast(id: number) { setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })); }
+export function dismissToast(id: number) {
+  const t = toastTimers.get(id); if (t) clearTimeout(t); toastTimers.delete(id);
+  setState((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) }));
+}
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function openDialog(d: DialogState) { setState({ dialog: d }); }
 export const closeDialog = () => setState({ dialog: null });
@@ -138,8 +147,7 @@ export function saveProject() {
   guarded(() => {
     const p: ProjectFile = { format: 'rders', version: 1, dataset: s.dataset!, outputs: s.outputs, editorCode: s.editorCode, savedAt: new Date().toISOString() };
     downloadBlob(dataApi.saveProject(p), `${datasetBaseName()}.rders`);
-    setState({ dirty: false });
-    toast('Proje kaydedildi.', 'ok');
+    setState({ dirty: false, savedAt: Date.now() }); // sessiz: durum çubuğunda "Kaydedildi"
   });
 }
 export function exportData(kind: 'csv' | 'sav') {
@@ -362,6 +370,7 @@ export function clearOutputs() { setState({ outputs: [] }); }
 
 // ---------- Ayarlar ----------
 export function setTheme(t: 'system' | 'light' | 'dark') { setState({ theme: t }); lsSet('rders-theme-pref', t); applyTheme(); }
+export function setOutputStyle(v: OutputStyle) { setState({ outputStyle: v }); lsSet('rders-outputstyle', v); }
 export function setFont(f: 'small' | 'medium' | 'large') { setState({ font: f }); lsSet('rders-font', f); applyTheme(); }
 export function isDarkNow(): boolean {
   const t = getState().theme;

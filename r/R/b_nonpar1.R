@@ -55,7 +55,7 @@ rders_chisq_gof <- function(data, opts = list()) {
   td <- do.call(rbind, trows)
   blocks[[length(blocks) + 1]] <- rders_b_tbl("test_stats", "Test İstatistikleri", td[, c("v", "chi", "df", "p")],
     list(list("v", "Değişken", "text"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")),
-    footnotes = c(foot, if (est_par > 0) sprintf("sd = k - 1 - %d (veriden tahmin edilen parametre sayısı düşülmüştür).", as.integer(est_par)) else NULL))
+    footnotes = c(foot, if (est_par > 0) sprintf("sd = k - 1 - %d (veriden tahmin edilen parametre sayısı düşülmüştür).", as.integer(est_par)) else NULL), vertical = TRUE)
   rders_b_finish("chisq_gof", "Ki-Kare Uyum İyiliği", blocks, code[!vapply(code, is.null, TRUE)], warnings, paste(apa, collapse = " "), paste(interp, collapse = " "))
 }
 
@@ -142,7 +142,7 @@ rders_runs <- function(data, opts = list()) {
   tbl <- rders_b_tbl("runs", "Seriler Testi", df,
     list(list("v", "Değişken", "text"), list("tv", paste0("Test Değeri (", c(median = "Medyan", mean = "Ortalama", mode = "Mod", custom = "Özel")[[cutm]], ")")), list("lo", "Test Değerinden Küçük Olgular", "integer"),
          list("hi", "Test Değerine Eşit ya da Büyük Olgular", "integer"), list("n", "Toplam Olgular", "integer"), list("runs", "Seri Sayısı", "integer"),
-         list("z", "Z"), list("p", "Asimp. Sig. (2 yönlü)", "pvalue")))
+         list("z", "Z"), list("p", "Asimp. Sig. (2 yönlü)", "pvalue")), vertical = TRUE)
   blocks <- list(rders_block_heading("Seriler Testi"), tbl)
   rders_b_finish("runs", "Seriler (Runs) Testi", blocks, code, warnings, paste(apa, collapse = " "), paste(interp, collapse = " "))
 }
@@ -231,10 +231,10 @@ rders_ks_one <- function(data, opts = list()) {
   if (!is.na(pl[2])) spec <- c(spec, list(list("p2", pl[2])))
   spec <- c(spec, list(list("abs", "Mutlak"), list("pos", "Pozitif"), list("neg", "Negatif"), list("stat", "Test İstatistiği"), list("p", "Asimp. Sig. (2 yönlü)", "pvalue")))
   df <- df[, c(vapply(spec, `[[`, "", 1))]
-  grp <- list(rders_b_grp("", 2 + (!is.na(pl[2])) + 0), rders_b_grp("En Uç Farklar", 3), rders_b_grp("", 2))
-  grp[[1]]$span <- 2 + 1 + (!is.na(pl[2]))
+  pg <- c(normal = "Normal Parametreler", uniform = "Düzgün Parametreler", poisson = "Poisson Parametresi", exponential = "Üstel Parametre")[[dist]]
+  vgr <- list(p1 = pg, p2 = pg, abs = "En Uç Farklar", pos = "En Uç Farklar", neg = "En Uç Farklar")   # SPSS dikey düzeni (satır grupları)
   blocks <- list(rders_block_heading("Tek Örneklem Kolmogorov-Smirnov Testi"),
-    rders_b_tbl("ks_one", "Tek Örneklem Kolmogorov-Smirnov Testi", df, spec, groups = grp,
+    rders_b_tbl("ks_one", "Tek Örneklem Kolmogorov-Smirnov Testi", df, spec, vertical = TRUE, vgroups = vgr,
       footnotes = c(sprintf("a. Test dağılımı: %s.", c(normal = "Normal", uniform = "Düzgün", poisson = "Poisson", exponential = "Üstel")[[dist]]), if (given) "b. Parametreler kullanıcı tarafından verilmiştir; p: R ks.test (n < 100 ve bağ yoksa kesin, aksi halde asimptotik)." else "b. Parametreler verilerden hesaplanmıştır.",
                     if (lil) "c. Lilliefors anlamlılık düzeltmesi (Dallal-Wilkinson yaklaşımı)." else NULL)))
   if (length(cvr)) blocks[[length(blocks) + 1]] <- rders_b_tbl("cvm", "Cramér-von Mises Testi", do.call(rbind, cvr),

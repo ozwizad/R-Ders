@@ -26,12 +26,14 @@
   as.integer(v)
 }
 .ts_full <- function(S, v) { o <- rep(NA_real_, S$n_total); o[S$idx] <- v; o }
-.ts_line <- function(name, x, y, dash = FALSE, mode = "line") {
+.ts_line <- function(name, x, y, dash = FALSE, mode = "line", thin = FALSE) {
   ok <- is.finite(y); s <- list(name = name, x = rders_b_arr(x[ok]), y = rders_b_arr(y[ok]), mode = mode)
   if (dash) s$dash <- TRUE
+  if (thin) s$thin <- TRUE
   s
 }
-.ts_thin_series <- function(name, x, y, dash = FALSE, max_n = 2000) { i <- rders_b_thin(length(x), max_n); .ts_line(name, x[i], y[i], dash) }
+.ts_band <- function(name, x, lo, hi) { ok <- is.finite(lo) & is.finite(hi); if (!any(ok)) return(NULL); list(name = name, x = rders_b_arr(x[ok]), lower = rders_b_arr(lo[ok]), upper = rders_b_arr(hi[ok])) }
+.ts_thin_series <- function(name, x, y, dash = FALSE, max_n = 2000, thin = FALSE) { i <- rders_b_thin(length(x), max_n); .ts_line(name, x[i], y[i], dash, thin = thin) }
 
 # Uyum ölçüleri: e = tek adım ileri hata (NA = kullanılmadı), y gözlenen, w = durağanlaştırılmış seri (R²_dur için)
 .ts_fit_stats <- function(y, e, w) {
@@ -227,13 +229,13 @@ rders_ts_arima <- function(data, opts = list()) {
       footnotes = "Öngörü güven aralıkları normal dağılımlı hata varsayımıyla hesaplanır.")
   }
   if (plots) {
-    tt <- seq_len(n); fitted_v <- y - e
-    ser <- list(.ts_thin_series("Gözlenen", tt, y), .ts_thin_series("Uyum", tt, fitted_v, dash = TRUE))
+    tt <- seq_len(n); fitted_v <- y - e; bands <- NULL
+    ser <- list(.ts_thin_series("Gözlenen", tt, y), .ts_thin_series("Uyum", tt, fitted_v, thin = TRUE))
     if (!is.null(fc)) {
       th <- n + seq_len(h)
-      ser <- c(ser, list(.ts_line("Öngörü", c(n, th), c(y[n], fc$pred), dash = TRUE), .ts_line("GA alt", th, fc$lo, dash = TRUE), .ts_line("GA üst", th, fc$hi, dash = TRUE)))
+      ser <- c(ser, list(.ts_line("Öngörü", c(n, th), c(y[n], fc$pred), dash = TRUE))); bands <- .ts_band(sprintf("%%%s GA", format(conf)), th, fc$lo, fc$hi)
     }
-    blocks[[length(blocks) + 1]] <- rders_block_plot("arima_plot", "Gözlenen, Uyum ve Öngörü", "xy", list(series = ser), xLabel = "Gözlem", yLabel = S$name)
+    blocks[[length(blocks) + 1]] <- rders_block_plot("arima_plot", "Gözlenen, Uyum ve Öngörü", "xy", c(list(series = ser), if (!is.null(bands)) list(bands = list(bands))), xLabel = "Gözlem", yLabel = S$name)
     La <- min(lbl, length(ee) - 1)
     if (La >= 1) blocks[[length(blocks) + 1]] <- rders_block_plot("resid_acf", "Artıkların Otokorelasyonu (ACF)", "acf",
       list(lags = I(seq_len(La)), values = rders_b_arr(as.numeric(stats::acf(ee, lag.max = La, plot = FALSE)$acf)[-1]), bound = 1.96 / sqrt(length(ee))), xLabel = "Gecikme", yLabel = "ACF")
@@ -327,9 +329,9 @@ rders_ts_expsmooth <- function(data, opts = list()) {
     } else warnings[[length(warnings) + 1]] <- rders_warning("FORECAST_FAILED", "Öngörü aralıkları hesaplanamadı.")
   }
   if (plots) {
-    tt <- seq_len(n); ser <- list(.ts_thin_series("Gözlenen", tt, y), .ts_thin_series("Uyum", tt, y - e, dash = TRUE))
-    if (!is.null(fc)) { th <- n + seq_len(h); ser <- c(ser, list(.ts_line("Öngörü", c(n, th), c(y[n], fc$pred), dash = TRUE), .ts_line("GA alt", th, fc$lo, dash = TRUE), .ts_line("GA üst", th, fc$hi, dash = TRUE))) }
-    blocks[[length(blocks) + 1]] <- rders_block_plot("smooth_plot", "Gözlenen, Düzeltilmiş ve Öngörü", "xy", list(series = ser), xLabel = "Gözlem", yLabel = S$name)
+    tt <- seq_len(n); bands <- NULL; ser <- list(.ts_thin_series("Gözlenen", tt, y), .ts_thin_series("Uyum", tt, y - e, thin = TRUE))
+    if (!is.null(fc)) { th <- n + seq_len(h); ser <- c(ser, list(.ts_line("Öngörü", c(n, th), c(y[n], fc$pred), dash = TRUE))); bands <- .ts_band(sprintf("%%%s GA", format(conf)), th, fc$lo, fc$hi) }
+    blocks[[length(blocks) + 1]] <- rders_block_plot("smooth_plot", "Gözlenen, Düzeltilmiş ve Öngörü", "xy", c(list(series = ser), if (!is.null(bands)) list(bands = list(bands))), xLabel = "Gözlem", yLabel = S$name)
   }
   saved <- if (save) list(columns = list(rders_b_saved_col("FIT_1", "Üstel düzeltme uyum değerleri", .ts_full(S, y - e)), rders_b_saved_col("ERR_1", "Üstel düzeltme artıkları", .ts_full(S, e)))) else NULL
 

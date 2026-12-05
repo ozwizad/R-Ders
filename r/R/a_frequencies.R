@@ -33,41 +33,52 @@ rders_frequencies <- function(data, opts = list()) {
     }
     if (!length(ok)) rders_stop("ALL_NA", "Seçilen değişkenlerin hepsi tamamen eksik; analiz yapılamadı.", fix = "colSums(!is.na(data))")
 
-    # ---- İstatistikler tablosu (satır = değişken) ----
+    # ---- İstatistikler tablosu (SPSS FREQUENCIES: satır = istatistik, sütun = değişken) ----
     if (length(st) || length(pcts)) {
-      cols <- list(.a_c("variable", "Değişken", "text")); keys <- character()
-      add <- function(k, lab, ty = "number", d = 2) { cols[[length(cols) + 1L]] <<- .a_c(k, lab, ty, d); keys <<- c(keys, k) }
-      if ("n" %in% st) { add("n", "Geçerli N", "integer"); add("miss", "Eksik N", "integer") }
-      if ("mean" %in% st) add("mean", "Ortalama")
-      if ("se_mean" %in% st) add("se_mean", "Ort. std. hatası", "number", 3)
-      if ("median" %in% st) add("median", "Medyan")
-      if ("mode" %in% st) add("mode", "Mod", "text")
-      if ("sd" %in% st) add("sd", "Std. sapma")
-      if ("var" %in% st) add("var", "Varyans")
-      if ("skew" %in% st) { add("skew", "Çarpıklık", "number", 3); add("se_skew", "Çarpıklığın SH", "number", 3) }
-      if ("kurt" %in% st) { add("kurt", "Basıklık", "number", 3); add("se_kurt", "Basıklığın SH", "number", 3) }
-      if ("range" %in% st) add("range", "Ranj")
-      if ("min" %in% st) add("min", "Minimum")
-      if ("max" %in% st) add("max", "Maksimum")
-      if ("sum" %in% st) add("sum", "Toplam")
-      if ("quartiles" %in% st) { add("q25", "Yüzdelik 25"); add("q50", "Yüzdelik 50"); add("q75", "Yüzdelik 75") }
-      for (p in setdiff(pcts, if ("quartiles" %in% st) c(25, 50, 75) else numeric())) add(paste0("p", p), paste0("Yüzdelik ", format(p)))
+      vk <- paste0("v", seq_along(ok))                       # sütun anahtarları (değişken adı yalnızca etiket)
+      cols <- c(list(.a_c("stat", "", "text")), lapply(seq_along(ok), function(i) .a_c(vk[i], ok[i], "number", 3)))
       multi_mode <- FALSE
-      rows <- lapply(ok, function(v) {
-        I <- info[[v]]; x <- I$x; r <- list(variable = v, n = I$n, miss = I$miss)
+      per <- lapply(ok, function(v) {                        # değişken başına tüm istatistikler
+        I <- info[[v]]; x <- I$x; r <- list(n = I$n, miss = I$miss)
         md <- .a_mode(x); r$mode <- if (is.numeric(x)) format(md$value) else as.character(md$value)
         if (md$multiple) multi_mode <<- TRUE
         if (I$num) {
           s <- .a_desc_stats(x); for (k in c("mean", "se_mean", "median", "sd", "var", "skew", "se_skew", "kurt", "se_kurt", "range", "min", "max", "sum")) r[[k]] <- s[[k]]
-          q <- .a_q6(x, c(.25, .5, .75)); r$q25 <- q[1]; r$q50 <- q[2]; r$q75 <- q[3]
-          for (p in pcts) r[[paste0("p", p)]] <- .a_q6(x, p / 100)
         }
-        r[c("variable", keys)[c("variable", keys) %in% c(names(r), "variable")]]
+        r
       })
-      rows <- lapply(rows, function(r) { for (k in keys) if (is.null(r[[k]])) r[[k]] <- NA; r[c("variable", keys)] })
+      rows <- list()
+      add_row <- function(group, label, get, type = NULL, digits = NULL) {
+        r <- list(stat = label)
+        for (i in seq_along(ok)) { val <- get(i); r[[vk[i]]] <- if (is.null(val)) NA_real_ else val }
+        r[["_group"]] <- group
+        if (!is.null(type)) r[["_type"]] <- type
+        if (!is.null(digits)) r[["_digits"]] <- digits
+        rows[[length(rows) + 1L]] <<- r
+      }
+      one <- function(key, group, ...) add_row(group, "", function(i) per[[i]][[key]], ...)
+      if ("n" %in% st) {
+        add_row("N", "Geçerli", function(i) per[[i]]$n, type = "integer")
+        add_row("N", "Eksik", function(i) per[[i]]$miss, type = "integer")
+      }
+      if ("mean" %in% st) one("mean", "Ortalama")
+      if ("se_mean" %in% st) one("se_mean", "Ortalamanın std. hatası")
+      if ("median" %in% st) one("median", "Medyan")
+      if ("mode" %in% st) one("mode", "Mod")
+      if ("sd" %in% st) one("sd", "Std. sapma")
+      if ("var" %in% st) one("var", "Varyans")
+      if ("skew" %in% st) { one("skew", "Çarpıklık"); one("se_skew", "Çarpıklığın std. hatası") }
+      if ("kurt" %in% st) { one("kurt", "Basıklık"); one("se_kurt", "Basıklığın std. hatası") }
+      if ("range" %in% st) one("range", "Ranj")
+      if ("min" %in% st) one("min", "Minimum")
+      if ("max" %in% st) one("max", "Maksimum")
+      if ("sum" %in% st) one("sum", "Toplam")
+      pq <- sort(unique(c(if ("quartiles" %in% st) c(25, 50, 75), pcts)))
+      for (p in pq)
+        add_row("Yüzdelikler", format(p), function(i) if (info[[ok[i]]]$num) .a_q6(info[[ok[i]]]$x, p / 100) else NULL)
       fn <- c(if (multi_mode && "mode" %in% st) "Birden fazla mod var; en küçük değer gösterilmiştir.",
-              if (any(vapply(info, function(i) !i$num, TRUE))) "Sayısal olmayan (kategorik) değişkenler için yalnızca N ve mod hesaplanır.",
-              if (length(pcts) || "quartiles" %in% st) "Yüzdelikler SPSS'in 'ağırlıklı ortalama' tanımıyla (R: quantile type = 6) hesaplanmıştır.")
+              if (any(vapply(info, function(i) !i$num, TRUE))) "Sayısal olmayan (kategorik) değişkenler için yalnızca N ve mod hesaplanır; diğer hücreler boştur.",
+              if (length(pq)) "Yüzdelikler SPSS'in 'ağırlıklı ortalama' tanımıyla (R: quantile type = 6) hesaplanmıştır.")
       .a_table(ctx, "freq_stats", "İstatistikler", rows, cols, footnotes = fn)
     }
 
@@ -78,14 +89,14 @@ rders_frequencies <- function(data, opts = list()) {
       if (is.numeric(x)) { o <- order(as.numeric(lev)); lev <- lev[o]; cnt <- cnt[o] }
       if (show_tab) {
         if (length(lev) > 200) { .a_warn(ctx, "TABLE_TRUNCATED", sprintf("'%s' için %d farklı değer var; tabloda yalnızca ilk 200'ü gösterildi.", v, length(lev))); lev <- lev[1:200]; cnt <- cnt[1:200] }
-        cols <- list(.a_c("kind", "", "text"), .a_c("level", v, "text"), .a_c("n", "Frekans", "integer"), .a_c("pct", "Yüzde", "percent", 1),
+        cols <- list(.a_c("level", v, "text"), .a_c("n", "Frekans", "integer"), .a_c("pct", "Yüzde", "percent", 1),
                      .a_c("vpct", "Geçerli yüzde", "percent", 1), .a_c("cum", "Kümülatif yüzde", "percent", 1))
-        rows <- lapply(seq_along(lev), function(i) list(kind = if (i == 1) "Geçerli" else "", level = lev[i], n = cnt[i],
-                       pct = 100 * cnt[i] / N, vpct = 100 * cnt[i] / I$n, cum = 100 * sum(cnt[1:i]) / I$n))
-        rows[[length(rows) + 1L]] <- list(kind = "", level = "Toplam", n = I$n, pct = 100 * I$n / N, vpct = 100, cum = NA_real_, `_bold` = TRUE)
+        rows <- lapply(seq_along(lev), function(i) list(level = lev[i], n = cnt[i],
+                       pct = 100 * cnt[i] / N, vpct = 100 * cnt[i] / I$n, cum = 100 * sum(cnt[1:i]) / I$n, `_group` = "Geçerli"))
+        rows[[length(rows) + 1L]] <- list(level = "Toplam", n = I$n, pct = 100 * I$n / N, vpct = 100, cum = NA_real_, `_bold` = TRUE, `_group` = "Geçerli")
         if (I$miss > 0) {
-          rows[[length(rows) + 1L]] <- list(kind = "Eksik", level = "Sistem", n = I$miss, pct = 100 * I$miss / N, vpct = NA_real_, cum = NA_real_)
-          rows[[length(rows) + 1L]] <- list(kind = "", level = "Toplam", n = N, pct = 100, vpct = NA_real_, cum = NA_real_, `_bold` = TRUE)
+          rows[[length(rows) + 1L]] <- list(level = "Sistem", n = I$miss, pct = 100 * I$miss / N, vpct = NA_real_, cum = NA_real_, `_group` = "Eksik")
+          rows[[length(rows) + 1L]] <- list(level = "Toplam", n = N, pct = 100, vpct = NA_real_, cum = NA_real_, `_bold` = TRUE, `_group` = "")
         }
         .a_table(ctx, paste0("freq_", v), paste0("Frekans Tablosu: ", v), rows, cols)
       }

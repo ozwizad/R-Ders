@@ -100,7 +100,7 @@ rders_factor <- function(data, opts = list()) {
   if (kmo_on) blocks[[length(blocks) + 1]] <- rders_b_tbl("kmo_bartlett", "KMO ve Bartlett Testi",
     rders_b_df(kmo = km$kmo, chi = km$chi, df = km$df, p = km$p),
     list(list("kmo", "Kaiser-Meyer-Olkin Örneklem Yeterliliği"), list("chi", "Yaklaşık Ki-kare"), list("df", "sd", "integer"), list("p", "Sig.", "pvalue")),
-    groups = list(rders_b_grp("", 1), rders_b_grp("Bartlett Küresellik Testi", 3)))
+    vertical = TRUE, vgroups = list(chi = "Bartlett Küresellik Testi", df = "Bartlett Küresellik Testi", p = "Bartlett Küresellik Testi"))
 
   # ---- çıkarım -------------------------------------------------------------------
   init_h <- rep(1, p); extra <- NULL; gof <- NULL

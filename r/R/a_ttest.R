@@ -1,6 +1,7 @@
 # t testleri (SPSS: Analyze > Compare Means > One-Sample / Independent-Samples / Paired-Samples T Test)
 
 .a_tt_cl <- function(conf) sprintf("%%%s GA", format(conf))
+.a_tt_ci_label <- function(conf) sprintf("Farkın %%%s Güven Aralığı", format(conf))
 
 # Etki büyüklüğü: d, Hedges g, GA (merkezi olmayan t). tval: ilgili t; df: serbestlik; k: ncp = d*k
 .a_tt_effect <- function(d, tval, df, k, conf) {
@@ -45,12 +46,12 @@ rders_ttest_one <- function(data, opts = list()) {
     }
     if (!length(srows)) rders_stop("TOO_FEW_OBS", "Hiçbir değişken için t testi hesaplanamadı.", message = "no results")
     .a_table(ctx, "t1_stats", "Tek Örneklem İstatistikleri", srows,
-      list(.a_c("variable", "", "text"), .a_c("n", "N", "integer"), .a_c("mean", "Ortalama"), .a_c("sd", "Std. sapma"), .a_c("se", "Ort. std. hatası", "number", 3)))
+      list(.a_c("variable", "", "text"), .a_c("n", "N", "integer"), .a_c("mean", "Ortalama"), .a_c("sd", "Std. sapma"), .a_c("se", "Std. Hata Ortalaması", "number", 3)))
     .a_table(ctx, "t1_test", "Tek Örneklem Testi", trows,
-      list(.a_c("variable", "", "text"), .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "integer"), .a_c("p1", "p (tek yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "p (iki yönlü)", "pvalue", bounded = TRUE),
-           .a_c("diff", "Ortalama farkı", "number", 3), .a_c("lo", paste0(.a_tt_cl(conf), " alt"), "number", 3), .a_c("hi", paste0(.a_tt_cl(conf), " üst"), "number", 3)),
-      groups = list(.a_gm("", 1), .a_gm(paste0("Test değeri = ", format(mu)), 7)),
-      footnotes = "Ortalama farkı = örneklem ortalaması − test değeri; güven aralığı farkın aralığıdır.")
+      list(.a_c("variable", "", "text"), .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "integer"), .a_c("p1", "Sig. (1 yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "Sig. (2 yönlü)", "pvalue", bounded = TRUE),
+           .a_c("diff", "Ortalama Fark", "number", 3), .a_c("lo", "Alt", "number", 3), .a_c("hi", "Üst", "number", 3)),
+      groups = list(.a_gm("", 1), .a_gm(paste0("Test Değeri = ", format(mu)), 5), .a_gm(.a_tt_ci_label(conf), 2)),
+      footnotes = "Ortalama Fark = örneklem ortalaması − test değeri; güven aralığı farkın aralığıdır.")
     if (do_eff) .a_tt_eff_table(ctx, "t1_effect", "Tek Örneklem Etki Büyüklükleri", erows, "a. Standartlaştırıcı: örneklem standart sapması (Hedges için SS / J).")
     .a_assump(ctx, items); .a_text(ctx, "apa", ap); .a_text(ctx, "interpretation", ip)
     ctx$code <- c("# Tek örneklem t testi (SPSS: Analiz > Ortalamaları Karşılaştır > Tek Örneklem t Testi)",
@@ -114,13 +115,13 @@ rders_ttest_ind <- function(data, opts = list()) {
     }
     if (!length(gs)) rders_stop("TOO_FEW_OBS", "Hiçbir bağımlı değişken için test hesaplanamadı.", message = "no results")
     .a_table(ctx, "t2_group", "Grup İstatistikleri", gs,
-      list(.a_c("group", gv, "text"), .a_c("n", "N", "integer"), .a_c("mean", "Ortalama"), .a_c("sd", "Std. sapma"), .a_c("se", "Ort. std. hatası", "number", 3)))
+      list(.a_c("group", gv, "text"), .a_c("n", "N", "integer"), .a_c("mean", "Ortalama"), .a_c("sd", "Std. sapma"), .a_c("se", "Std. Hata Ortalaması", "number", 3)))
     .a_table(ctx, "t2_test", "Bağımsız Örneklemler Testi", tt,
-      list(.a_c("term", "", "text"), .a_c("lf", "F", "number", 3, italic = TRUE), .a_c("lp", "p", "pvalue", bounded = TRUE),
-           .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "number", 3), .a_c("p1", "p (tek yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "p (iki yönlü)", "pvalue", bounded = TRUE),
-           .a_c("diff", "Ortalama farkı", "number", 3), .a_c("se", "Fark std. hatası", "number", 3), .a_c("lo", paste0(.a_tt_cl(conf), " alt"), "number", 3), .a_c("hi", paste0(.a_tt_cl(conf), " üst"), "number", 3)),
-      groups = list(.a_gm("", 1), .a_gm("Levene varyans eşitliği testi", 2), .a_gm("Ortalamaların eşitliği için t testi", 8)),
-      footnotes = sprintf("Ortalama farkı = %s − %s. Levene testi ortalamaya dayalıdır (SPSS varsayılanı).", lv[1], lv[2]))
+      list(.a_c("term", "", "text"), .a_c("lf", "F", "number", 3, italic = TRUE), .a_c("lp", "Sig.", "pvalue", bounded = TRUE),
+           .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "number", 3), .a_c("p1", "Sig. (1 yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "Sig. (2 yönlü)", "pvalue", bounded = TRUE),
+           .a_c("diff", "Ortalama Fark", "number", 3), .a_c("se", "Std. Hata Farkı", "number", 3), .a_c("lo", "Alt", "number", 3), .a_c("hi", "Üst", "number", 3)),
+      groups = list(.a_gm("", 1), .a_gm("Varyansların Eşitliği için Levene Testi", 2), .a_gm("Ortalamaların Eşitliği için t Testi", 6), .a_gm(.a_tt_ci_label(conf), 2)),
+      footnotes = sprintf("Ortalama Fark = %s − %s. Levene testi ortalamaya dayalıdır (SPSS varsayılanı).", lv[1], lv[2]))
     if (do_eff) .a_tt_eff_table(ctx, "t2_effect", "Bağımsız Örneklemler Etki Büyüklükleri", ef, "a. Standartlaştırıcı: havuzlanmış standart sapma (Hedges için SS / J).")
     .a_assump(ctx, items); .a_text(ctx, "apa", ap); .a_text(ctx, "interpretation", ip)
     ctx$code <- c("# Bağımsız örneklemler t testi (SPSS: Analiz > Ortalamaları Karşılaştır > Bağımsız Örneklemler t Testi)",
@@ -178,13 +179,13 @@ rders_ttest_paired <- function(data, opts = list()) {
     }
     if (!length(tt)) rders_stop("TOO_FEW_OBS", "Hiçbir çift için test hesaplanamadı.", message = "no results")
     .a_table(ctx, "tp_stats", "Eşleştirilmiş Örneklem İstatistikleri", ss,
-      list(.a_c("pair", "", "text"), .a_c("variable", "Değişken", "text"), .a_c("mean", "Ortalama"), .a_c("n", "N", "integer"), .a_c("sd", "Std. sapma"), .a_c("se", "Ort. std. hatası", "number", 3)))
+      list(.a_c("pair", "", "text"), .a_c("variable", "Değişken", "text"), .a_c("mean", "Ortalama"), .a_c("n", "N", "integer"), .a_c("sd", "Std. sapma"), .a_c("se", "Std. Hata Ortalaması", "number", 3)))
     .a_table(ctx, "tp_corr", "Eşleştirilmiş Örneklem Korelasyonları", cr,
-      list(.a_c("pair", "", "text"), .a_c("n", "N", "integer"), .a_c("r", "Korelasyon", "number", 3, bounded = TRUE), .a_c("p1", "p (tek yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "p (iki yönlü)", "pvalue", bounded = TRUE)))
+      list(.a_c("pair", "", "text"), .a_c("n", "N", "integer"), .a_c("r", "Korelasyon", "number", 3, bounded = TRUE), .a_c("p1", "Sig. (1 yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "Sig. (2 yönlü)", "pvalue", bounded = TRUE)))
     .a_table(ctx, "tp_test", "Eşleştirilmiş Örneklem Testi", tt,
-      list(.a_c("pair", "", "text"), .a_c("mean", "Ortalama", "number", 3), .a_c("sd", "Std. sapma", "number", 3), .a_c("se", "Ort. std. hatası", "number", 3), .a_c("lo", paste0(.a_tt_cl(conf), " alt"), "number", 3), .a_c("hi", paste0(.a_tt_cl(conf), " üst"), "number", 3),
-           .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "integer"), .a_c("p1", "p (tek yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "p (iki yönlü)", "pvalue", bounded = TRUE)),
-      groups = list(.a_gm("", 1), .a_gm("Eşleştirilmiş farklar", 5), .a_gm("", 4)), footnotes = "Fark = 1. ölçüm − 2. ölçüm.")
+      list(.a_c("pair", "", "text"), .a_c("mean", "Ortalama", "number", 3), .a_c("sd", "Std. sapma", "number", 3), .a_c("se", "Std. Hata Ortalaması", "number", 3), .a_c("lo", "Alt", "number", 3), .a_c("hi", "Üst", "number", 3),
+           .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "integer"), .a_c("p1", "Sig. (1 yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "Sig. (2 yönlü)", "pvalue", bounded = TRUE)),
+      groups = list(.a_gm("", 1), .a_gm("Eşleştirilmiş Farklar", 3), .a_gm(.a_tt_ci_label(conf), 2), .a_gm("", 4)), footnotes = "Fark = 1. ölçüm − 2. ölçüm.")
     if (do_eff) .a_tt_eff_table(ctx, "tp_effect", "Eşleştirilmiş Örneklem Etki Büyüklükleri", ef, "a. Standartlaştırıcı: farkların standart sapması (Hedges için SS / J).")
     .a_assump(ctx, items); .a_text(ctx, "apa", ap); .a_text(ctx, "interpretation", ip)
     ctx$code <- c("# Eşleştirilmiş örneklemler t testi (SPSS: Analiz > Ortalamaları Karşılaştır > Eşleştirilmiş Örneklemler t Testi)",

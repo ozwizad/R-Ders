@@ -204,7 +204,9 @@ pr <- predict(fa, n.ahead = 5); fc <- blk(o, "forecast")
 check(near(col(fc, "f"), pr$pred, 1e-8) && near(col(fc, "lo"), pr$pred - qnorm(.975) * pr$se, 1e-8), "öngörü ve %95 GA = predict()")
 check(nplots(o, "xy") == 1 && nplots(o, "acf") == 1, "xy (gözlenen+uyum+öngörü+GA) ve artık ACF grafikleri")
 sr <- Filter(function(b) identical(b$kind, "xy"), o$blocks)[[1]]$data$series
-check(length(sr) == 5 && isTRUE(sr[[3]]$dash) && isTRUE(sr[[4]]$dash), "xy: 5 seri, öngörü ve GA kesikli")
+xd <- Filter(function(b) identical(b$kind, "xy"), o$blocks)[[1]]$data
+check(length(sr) == 3 && isTRUE(sr[[2]]$thin) && isTRUE(sr[[3]]$dash), "xy: 3 seri (gözlenen düz, uyum ince, öngörü kesikli)")
+check(length(xd$bands) == 1 && xd$bands[[1]]$name == "%95 GA" && length(xd$bands[[1]]$x) == 5 && near(unlist(xd$bands[[1]]$lower), pr$pred - qnorm(.975) * pr$se, 1e-8), "xy: tek %95 GA bandı (bands)")
 check(code_runs(o, lhd), "üretilen kod çalışıyor (AR(1))")
 usd <- data.frame(z = as.numeric(USAccDeaths))
 o <- run("ts_arima", usd, list(var = "z", p = 0, d = 1, q = 1, sp = 0, sd = 1, sq = 1, period = 12, h = 12, const = FALSE))

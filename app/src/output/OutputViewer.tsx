@@ -7,6 +7,7 @@ import { exportOutput } from '../export';
 import { copyText } from '../lib/clipboard';
 import { clearOutputs, moveOutput, removeOutput, toast, toggleOutputHidden } from '../state/actions';
 import { setState, useStore } from '../state/store';
+import { hasTinyP } from '../lib/apa';
 import { AssumptionsView, ErrorCard, PlotBlockView, TableBlockView, TextBlockView } from './blocks';
 
 interface Node { key: string; label: string; anchor: string; kind: string; level: number }
@@ -15,19 +16,20 @@ interface Node { key: string; label: string; anchor: string; kind: string; level
 function buildTree(items: OutputItem[]) {
   let t = 0, f = 0;
   const nums = new Map<string, number>();
+  let tip: string | null = null; // "< .001" ipucu yalnızca ilk uygun tabloda
   const trees = items.map((it) => {
     const nodes: Node[] = [];
     it.result.blocks.forEach((b, i) => {
       const anchor = `blk-${it.id}-${i}`;
       if (b.type === 'heading') nodes.push({ key: anchor, label: b.text, anchor, kind: 'heading', level: 1 });
-      else if (b.type === 'table') { if (!it.hidden) t++; nums.set(anchor, it.hidden ? 0 : t); nodes.push({ key: anchor, label: `Tablo ${it.hidden ? '' : t}: ${b.title}`.replace('Tablo : ', 'Tablo: '), anchor, kind: 'table', level: 2 }); }
+      else if (b.type === 'table') { if (!it.hidden) t++; if (!it.hidden && tip === null && hasTinyP(b)) tip = anchor; nums.set(anchor, it.hidden ? 0 : t); nodes.push({ key: anchor, label: `Tablo ${it.hidden ? '' : t}: ${b.title}`.replace('Tablo : ', 'Tablo: '), anchor, kind: 'table', level: 2 }); }
       else if (b.type === 'plot') { if (!it.hidden) f++; nums.set(anchor, it.hidden ? 0 : f); nodes.push({ key: anchor, label: `Şekil ${it.hidden ? '' : f}: ${b.title}`.replace('Şekil : ', 'Şekil: '), anchor, kind: 'plot', level: 2 }); }
       else if (b.type === 'text') nodes.push({ key: anchor, label: ({ apa: 'APA cümlesi', interpretation: 'Yorum', note: 'Not', console: 'Konsol' } as const)[b.style], anchor, kind: 'text', level: 2 });
       else nodes.push({ key: anchor, label: 'Varsayımlar', anchor, kind: 'assumptions', level: 2 });
     });
     return nodes;
   });
-  return { trees, nums };
+  return { trees, nums, tip };
 }
 
 function scrollToId(id: string) {
@@ -77,13 +79,13 @@ function Outline({ items, trees }: { items: OutputItem[]; trees: Node[][] }) {
   );
 }
 
-function renderBlock(b: Block, anchor: string, num: number) {
-  return <ErrorBoundary key={anchor} label="Bu çıktı bloğu gösterilemedi.">{renderBlockInner(b, anchor, num)}</ErrorBoundary>;
+function renderBlock(b: Block, anchor: string, num: number, tip: string | null) {
+  return <ErrorBoundary key={anchor} label="Bu çıktı bloğu gösterilemedi.">{renderBlockInner(b, anchor, num, tip === anchor)}</ErrorBoundary>;
 }
-function renderBlockInner(b: Block, anchor: string, num: number) {
+function renderBlockInner(b: Block, anchor: string, num: number, tip: boolean) {
   switch (b.type) {
     case 'heading': return <h3 id={anchor} key={anchor} className="output-block m-0 mt-3 px-3 text-base font-semibold">{b.text}</h3>;
-    case 'table': return <TableBlockView key={anchor} block={b} number={num} anchor={anchor} />;
+    case 'table': return <TableBlockView key={anchor} block={b} number={num} anchor={anchor} pTip={tip} />;
     case 'plot': return <PlotBlockView key={anchor} block={b} number={num} anchor={anchor} />;
     case 'text': return <div id={anchor} key={anchor} className="px-3"><TextBlockView block={b} /></div>;
     case 'assumptions': return <div id={anchor} key={anchor} className="px-3"><AssumptionsView block={b} /></div>;
@@ -91,7 +93,7 @@ function renderBlockInner(b: Block, anchor: string, num: number) {
   }
 }
 
-function ItemView({ it, index, nums }: { it: OutputItem; index: number; nums: Map<string, number> }) {
+function ItemView({ it, index, nums, tip }: { it: OutputItem; index: number; nums: Map<string, number>; tip: string | null }) {
   const time = new Date(it.createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   if (it.hidden) {
     return <section id={`item-${it.id}`} className="output-item is-hidden flex items-center gap-2 rounded-md border border-dashed border-line px-3 py-1.5 text-sm text-muted"><span className="flex-1">{index + 1}. {it.title} (gizli)</span><Button variant="ghost" onClick={() => toggleOutputHidden(it.id)}>Göster</Button></section>;
@@ -114,7 +116,7 @@ function ItemView({ it, index, nums }: { it: OutputItem; index: number; nums: Ma
       {r.warnings?.length ? (
         <ul className="m-0 mx-3 list-none rounded-md border border-warn bg-warnsoft px-3 py-2 text-sm" aria-label="Uyarılar">{r.warnings.map((w, i) => <li key={i} className="flex gap-2"><span aria-hidden>⚠</span><span>{w.message}</span></li>)}</ul>
       ) : null}
-      {r.error ? <div className="px-3"><ErrorCard error={r.error} /></div> : r.blocks.map((b, i) => (b.type === 'heading' && i === 0 && b.text === it.title ? null : renderBlock(b, `blk-${it.id}-${i}`, nums.get(`blk-${it.id}-${i}`) ?? 0)))}
+      {r.error ? <div className="px-3"><ErrorCard error={r.error} /></div> : r.blocks.map((b, i) => (b.type === 'heading' && i === 0 && b.text === it.title ? null : renderBlock(b, `blk-${it.id}-${i}`, nums.get(`blk-${it.id}-${i}`) ?? 0, tip)))}
     </section>
   );
 }
@@ -134,7 +136,7 @@ export function OutputViewer() {
 }
 function OutputViewerInner() {
   const outputs = useStore((s) => s.outputs);
-  const { trees, nums } = useMemo(() => { try { return buildTree(outputs); } catch { return { trees: outputs.map(() => [] as Node[]), nums: new Map<string, number>() }; } }, [outputs]);
+  const { trees, nums, tip } = useMemo(() => { try { return buildTree(outputs); } catch { return { trees: outputs.map(() => [] as Node[]), nums: new Map<string, number>(), tip: null as string | null }; } }, [outputs]);
   const [userOutline, setUserOutline] = useState<boolean | null>(null);
   const panel = useRef<HTMLElement>(null);
   const [wide, setWide] = useState(true);
@@ -162,7 +164,7 @@ function OutputViewerInner() {
         <div className="output-scroll min-w-0 flex-1 overflow-auto p-3" id="output-print-root">
           {outputs.length === 0 ? (
             <div className="mx-auto mt-16 max-w-sm text-center text-muted"><p className="text-base text-fg">Henüz çıktı yok</p><p className="mt-1 text-sm">Analiz menüsünden bir test seçin ya da editörde R kodu çalıştırın. Sonuçlar burada APA tablosu olarak görünür.</p></div>
-          ) : <div className="flex flex-col gap-4">{outputs.map((it, i) => <ErrorBoundary key={it.id} label={`${i + 1}. çıktı gösterilemedi.`}><ItemView it={it} index={i} nums={nums} /></ErrorBoundary>)}</div>}
+          ) : <div className="flex flex-col gap-4">{outputs.map((it, i) => <ErrorBoundary key={it.id} label={`${i + 1}. çıktı gösterilemedi.`}><ItemView it={it} index={i} nums={nums} tip={tip} /></ErrorBoundary>)}</div>}
         </div>
       </div>
     </section>

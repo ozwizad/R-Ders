@@ -121,8 +121,8 @@ rders_crosstabs <- function(data, opts = list()) {
       groups = list(.a_gm("", 1), .a_gm("Geçerli", 2), .a_gm("Eksik", 2), .a_gm("Toplam", 2)))
 
     # --- Çapraz tablo
-    stl <- c(observed = "Sayı", expected = "Beklenen sayı", row_pct = paste0("% (", rv, " içinde)"), col_pct = paste0("% (", cv, " içinde)"),
-             total_pct = "% (toplam)", std_resid = "Standartlaştırılmış artık", adj_resid = "Düzeltilmiş artık")
+    stl <- c(observed = "Sayı", expected = "Beklenen Sayı", row_pct = paste0(rv, " içinde %"), col_pct = paste0(cv, " içinde %"),
+             total_pct = "Toplam %", std_resid = "Standartlaştırılmış Artık", adj_resid = "Düzeltilmiş Artık")
     cells <- intersect(names(stl), cells)
     xcols <- c(list(.a_c("rowlab", rv, "text"), .a_c("stat", "", "text")), lapply(seq_along(cl), function(j) .a_c(paste0("c", j), cl[j], "text")), list(.a_c("total", "Toplam", "text")))
     xrows <- list()

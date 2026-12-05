@@ -17,7 +17,7 @@
 .a_warn <- function(ctx, code, msg) {
   ctx$warn[[length(ctx$warn) + 1L]] <- rders_warning(code, msg); invisible(NULL)
 }
-.a_c <- function(key, label, type = "number", digits = 2, bounded = FALSE, italic = FALSE) {
+.a_c <- function(key, label, type = "number", digits = 3, bounded = FALSE, italic = FALSE) {
   col <- list(key = key, label = label, type = type)
   if (type %in% c("number", "percent")) col$digits <- digits
   if (bounded) col$bounded <- TRUE
@@ -183,9 +183,9 @@
   f <- .a_hinges(x); iqr <- f[4] - f[2]
   lo <- f[2] - 1.5 * iqr; hi <- f[4] + 1.5 * iqr
   inside <- x[x >= lo & x <= hi]
-  out <- which(x < lo | x > hi)
+  out <- which(x < lo | x > hi); ext <- (x < f[2] - 3 * iqr | x > f[4] + 3 * iqr)
   list(name = name, min = min(inside), q1 = f[2], median = f[3], q3 = f[4], max = max(inside),
-       outliers = lapply(out, function(i) list(value = x[i], row = rows[i])))
+       outliers = lapply(out, function(i) list(value = x[i], row = rows[i], extreme = isTRUE(ext[i]))))
 }
 
 # ---- Levene ve varyans analizi ----------------------------------------------
@@ -356,8 +356,8 @@
        se = ph$se[r], p = ph$p[r], lo = ph$lo[r], hi = ph$hi[r]))
 .a_ph_table <- function(ctx, id, method, dvname, ph, alpha = .05, extra_note = NULL, label = NULL) {
   cols <- list(.a_c("i", "(I) Grup", "text"), .a_c("j", "(J) Grup", "text"),
-               .a_c("diff", "Ortalama farkı (I−J)", "number", 3), .a_c("se", "Std. hata", "number", 3),
-               .a_c("p", "p", "pvalue", bounded = TRUE), .a_c("lo", "Alt sınır", "number", 3), .a_c("hi", "Üst sınır", "number", 3))
+               .a_c("diff", "Ortalama Fark (I-J)", "number", 3), .a_c("se", "Std. Hata", "number", 3),
+               .a_c("p", "Sig.", "pvalue", bounded = TRUE), .a_c("lo", "Alt sınır", "number", 3), .a_c("hi", "Üst sınır", "number", 3))
   rows <- .a_ph_rows(ph, alpha); for (r in seq_along(rows)) rows[[r]][["_group"]] <- dvname
   fn <- c(sprintf("*. Ortalama farkı %s düzeyinde anlamlıdır.", .a_fmtb(alpha, 2)), extra_note)
   .a_table(ctx, id, paste0("Çoklu Karşılaştırmalar: ", if (is.null(label)) .a_ph_label[[method]] else label), rows, cols,
@@ -437,8 +437,8 @@
                                       `_group` = if (eq) "Varyanslar eşit varsayıldı" else "Varyanslar eşit varsayılmadı")
   }
   .a_table(ctx, paste0("aw_contrast_tests_", v), paste0("Kontrast Testleri: ", v), rows,
-           list(.a_c("contrast", "Kontrast", "integer"), .a_c("value", "Kontrastın değeri", "number", 3), .a_c("se", "Std. hata", "number", 3),
-                .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "number", 3), .a_c("p", "p (2 yönlü)", "pvalue", bounded = TRUE)),
+           list(.a_c("contrast", "Kontrast", "integer"), .a_c("value", "Kontrastın değeri", "number", 3), .a_c("se", "Std. Hata", "number", 3),
+                .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "number", 3), .a_c("p", "Sig. (2 yönlü)", "pvalue", bounded = TRUE)),
            footnotes = "Kontrast = katsayılar × grup ortalamaları toplamı; H0: kontrastın değeri 0.")
 }
 

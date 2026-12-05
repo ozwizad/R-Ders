@@ -4,7 +4,7 @@ import re
 JS_ITEM = """
 (el) => {
   const q = (s) => Array.from(el.querySelectorAll(s));
-  const tables = q('table.apa-table').map(t => ({rows: t.querySelectorAll('tbody tr').length, cols: t.querySelectorAll('thead tr:last-child th').length,
+  const tables = q('table.apa-table').map(t => ({rows: +(t.dataset.totalRows || t.querySelectorAll('tbody tr').length), cols: t.querySelectorAll('thead tr:last-child th').length,
     text: t.innerText, cells: t.querySelectorAll('tbody td').length}));
   const plots = q('figure .overflow-x-auto svg').map(s => ({
     marks: s.querySelectorAll('rect, circle, path, polygon, polyline').length,

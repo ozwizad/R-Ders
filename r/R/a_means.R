@@ -11,7 +11,7 @@ rders_means <- function(data, opts = list()) {
     do_eta <- .a_bool(opts, "eta", FALSE)
     if (any(dvs %in% gv)) rders_stop("BAD_OPTION", "Bağımlı ve bağımsız listede aynı değişken olamaz.", message = "duplicate variables")
     ctx <- .a_ctx(); .a_heading(ctx, "Ortalamalar")
-    lab <- c(mean = "Ortalama", n = "N", sd = "Std. sapma", se_mean = "Ort. std. hatası", median = "Medyan", min = "Minimum", max = "Maksimum", var = "Varyans")
+    lab <- c(mean = "Ortalama", n = "N", sd = "Std. sapma", se_mean = "Std. Hata Ortalaması", median = "Medyan", min = "Minimum", max = "Maksimum", var = "Varyans")
     cs <- function(x) { n <- length(x); list(mean = mean(x), n = n, sd = if (n > 1) sd(x) else NA_real_, se_mean = if (n > 1) sd(x) / sqrt(n) else NA_real_,
                                              median = median(x), min = min(x), max = max(x), var = if (n > 1) var(x) else NA_real_) }
     case_rows <- list(); apa <- character(); ip <- character()
@@ -30,7 +30,7 @@ rders_means <- function(data, opts = list()) {
       .a_na_warn(ctx, nrow(data) - nrow(d), sprintf("'%s'", v))
       y <- d[[v]]; g1 <- .a_factor(d[[gv[1]]]); g2 <- if (length(gv) > 1) .a_factor(d[[gv[2]]]) else NULL
       cols <- c(list(.a_c("g1", gv[1], "text")), if (length(gv) > 1) list(.a_c("g2", gv[2], "text")),
-                lapply(st, function(k) .a_c(k, lab[[k]], if (k == "n") "integer" else "number", 2)))
+                lapply(st, function(k) .a_c(k, lab[[k]], if (k == "n") "integer" else "number", 3)))
       mk <- function(a, b, x, bold = FALSE) { r <- c(list(g1 = a), if (length(gv) > 1) list(g2 = b), cs(x)[st]); if (bold) r[["_bold"]] <- TRUE; r[["_group"]] <- v; r }
       rows <- list()
       for (a in levels(g1)) {
@@ -51,7 +51,7 @@ rders_means <- function(data, opts = list()) {
                         list(src = "Gruplar içi", ss = one$ssw, df = one$dfw, ms = one$msw, f = NA_real_, p = NA_real_, `_group` = v),
                         list(src = "Toplam", ss = one$sst, df = one$N - 1, ms = NA_real_, f = NA_real_, p = NA_real_, `_group` = v, `_bold` = TRUE))
           .a_table(ctx, paste0("means_anova_", v), paste0("ANOVA Tablosu: ", v), arows,
-                   list(.a_c("src", "", "text"), .a_c("ss", "Kareler toplamı", "number", 3), .a_c("df", "sd", "integer"), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "p", "pvalue", bounded = TRUE)),
+                   list(.a_c("src", "", "text"), .a_c("ss", "Kareler toplamı", "number", 3), .a_c("df", "sd", "integer"), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "Sig.", "pvalue", bounded = TRUE)),
                    footnotes = if (length(gv) > 1) "ANOVA ve eta yalnızca ilk bağımsız değişken (katman 1) için hesaplanmıştır." else NULL)
           eta2 <- one$ssb / one$sst
           .a_table(ctx, paste0("means_eta_", v), paste0("İlişki Ölçüleri: ", v), list(list(src = paste0(v, " * ", gv[1]), eta = sqrt(eta2), eta2 = eta2)),

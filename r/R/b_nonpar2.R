@@ -177,12 +177,12 @@ rders_np_two_independent <- function(data, opts = list()) {
     if (eff) sp <- c(sp, list(list("r", "Etki büyüklüğü r")))
     d <- d[, vapply(sp, `[[`, "", 1), drop = FALSE]
     blocks[[length(blocks) + 1]] <- rders_b_tbl("test_mw", "Test İstatistikleri (Mann-Whitney)", d, sp,
-      footnotes = c(sprintf("a. Gruplama Değişkeni: %s", gv), if ("pe" %in% names(d)) "b. Eşit değerler için düzeltilmemiş kesin p değeri." else NULL, if (eff) "Not. r = |Z| / √N (N = toplam gözlem sayısı)." else NULL))
+      footnotes = c(sprintf("a. Gruplama Değişkeni: %s", gv), if ("pe" %in% names(d)) "b. Eşit değerler için düzeltilmemiş kesin p değeri." else NULL, if (eff) "Not. r = |Z| / √N (N = toplam gözlem sayısı)." else NULL), vertical = TRUE)
   }
   if (length(ksr)) blocks[[length(blocks) + 1]] <- rders_b_tbl("test_ks", "Test İstatistikleri (İki Örneklem Kolmogorov-Smirnov)", do.call(rbind, ksr),
     list(list("v", "Değişken", "text"), list("abs", "Mutlak"), list("pos", "Pozitif"), list("neg", "Negatif"), list("z", "Kolmogorov-Smirnov Z"),
          list("p", if (alt != "two" || exact_opt) paste0("Sig. (R ks.test, ", .np_sidew(alt), ")") else "Asimp. Sig. (2 yönlü)", "pvalue")),
-    groups = list(rders_b_grp("", 1), rders_b_grp("En Uç Farklar", 3), rders_b_grp("", 2)),
+    vertical = TRUE, vgroups = list(abs = "En Uç Farklar", pos = "En Uç Farklar", neg = "En Uç Farklar"),
     footnotes = c(sprintf("a. Gruplama Değişkeni: %s", gv), if (alt != "two") "b. Tek yönlü: \"1. > 2.\" için F1(x) > F2(x) (R ks.test alternative = \"greater\"); D istatistiği R'daki D+ / D- değeridir." else NULL))
   if (length(ksR)) blocks[[length(blocks) + 1]] <- rders_b_tbl("test_ks_r", "R Çıktısı (ks.test)", do.call(rbind, ksR),
     list(list("v", "Değişken", "text"), list("D", "D", "number", 4), list("p", "p", "pvalue"), list("meth", "Yöntem", "text")), footnotes = "R: ks.test(x, y, alternative =, exact = ). Küçük örneklemde ve bağ yoksa kesin p.")
@@ -298,17 +298,17 @@ rders_np_k_independent <- function(data, opts = list()) {
   rkdf <- do.call(rbind, rk)
   blocks[[length(blocks) + 1]] <- rders_b_tbl("ranks", "Sıralar", rkdf, c(list(list("g", gv, "text"), list("n", "N", "integer")), if ("kw" %in% tests || TRUE) list(list("mr", "Sıra Ortalaması", "number", 2))))
   if (length(kw)) blocks[[length(blocks) + 1]] <- rders_b_tbl("test_kw", "Test İstatistikleri (Kruskal-Wallis)", do.call(rbind, kw),
-    list(list("v", "Değişken", "text"), list("H", "Kruskal-Wallis H"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), footnotes = sprintf("a. Kruskal-Wallis Testi. Gruplama Değişkeni: %s", gv))
+    list(list("v", "Değişken", "text"), list("H", "Kruskal-Wallis H"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), footnotes = sprintf("a. Kruskal-Wallis Testi. Gruplama Değişkeni: %s", gv), vertical = TRUE)
   if (length(mf)) { d <- do.call(rbind, mf); d <- d[d$g != "", ]
     blocks[[length(blocks) + 1]] <- rders_b_tbl("median_freq", "Frekanslar (Medyan Testi)", d, list(list("g", gv, "text"), list("a", "> Medyan", "integer"), list("b", "<= Medyan", "integer"))) 
     me_d <- do.call(rbind, me)
     blocks[[length(blocks) + 1]] <- rders_b_tbl("test_median", "Test İstatistikleri (Medyan Testi)", me_d[, c("v", "n", "med", "chi", "df", "p")],
       list(list("v", "Değişken", "text"), list("n", "N", "integer"), list("med", "Medyan"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")),
-      footnotes = sprintf("a. %s: %d hücrenin (%%%s) beklenen frekansı 5'ten küçük. En küçük beklenen hücre frekansı %s.", me_d$v, me_d$nlow, rders_fmt(100 * me_d$nlow / me_d$cells, 1), rders_fmt(me_d$minE, 1))) }
+      footnotes = sprintf("a. %s: %d hücrenin (%%%s) beklenen frekansı 5'ten küçük. En küçük beklenen hücre frekansı %s.", me_d$v, me_d$nlow, rders_fmt(100 * me_d$nlow / me_d$cells, 1), rders_fmt(me_d$minE, 1)), vertical = TRUE) }
   if (length(jt)) blocks[[length(blocks) + 1]] <- rders_b_tbl("test_jt", "Jonckheere-Terpstra Testi", do.call(rbind, jt),
     list(list("v", "Değişken", "text"), list("k", "Gruplama Değişkenindeki Düzey Sayısı", "integer"), list("n", "N", "integer"), list("J", "Gözlenen J-T İstatistiği", "number", 1),
          list("mu", "Ortalama J-T", "number", 1), list("sd", "J-T Std. Sapması"), list("z", "Standart J-T İstatistiği"), list("p", "Asimp. Sig. (2 yönlü)", "pvalue")),
-    footnotes = sprintf("a. Gruplama Değişkeni: %s (düzey sırası artan sıra olarak alınmıştır).", gv))
+    footnotes = sprintf("a. Gruplama Değişkeni: %s (düzey sırası artan sıra olarak alınmıştır).", gv), vertical = TRUE)
   if (length(nm_)) blocks[[length(blocks) + 1]] <- rders_b_tbl("posthoc_nemenyi", "İkili Karşılaştırmalar (Nemenyi, ki-kare yaklaşımı)", do.call(rbind, nm_),
     list(list("cmp_", "Örneklem 1 - Örneklem 2", "text"), list("ts", "Sıra Ort. Farkı", "number", 3), list("chi", "Ki-kare (bağ düzeltmeli)"), list("p", "Sig.", "pvalue")),
     footnotes = "PMCMRplus::kwAllPairsNemenyiTest(method = \"Chisq\") ile aynı: (R̄i − R̄j)² / ((N(N+1)/12)(1/ni + 1/nj)), bağ düzeltmesi C ile bölünür; p = ki-kare(k − 1) üst kuyruğu. Ek çoklu karşılaştırma düzeltmesi yoktur.")
@@ -423,11 +423,11 @@ rders_np_two_related <- function(data, opts = list()) {
     d <- do.call(rbind, wt); sp <- list(list("v", "Çift", "text"), list("z", "Z"), list("p", if (alt == "two") "Asimp. Sig. (2 yönlü)" else "Sig. (1 yönlü)", "pvalue")); if (eff) sp <- c(sp, list(list("r", "Etki büyüklüğü r")))
     if (alt != "two" || exact) sp <- c(sp, list(list("meth", "Yöntem", "text")))
     blocks[[length(blocks) + 1]] <- rders_b_tbl("test_wilcoxon", "Test İstatistikleri (Wilcoxon)", d[, c(vapply(sp, `[[`, "", 1), "basis")][, vapply(sp, `[[`, "", 1)], sp,
-      footnotes = c(paste0("a. Wilcoxon İşaretli Sıralar Testi. Z, ", paste(unique(d$basis), collapse = " / "), " dayanır."), if (eff) "Not. r = |Z| / √N (N = toplam gözlem sayısı = 2 × çift sayısı)." else NULL)) }
+      footnotes = c(paste0("a. Wilcoxon İşaretli Sıralar Testi. Z, ", paste(unique(d$basis), collapse = " / "), " dayanır."), if (eff) "Not. r = |Z| / √N (N = toplam gözlem sayısı = 2 × çift sayısı)." else NULL), vertical = TRUE) }
   if (length(sr)) { blocks[[length(blocks) + 1]] <- rders_b_tbl("freq_sign", "Frekanslar (İşaret Testi)", do.call(rbind, sr), list(list("row", "", "text"), list("n", "N", "integer")),
       footnotes = c("a. İkinci ölçüm < birinci ölçüm", "b. İkinci ölçüm > birinci ölçüm", "c. İkinci ölçüm = birinci ölçüm"))
     blocks[[length(blocks) + 1]] <- rders_b_tbl("test_sign", "Test İstatistikleri (İşaret Testi)", do.call(rbind, st), list(list("v", "Çift", "text"), list("z", "Z"), list("p", paste0("Sig. (", .np_sidew(alt), ")"), "pvalue"), list("meth", "Yöntem", "text")),
-      footnotes = "a. İşaret testi. Kesin (binom) yöntemi ≤ 25 gözlemde, Z yaklaşımı daha büyük örneklemde kullanılır.") }
+      footnotes = "a. İşaret testi. Kesin (binom) yöntemi ≤ 25 gözlemde, Z yaklaşımı daha büyük örneklemde kullanılır.", vertical = TRUE) }
   if (length(wR)) blocks[[length(blocks) + 1]] <- rders_b_tbl("test_wilcoxon_r", "R Çıktısı (wilcox.test, eşli)", do.call(rbind, wR),
     list(list("v", "Çift", "text"), list("V", "V", "number", 1), list("n", "N (sıfır fark hariç)", "integer"), list("p", "p", "pvalue"), list("meth", "Yöntem", "text")),
     footnotes = "R: wilcox.test(x1, x2, paired = TRUE, alternative =, exact =, correct = TRUE). V = (1. ölçüm - 2. ölçüm) farklarından pozitiflerin sıra toplamı. Kesin p yalnızca n < 50, bağ ve sıfır fark yoksa.")
@@ -437,7 +437,7 @@ rders_np_two_related <- function(data, opts = list()) {
     footnotes = "DescTools::SignTest(x1, x2, paired = TRUE) ile aynı: binom.test(S, n, 0.5); GA sıra istatistiklerinden (ulaşılan gerçek güven düzeyi ile).")
   if (length(ct)) { blocks[[length(blocks) + 1]] <- rders_b_tbl("crosstab_mcnemar", "Çapraz Tablo (McNemar)", do.call(rbind, ct), list(list("r", "Birinci ölçüm", "text"), list("c1", "İkinci ölçüm: 1. düzey", "integer"), list("c2", "İkinci ölçüm: 2. düzey", "integer")))
     blocks[[length(blocks) + 1]] <- rders_b_tbl("test_mcnemar", "Test İstatistikleri (McNemar)", do.call(rbind, mt), list(list("v", "Çift", "text"), list("n", "N", "integer"), list("chi", "Ki-kare"), list("p", "Sig.", "pvalue"), list("meth", "Yöntem", "text")),
-      footnotes = "a. McNemar testi. ≤ 25 uyumsuz çiftte iki terimli (binom) dağılımla kesin p kullanılmıştır.") }
+      footnotes = "a. McNemar testi. ≤ 25 uyumsuz çiftte iki terimli (binom) dağılımla kesin p kullanılmıştır.", vertical = TRUE) }
   if (length(mcR)) blocks[[length(blocks) + 1]] <- rders_b_tbl("test_mcnemar_r", "R Çıktısı (mcnemar.test)", do.call(rbind, mcR),
     list(list("v", "Çift", "text"), list("b", "b (1→2)", "integer"), list("c", "c (2→1)", "integer"), list("chi0", "Ki-kare (düzeltmesiz)"), list("p0", "p", "pvalue"),
          list("chi1", "Ki-kare (süreklilik düzeltmeli)"), list("p1", "p", "pvalue"), list("pb", "Kesin binom p", "pvalue")),
@@ -473,7 +473,7 @@ rders_np_k_related <- function(data, opts = list()) {
     blocks[[length(blocks) + 1]] <- rders_b_tbl("ranks", "Sıralar", rders_b_df(v = vars, mr = mr), list(list("v", "Değişken", "text"), list("mr", "Sıra Ortalaması", "number", 2)))
     if ("friedman" %in% tests) {
       blocks[[length(blocks) + 1]] <- rders_b_tbl("test_friedman", "Test İstatistikleri (Friedman)", rders_b_df(n = n, chi = chi, df = k - 1, p = p),
-        list(list("n", "N", "integer"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), footnotes = "a. Friedman Testi")
+        list(list("n", "N", "integer"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), footnotes = "a. Friedman Testi", vertical = TRUE)
       code <- c(code, "friedman.test(as.matrix(x))   # Friedman ki-kare (tie düzeltmeli)")
       apa <- c(apa, sprintf("Friedman testi, %d ölçüm arasında %s, χ²(%d, N = %d) = %s, %s, Kendall W = %s.", k, if (p < .05) "anlamlı fark gösterdi" else "anlamlı fark göstermedi", k - 1, n, rders_fmt(chi), rders_b_pp(p), rders_fmt_nolead(W)))
       interp <- c(interp, sprintf("Sıra ortalamaları: %s. Ölçümler arasındaki fark %s (χ² = %s, p %s).%s", paste(sprintf("%s = %s", vars, rders_fmt(mr, 2)), collapse = ", "), if (p < .05) "anlamlı" else "anlamlı değil", rders_fmt(chi), rders_fmt_p(p),
@@ -499,7 +499,7 @@ rders_np_k_related <- function(data, opts = list()) {
     }
     if ("kendall_w" %in% tests) {
       blocks[[length(blocks) + 1]] <- rders_b_tbl("test_kendall", "Kendall W Testi", rders_b_df(n = n, w = W, chi = chi, df = k - 1, p = p),
-        list(list("n", "N", "integer"), list("w", "Kendall W"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), footnotes = "a. Kendall Uyum Katsayısı")
+        list(list("n", "N", "integer"), list("w", "Kendall W"), list("chi", "Ki-kare"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), footnotes = "a. Kendall Uyum Katsayısı", vertical = TRUE)
       code <- c(code, "chi <- friedman.test(as.matrix(x))$statistic; chi / (nrow(x) * (ncol(x) - 1))   # Kendall W")
       if (!"friedman" %in% tests) apa <- c(apa, sprintf("Kendall uyum katsayısı W = %s, χ²(%d, N = %d) = %s, %s.", rders_fmt_nolead(W), k - 1, n, rders_fmt(chi), rders_b_pp(p)))
       interp <- c(interp, sprintf("Kendall W = %s: değerlendirmeler arasındaki uyum %s (0 = uyum yok, 1 = tam uyum).", rders_fmt_nolead(W), if (W < .3) "zayıf" else if (W < .6) "orta" else "güçlü"))
@@ -516,7 +516,7 @@ rders_np_k_related <- function(data, opts = list()) {
     blocks[[length(blocks) + 1]] <- rders_b_tbl("freq_cochran", "Frekanslar (Cochran Q)", fr, list(list("v", "Değişken", "text"), list("v0", paste0("Değer: ", lvs[1]), "integer"), list("v1", paste0("Değer: ", lvs[2]), "integer")),
       footnotes = sprintf("Cochran Q testi %s değerini başarı (1) olarak ele alır.", lvs[2]))
     blocks[[length(blocks) + 1]] <- rders_b_tbl("test_cochran", "Test İstatistikleri (Cochran Q)", rders_b_df(n = n, q = Q, df = k - 1, p = p),
-      list(list("n", "N", "integer"), list("q", "Cochran Q"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")))
+      list(list("n", "N", "integer"), list("q", "Cochran Q"), list("df", "sd", "integer"), list("p", "Asimp. Sig.", "pvalue")), vertical = TRUE)
     code <- c(code, "# Cochran Q: ikili (0/1) veriler için",
       sprintf("B <- sapply(x, function(v) as.numeric(as.character(v) == %s)); k <- ncol(B); Cj <- colSums(B); Ri <- rowSums(B); Tt <- sum(B)", rders_b_q(lvs[2])),
       "Q <- (k - 1) * (k * sum(Cj^2) - Tt^2) / (k * Tt - sum(Ri^2)); pchisq(Q, k - 1, lower.tail = FALSE)")

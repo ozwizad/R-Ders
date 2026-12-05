@@ -73,14 +73,14 @@ rders_anova_rm <- function(data, opts = list()) {
     for (e in effs) { mv <- .a_mv_stats(e$H, Ez, e$q, dfE); mvres[[e$name]] <- mv
       for (tn in names(tnames)) mvrows[[length(mvrows) + 1L]] <- list(test = tnames[[tn]], value = mv[[tn]][1], f = mv[[tn]][2], df1 = mv[[tn]][3], df2 = mv[[tn]][4], p = mv[[tn]][5], peta = mv[[tn]][6], `_group` = e$name) }
     .a_table(ctx, "rm_mv", "Çok Değişkenli Testler (a)", mvrows,
-      list(.a_c("test", "", "text"), .a_c("value", "Değer", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("df1", "Hipotez sd", "number", 3), .a_c("df2", "Hata sd", "number", 3), .a_c("p", "p", "pvalue", bounded = TRUE), .a_c("peta", "Kısmi eta kare", "number", 3, bounded = TRUE)),
+      list(.a_c("test", "", "text"), .a_c("value", "Değer", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("df1", "Hipotez sd", "number", 3), .a_c("df2", "Hata sd", "number", 3), .a_c("p", "Sig.", "pvalue", bounded = TRUE), .a_c("peta", "Kısmi eta kare", "number", 3, bounded = TRUE)),
       footnotes = c(paste0("a. Tasarım: Kesişim", if (length(bv)) paste0(" + ", bv) else "", "; denek içi tasarım: ", fname),
                     "Pillai, Wilks ve Hotelling için kesin F; Roy için F bir üst sınırdır (anlamlılık alt sınırdır)."))
     # --- küresellik
     items <- list()
     if (p >= 2 && do_sph) {
       .a_table(ctx, "rm_mauchly", "Mauchly Küresellik Testi (a)", list(list(effect = fname, w = W, chi = mchi, df = mdf, p = mp, gg = gg, hf = hf, lb = lb)),
-        list(.a_c("effect", "Denek içi etki", "text"), .a_c("w", "Mauchly W", "number", 3), .a_c("chi", "Yaklaşık ki-kare", "number", 3), .a_c("df", "sd", "integer"), .a_c("p", "p", "pvalue", bounded = TRUE),
+        list(.a_c("effect", "Denek içi etki", "text"), .a_c("w", "Mauchly W", "number", 3), .a_c("chi", "Yaklaşık ki-kare", "number", 3), .a_c("df", "sd", "integer"), .a_c("p", "Sig.", "pvalue", bounded = TRUE),
              .a_c("gg", "Greenhouse-Geisser", "number", 3, bounded = TRUE), .a_c("hf", "Huynh-Feldt", "number", 3, bounded = TRUE), .a_c("lb", "Alt sınır", "number", 3, bounded = TRUE)),
         groups = list(.a_gm("", 5), .a_gm("Epsilon (b)", 3)),
         footnotes = c("a. Ortonormalleştirilmiş dönüştürülmüş bağımlı değişkenin hata kovaryans matrisinin birim matrisle orantılı olduğu boş hipotezini sınar.",
@@ -105,7 +105,7 @@ rders_anova_rm <- function(data, opts = list()) {
       for (cr in corr) { e_ <- as.numeric(cr[2]); d1 <- (G - 1) * p * e_; d2 <- dferr * e_; Fv <- (ssi / d1) / (sse / d2)
         ins[[length(ins) + 1L]] <- list(src = nm, corr = cr[1], ss = ssi, df = d1, ms = ssi / d1, f = Fv, p = stats::pf(Fv, d1, d2, lower.tail = FALSE), peta = ssi / (ssi + sse), `_group` = nm) }
       half <- length(corr); wrows <- c(wrows[seq_len(half)], ins, wrows[-seq_len(half)]) }
-    wcols <- list(.a_c("src", "Kaynak", "text"), .a_c("corr", "", "text"), .a_c("ss", "Tip III kareler toplamı", "number", 3), .a_c("df", "sd", "number", 3), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "p", "pvalue", bounded = TRUE))
+    wcols <- list(.a_c("src", "Kaynak", "text"), .a_c("corr", "", "text"), .a_c("ss", "Tip III kareler toplamı", "number", 3), .a_c("df", "sd", "number", 3), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "Sig.", "pvalue", bounded = TRUE))
     if (do_eff) wcols <- c(wcols, list(.a_c("peta", "Kısmi eta kare", "number", 3, bounded = TRUE)))
     .a_table(ctx, "rm_within_tests", "Denek İçi Etkilerin Testleri", wrows, wcols)
     # --- denekler arası etkilerin testleri
@@ -115,7 +115,7 @@ rders_anova_rm <- function(data, opts = list()) {
     if (length(bv)) { sg <- .a_rss(X, zz, 1)$rss - sse_b; Fg <- (sg / (G - 1)) / (sse_b / dfE)
       brows[[2]] <- list(src = bv, ss = sg, df = G - 1, ms = sg / (G - 1), f = Fg, p = stats::pf(Fg, G - 1, dfE, lower.tail = FALSE), peta = sg / (sg + sse_b)) }
     brows[[length(brows) + 1L]] <- list(src = "Hata", ss = sse_b, df = dfE, ms = sse_b / dfE, f = NA_real_, p = NA_real_, peta = NA_real_)
-    bcols <- list(.a_c("src", "Kaynak", "text"), .a_c("ss", "Tip III kareler toplamı", "number", 3), .a_c("df", "sd", "integer"), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "p", "pvalue", bounded = TRUE))
+    bcols <- list(.a_c("src", "Kaynak", "text"), .a_c("ss", "Tip III kareler toplamı", "number", 3), .a_c("df", "sd", "integer"), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "Sig.", "pvalue", bounded = TRUE))
     if (do_eff) bcols <- c(bcols, list(.a_c("peta", "Kısmi eta kare", "number", 3, bounded = TRUE)))
     .a_table(ctx, "rm_between_tests", "Denekler Arası Etkilerin Testleri", brows, bcols, footnotes = "Dönüştürülmüş değişken: Ortalama (ölçümlerin toplamı / √k).")
     # --- marjinal ortalamalar ve ikili karşılaştırmalar
@@ -123,7 +123,7 @@ rders_anova_rm <- function(data, opts = list()) {
     se_m <- sqrt(diag(Sy) * cc11); tc <- stats::qt(.975, dfE)
     .a_table(ctx, "rm_emm", paste0("Kestirilmiş Marjinal Ortalamalar: ", fname),
       lapply(seq_len(k), function(i) list(level = wv[i], mean = mus[i], se = se_m[i], lo = mus[i] - tc * se_m[i], hi = mus[i] + tc * se_m[i])),
-      list(.a_c("level", fname, "text"), .a_c("mean", "Ortalama", "number", 3), .a_c("se", "Std. hata", "number", 3), .a_c("lo", "%95 GA alt", "number", 3), .a_c("hi", "%95 GA üst", "number", 3)))
+      list(.a_c("level", fname, "text"), .a_c("mean", "Ortalama", "number", 3), .a_c("se", "Std. Hata", "number", 3), .a_c("lo", "%95 GA alt", "number", 3), .a_c("hi", "%95 GA üst", "number", 3)))
     sigp <- character()
     if (pw != "none") {
       m <- k * (k - 1) / 2; rows <- list()
@@ -134,7 +134,7 @@ rders_anova_rm <- function(data, opts = list()) {
         rows[[length(rows) + 1L]] <- list(i = wv[i], j = wv[j], diff = .a_cell(dif, if (pa < .05) "*" else ""), se = se, p = pa, lo = dif - tcc * se, hi = dif + tcc * se)
         if (pa < .05 && i < j) sigp <- c(sigp, sprintf("%s – %s (p %s)", wv[i], wv[j], .a_pt(pa))) }
       .a_table(ctx, "rm_pairwise", "İkili Karşılaştırmalar", rows,
-        list(.a_c("i", paste0("(I) ", fname), "text"), .a_c("j", paste0("(J) ", fname), "text"), .a_c("diff", "Ortalama farkı (I−J)", "number", 3), .a_c("se", "Std. hata", "number", 3), .a_c("p", "p (b)", "pvalue", bounded = TRUE), .a_c("lo", "Alt sınır (b)", "number", 3), .a_c("hi", "Üst sınır (b)", "number", 3)),
+        list(.a_c("i", paste0("(I) ", fname), "text"), .a_c("j", paste0("(J) ", fname), "text"), .a_c("diff", "Ortalama Fark (I-J)", "number", 3), .a_c("se", "Std. Hata", "number", 3), .a_c("p", "Sig. (b)", "pvalue", bounded = TRUE), .a_c("lo", "Alt sınır (b)", "number", 3), .a_c("hi", "Üst sınır (b)", "number", 3)),
         groups = list(.a_gm("", 5), .a_gm("Fark için %95 GA (b)", 2)),
         footnotes = c("*. Ortalama farkı .05 düzeyinde anlamlıdır.", paste0("b. Çoklu karşılaştırma düzeltmesi: ", c(lsd = "Yok (LSD'ye eşdeğer)", bonferroni = "Bonferroni", sidak = "Šidák")[[pw]], ".")))
     }

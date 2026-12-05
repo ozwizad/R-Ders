@@ -127,3 +127,15 @@ Bu ortamda derlenemedi: Windows için Rust standart kütüphanesi indirilemiyor.
 **Doğrulama:** R testleri 2.021 (11 dosya), vitest 360, WebR duman testi 54/54 analiz, 10 ders paketinin tüm adımları WebR'da hatasız, e2e 74/74 (gerçek Chromium + WebR). Karşılaştırma referansları: stats (glm, loglin, arima, HoltWinters, acf, kmeans, hclust, manova, cancor), MASS (polr, lda), survival (survfit, survdiff, coxph), R yardım dosyalarındaki yayımlanmış değerler, Montgomery kalite kontrol tabloları.
 
 **SPSS'ten bilinen farklar (ayrıntı ajan raporlarında, özet):** k-ortalamalarda SPSS başlangıç kuralı belgeye göre uygulandı ama SPSS çıktısıyla birebir denenmedi; hiyerarşik kümeleme dendrogramı 0–25'e ölçeklenmiyor; ARIMA'da MA işaretleri SPSS kuralında; üstel düzeltmede parametre araması SPSS'ten farklı olabilir; GENLIN'de negatif binom ve etkileşim terimi yok; loglineer'de parametre tahminleri yok; kesirli ağırlık yok (yuvarlanır).
+
+---
+
+## v1.6 (2026-12-06) — SPSS benzeri çıktı görünümü
+Ayrıntı: `docs/cikti-gorunumu.md`.
+- **Çıktı stili ayarı:** SPSS (varsayılan) / APA. Word, HTML ve PDF dışa aktarma seçili stili izler.
+- **Tablolar (SPSS stili):** kalın ortalanmış başlık, gölgeli başlık ve satır etiketleri, ince ızgara, tek sans-serif yazı, sarılan başlıklar (geniş tablolar panele sığar), sabit ilk sütunlu yatay kaydırma, 30+ satırda "Tümünü göster". Word'de sığmayan tablo 9 pt'ye iner, gerekirse yatay sayfaya geçer.
+- **Tablo düzeni SPSS'e uyarlandı:** Frekanslar "İstatistikler" (satır = istatistik, sütun = değişken), parametrik olmayan "Test İstatistikleri" dikey düzende, t testlerinde SPSS sütun grupları (Levene / t Testi / Farkın %95 GA), "Sig. (2 yönlü)", "Ortalama Fark", çapraz tabloda "Sayı / … içinde %", korelasyon "Pearson Korelasyonu / Sig. (2 yönlü) / N", KMO ve Bartlett.
+- **Grafikler:** tek başlık, panele göre genişlik, çizim kutusu + yatay ızgara, SPSS'e yakın renk körü dostu palet, lejant sağda başlıklı, kutu grafiğinde ○ aykırı / ✱ uç + satır no (çakışanlar birleşik), histogramda istatistik kutusu, zaman serisinde tek GA bandı, ACF −1…1, her yerde ondalık nokta.
+- **Bildirimler:** tekilleştirildi, sağ alta taşındı; "Kaydedildi ✓" üst çubukta.
+- **Doğrulama:** R testleri (11 dosya) hatasız, vitest 385, WebR duman 54/54, ders paketleri hatasız, e2e 74/74.
+- **Kalan:** iç içe iki düzeyli sütun başlıkları (SPSS'te "t Testi > Farkın %95 GA") henüz tek düzey; bazı Türkçe terimler ("Ranj", "Standardize Edilmemiş") SPSS Türkçe arayüzüyle birebir doğrulanmadı.

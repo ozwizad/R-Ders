@@ -120,3 +120,44 @@ describe('serbestlik derecesi', () => {
     expect(formatCell(97.982, col).text).toBe('97.982');
   });
 });
+
+import { hasTinyP, isLongTable, stubColumnCount, visibleRowCount, wordTableLayout, asOutputStyle } from './apa';
+
+describe('çıktı stili, uzun/geniş tablo', () => {
+  it('stil değeri güvenli çözülür (varsayılan SPSS)', () => {
+    expect(asOutputStyle(undefined)).toBe('spss');
+    expect(asOutputStyle('apa')).toBe('apa');
+    expect(asOutputStyle('x')).toBe('spss');
+  });
+  it('>30 satırda ilk 20 gösterilir, açılınca tamamı', () => {
+    expect(isLongTable(30)).toBe(false);
+    expect(isLongTable(31)).toBe(true);
+    expect(visibleRowCount(99, false)).toBe(20);
+    expect(visibleRowCount(99, true)).toBe(99);
+    expect(visibleRowCount(30, false)).toBe(30);
+  });
+  it('stub sütunları: baştaki metin sütunları (en çok 2), sayısal ilk sütunda 0', () => {
+    const m = buildTableModel(table, 1);
+    expect(m.stubCols).toBe(2);
+    const num: TableBlock = { type: 'table', id: 'n', title: 'x', columns: [{ key: 'a', label: 'a', type: 'number' }, { key: 'b', label: 'b', type: 'number' }], rows: [{ a: 1, b: 2 }] };
+    expect(buildTableModel(num).stubCols).toBe(0);
+    const one: TableBlock = { type: 'table', id: 'n', title: 'x', columns: [{ key: 'a', label: 'a', type: 'text' }, { key: 'b', label: 'b', type: 'number' }], rows: [{ a: 'k', b: 2 }] };
+    expect(buildTableModel(one).stubCols).toBe(1);
+    expect(stubColumnCount([{ label: '', italic: false, align: 'left' }], false)).toBe(0);
+  });
+  it('"< .001" ipucu için küçük p tespiti', () => {
+    expect(hasTinyP(table)).toBe(true);
+    expect(hasTinyP({ ...table, rows: [{ g: 'A', t: 1, p: 0.2 }] })).toBe(false);
+  });
+  it('Word: dar tablo dikeyde, geniş tablo 9 pt ya da yatay bölümde', () => {
+    const mk = (n: number, w: number): TableBlock => ({ type: 'table', id: 'w', title: 'w',
+      columns: Array.from({ length: n }, (_, i) => ({ key: `c${i}`, label: i ? `Sütun ${i}` : 'Ad', type: i ? 'number' : 'text' } as const)),
+      rows: [Object.fromEntries(Array.from({ length: n }, (_, i) => [`c${i}`, i ? 12.34 : 'x'.repeat(w)]))] });
+    expect(wordTableLayout(buildTableModel(mk(4, 8)), [12, 10, 9])).toMatchObject({ fontPt: 12, landscape: false });
+    const mid = wordTableLayout(buildTableModel(mk(8, 10)), [12, 10, 9]);
+    expect(mid.fontPt).toBeLessThan(12);
+    const wide = wordTableLayout(buildTableModel(mk(30, 12)), [10, 9]);
+    expect(wide).toMatchObject({ fontPt: 9, landscape: true });
+    expect(wide.widthPt).toBeLessThanOrEqual(698.5);
+  });
+});

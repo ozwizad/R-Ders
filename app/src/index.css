@@ -19,6 +19,12 @@
   --danger-soft: #F5E2DF;
   --row-alt: #F3F0E9;
   --sel: #D8E4F2;
+  --t-head: #EEF1F5;
+  --t-head-fg: #2B3037;
+  --t-cell: #FFFFFF;
+  --t-cell-fg: #22262B;
+  --t-line: #D5DAE1;
+  --t-frame: #AEB6C1;
 }
 :root.dark {
   --bg: #1E2124;
@@ -38,6 +44,12 @@
   --danger-soft: #3D2A28;
   --row-alt: #292D31;
   --sel: #33465C;
+  --t-head: #343A41;
+  --t-head-fg: #E3E1DC;
+  --t-cell: #1F2327;
+  --t-cell-fg: #E3E1DC;
+  --t-line: #434A52;
+  --t-frame: #5B646E;
 }
 
 @theme inline {
@@ -60,7 +72,7 @@
   --color-sel: var(--sel);
   --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
-  --font-apa: "Times New Roman", Times, "Liberation Serif", serif;
+  --font-apa: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
 :root { color-scheme: light; font-size: 16px; }
@@ -93,16 +105,58 @@ body {
 
 .tnum { font-variant-numeric: tabular-nums; }
 
-/* ---------- APA tablosu ---------- */
-.apa-wrap { font-family: var(--font-apa); color: var(--fg); }
-.apa-table { border-collapse: collapse; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--fg); font-size: 1rem; font-variant-numeric: tabular-nums; }
-.apa-table th, .apa-table td { padding: 0.15rem 0.6rem; font-weight: normal; vertical-align: baseline; white-space: nowrap; }
-.apa-table thead tr:last-child th { border-bottom: 1px solid var(--fg); }
-.apa-table th.grp { text-align: center; }
-.apa-table th.grp.has-label { border-bottom: 1px solid var(--fg); }
+/* ---------- Tablolar (SPSS ve APA stili; tek sans-serif aile) ---------- */
+.tbl-wrap { font-family: var(--font-sans); color: var(--fg); margin: 0.25rem 0 0.5rem; }
+.tbl-box { display: inline-block; max-width: 100%; vertical-align: top; }
+.tbl-notes { width: 0; min-width: max(100%, 18rem); }
+.tbl-scroll { position: relative; overflow-x: auto; max-width: 100%; }
+.apa-table { border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.apa-table th, .apa-table td { padding: 0.2rem 0.6rem; font-weight: normal; vertical-align: baseline; white-space: nowrap; }
 .apa-table td.num, .apa-table th.num { text-align: right; }
 .apa-table td.txt, .apa-table th.txt { text-align: left; }
 .apa-table td.grpcell { vertical-align: top; }
+.apa-table sup { font-size: 0.7em; line-height: 0; margin-left: 1px; }
+.apa-table tr.row-extra { display: none; }
+.tbl-wrap[data-expanded="true"] .apa-table tr.row-extra { display: table-row; }
+.tbl-hint { font-size: 0.75rem; color: var(--muted); text-align: right; margin: 0 0 0.15rem; }
+.tbl-more { margin-top: 0.3rem; font-size: 0.75rem; }
+.tbl-notes { font-size: 0.75rem; margin-top: 0.25rem; line-height: 1.45; }
+.tbl-tip { color: var(--muted); font-style: italic; margin-top: 0.15rem; }
+/* kaydırma gölgesi: yalnızca taşma varken, kaydırma ucuna ulaşılmadıysa */
+.tbl-frame { position: relative; max-width: 100%; }
+.tbl-frame::after, .tbl-frame::before { content: ""; position: absolute; top: 0; bottom: 0; width: 14px; pointer-events: none; opacity: 0; }
+.tbl-frame::after { right: 0; background: linear-gradient(to left, rgba(0,0,0,0.20), transparent); }
+.tbl-frame::before { left: var(--stub-w, 0px); z-index: 3; background: linear-gradient(to right, rgba(0,0,0,0.16), transparent); }
+.tbl-frame[data-more-right="true"]::after { opacity: 1; }
+.tbl-frame[data-scrolled="true"]::before { opacity: 1; }
+.apa-table .stub-1, .apa-table .stub-2 { position: sticky; z-index: 1; }
+.apa-table .stub-1 { left: 0; }
+.apa-table .stub-2 { left: var(--stub1-w, 0px); }
+
+/* SPSS stili */
+.tbl-spss .tbl-cap { text-align: center; font-weight: 700; font-size: 0.875rem; margin-bottom: 0.3rem; }
+.tbl-spss .apa-table { color: var(--t-cell-fg); border-top: 1px solid var(--t-frame); border-left: 1px solid var(--t-frame); }
+.tbl-spss .apa-table th, .tbl-spss .apa-table td { border-right: 1px solid var(--t-line); border-bottom: 1px solid var(--t-line); background: var(--t-cell); }
+.tbl-spss .apa-table thead th { background: var(--t-head); color: var(--t-head-fg); text-align: center; vertical-align: bottom; }
+.tbl-spss .apa-table thead th.txt { text-align: left; }
+/* SPSS gibi: başlıklar ve uzun satır etiketleri sarılır, böylece geniş tablolar panele sığar */
+.tbl-spss .apa-table th, .tbl-spss .apa-table td { padding: 0.2rem 0.45rem; }
+.tbl-spss .apa-table thead th { white-space: normal; min-width: 3.2rem; max-width: 7.5rem; overflow-wrap: break-word; hyphens: auto; }
+.tbl-spss .apa-table thead th.grp { max-width: none; }
+.tbl-spss .apa-table td.stub, .tbl-spss .apa-table td.grpcell { white-space: normal; min-width: 4rem; max-width: 11rem; }
+.tbl-spss .apa-table th.grp { text-align: center; }
+.tbl-spss .apa-table td.stub, .tbl-spss .apa-table td.grpcell { background: var(--t-head); color: var(--t-head-fg); }
+.tbl-spss .apa-table th:last-child, .tbl-spss .apa-table td:last-child { border-right-color: var(--t-frame); }
+.tbl-spss .apa-table .edge-b { border-bottom-color: var(--t-frame); }
+
+/* APA stili: yalnızca üst/alt çizgi, serif yok (APA 7 sans-serif kabul eder) */
+.tbl-apa .tbl-cap { margin-bottom: 0.25rem; }
+.tbl-apa .apa-table { border-top: 1px solid var(--fg); border-bottom: 1px solid var(--fg); font-size: 0.9375rem; }
+.tbl-apa .apa-table th, .tbl-apa .apa-table td { background: var(--panel); }
+.tbl-apa .apa-table thead tr:last-child th { border-bottom: 1px solid var(--fg); }
+.tbl-apa .apa-table th.grp { text-align: center; }
+.tbl-apa .apa-table th.grp.has-label { border-bottom: 1px solid var(--fg); }
+.tbl-apa .tbl-notes { font-size: 0.8125rem; }
 
 /* ---------- Yazdırma / PDF ---------- */
 @media print {
@@ -110,6 +164,7 @@ body {
     --bg: #fff; --panel: #fff; --panel-2: #f2f2f2; --panel2: #f2f2f2; --border: #bbb; --fg: #000; --muted: #333; --accent: #1f3f6e;
     --accent-soft: #eee; --ok: #1d5a2b; --warn: #6b4000; --danger: #8a1f1a; --ok-soft: #fff; --warn-soft: #fff; --danger-soft: #fff;
     --row-alt: #fff; --sel: #eee;
+    --t-head: #EEF1F5; --t-head-fg: #2B3037; --t-cell: #FFFFFF; --t-cell-fg: #22262B; --t-line: #D5DAE1; --t-frame: #AEB6C1;
   }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff; }
   body { font-size: 12pt; }
@@ -120,4 +175,12 @@ body {
   .output-block { break-inside: avoid; }
   .output-item.is-hidden { display: none !important; }
   .code-disclosure { display: none !important; }
+  .tbl-scroll { overflow: visible !important; }
+  .tbl-frame::before, .tbl-frame::after, .tbl-more, .tbl-hint, .tbl-tip { display: none !important; }
+  .apa-table tr.row-extra { display: table-row !important; }
+  .apa-table .stub-1, .apa-table .stub-2 { position: static !important; }
+  .apa-table { font-size: 9pt; }
+  .tbl-spss .apa-table, .tbl-spss .apa-table th, .tbl-spss .apa-table td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .apa-table thead { display: table-header-group; }
+  .apa-table tr { break-inside: avoid; }
 }

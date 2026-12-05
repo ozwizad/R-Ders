@@ -37,14 +37,14 @@ describe('v0.3 grafik türleri: örnek bloklar', () => {
     const cc = render(FIX.xy); expect(cc).toContain('UCL'); expect(cc).toContain('LCL'); expect(cc).toContain('CL = 50,0');
   });
   it('xy: xCategories etiketleri eksende', () => { const svg = render(FIX.xyCat); expect(svg).toContain('Oca'); expect(svg).toContain('Ara'); });
-  it('acf: sınır çizgileri ve sınır dışı çubuk', () => { const svg = render(FIX.acf); expect(svg).toContain('+0,219'); expect(svg).toContain('−0,219'); expect(svg).toContain('sınır dışı'); });
-  it('errorbar: not ve legend', () => { const svg = render(FIX.errorbar); expect(svg).toContain('Ortalama ve %95 GA'); expect(svg).toContain('Kadın'); expect(svg).toContain('Erkek'); });
+  it('acf: sınır çizgileri ve sınır dışı çubuk', () => { const svg = render(FIX.acf); expect(svg).toContain('Güven sınırları'); expect(svg).toContain('sınır dışı'); expect(svg).toContain('Güven sınırı +0.219'); });
+  it('errorbar: not ve legend', () => { const svg = render(FIX.errorbar); expect(svg).toContain('Hata çubukları: %95 GA'); expect(svg).toContain('Kadın'); expect(svg).toContain('Erkek'); });
   it('dendrogram: tüm yaprak etiketleri ve boyut', () => {
     const b = FIX.dendrogram; const svg = render(b); const labels = (b.data as { labels: string[] }).labels;
     for (const l of labels) expect(svg).toContain(l);
     expect(plotSize(b).w).toBeGreaterThanOrEqual(640); expect(isWidePlot(b)).toBe(true);
   });
-  it('scattermatrix: köşegende değişken adı', () => { const svg = render(FIX.scattermatrix); for (const v of ['mpg', 'hp', 'wt', 'disp']) expect(svg).toContain(v); expect(plotSize(FIX.scattermatrix).w).toBe(plotSize(FIX.scattermatrix).h); });
+  it('scattermatrix: köşegende değişken adı', () => { const svg = render(FIX.scattermatrix); for (const v of ['mpg', 'hp', 'wt', 'disp']) expect(svg).toContain(v); const sz = plotSize(FIX.scattermatrix); expect(sz.h).toBeGreaterThanOrEqual(sz.w); expect(sz.h - sz.w).toBeLessThan(60); });
 });
 
 describe('v0.3 grafik türleri: uç durumlar (çökmemeli)', () => {
@@ -117,10 +117,77 @@ describe('v0.3 grafik türleri: uç durumlar (çökmemeli)', () => {
 
 describe('dışa aktarma', () => {
   it('SVG metni boyutları doğal ölçüde yazar (dendrogram geniş, diğerleri 640x400)', async () => {
-    const dg = await plotToSvgString(FIX.dendrogram, 2); const { w, h } = plotSize(FIX.dendrogram);
+    const dg = await plotToSvgString(FIX.dendrogram, 2); const { w, h } = plotSize(FIX.dendrogram, { number: 2 });
     expect(dg).toContain(`width="${w}" height="${h}"`); expect(dg).not.toMatch(BAD);
-    const eb = await plotToSvgString(FIX.errorbar, 3); expect(eb).toContain('width="640" height="400"');
-    const sm = await plotToSvgString(FIX.scattermatrix); const s = plotSize(FIX.scattermatrix); expect(sm).toContain(`width="${s.w}" height="${s.h}"`);
+    const eb = await plotToSvgString(FIX.errorbar, 3); expect(eb).toContain('width="720" height="450"');
+    const sm = await plotToSvgString(FIX.scattermatrix); const s = plotSize(FIX.scattermatrix, {}); expect(sm).toContain(`width="${s.w}" height="${s.h}"`);
   });
-  it('mevcut türler değişmedi: boyut 640x400', () => { expect(plotSize(mk('bar', { categories: [], series: [] }))).toEqual({ w: 640, h: 400 }); });
+  it('standart türlerde dışa aktarma boyutu 720x450', () => { expect(plotSize(mk('bar', { categories: [], series: [] }))).toEqual({ w: 720, h: 450 }); });
+});
+
+const noPoint = /\d,\d/;
+describe('SPSS grafik görünümü', () => {
+  const bar2 = mk('bar', { legendTitle: 'cinsiyet', categories: ['A', 'B', 'C'], series: [{ name: 'Kadın', values: [1.5, 2.5, 3], lower: [1, 2, 2.5], upper: [2, 3, 3.5] }, { name: 'Erkek', values: [2, 1, 4] }] }, { title: 'Çubuk deneme', xLabel: 'bölüm', yLabel: 'Ortalama: not' });
+  it('tek başlık (SPSS: kalın ortalanmış) ve lejant başlığı = gruplama değişkeni, lejant çizim kutusunun dışında', () => {
+    const svg = render(bar2);
+    expect((svg.match(/Çubuk deneme/g) ?? []).length).toBe(3); // aria-label + <title> + tek görünür başlık
+    expect(svg).toContain('font-weight="700"'); expect(svg).toContain('cinsiyet');
+    const frame = /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"[^>]*stroke="#8A9199"/.exec(svg)!;
+    const right = Number(frame[1]) + Number(frame[2]); const leg = /translate\(([\d.]+) [\d.]+\)"><text[^>]*font-weight="700"[^>]*><title>cinsiyet/.exec(svg)!;
+    expect(Number(leg[1])).toBeGreaterThan(right);
+    expect(svg).toContain('Hata çubukları: %95 GA');
+  });
+  it('APA stili: Şekil n + italik başlık SVG içinde; none: başlık yok', () => {
+    const apa = renderToStaticMarkup(createElement(PlotSvg, { block: bar2, pal: PAL_LIGHT, number: 3, titleMode: 'apa' }));
+    expect(apa).toContain('Şekil 3</text>'); expect(apa).toContain('font-style="italic"');
+    const none = renderToStaticMarkup(createElement(PlotSvg, { block: bar2, pal: PAL_LIGHT, number: 3, titleMode: 'none' }));
+    expect(none).not.toContain('font-weight="700"><title>'); expect((none.match(/>Çubuk deneme</g) ?? []).length).toBe(0);
+  });
+  it('duyarlı boyut: 360-760 arası kısıtlanır, en-boy oranı sabit', () => {
+    const b = mk('bar', { categories: ['a'], series: [{ name: 's', values: [1] }] });
+    expect(plotSize(b, { width: 100 })).toEqual({ w: 360, h: 225 }); expect(plotSize(b, { width: 5000 })).toEqual({ w: 760, h: 475 });
+    const s = plotSize(b, { width: 500 }); expect(s.h / s.w).toBeCloseTo(0.625, 2);
+    expect(renderToStaticMarkup(createElement(PlotSvg, { block: b, pal: PAL_LIGHT, width: 500 }))).toContain('viewBox="0 0 500 313"');
+  });
+  it('kutu grafiği: aykırı ○ + satır no, uç ✱ + satır no, çakışan etiketler birleşir, tek renk', () => {
+    const d = { groups: [{ name: 'A', min: 1, q1: 2, median: 3, q3: 4, max: 5, outliers: [{ value: 9, row: 65, extreme: false }, { value: 9.05, row: 81, extreme: false }, { value: 20, row: 7, extreme: true }] }, { name: 'B', min: 1, q1: 2, median: 3, q3: 4, max: 5, outliers: [] }] };
+    const svg = render(mk('box', d, { yLabel: 'y' }));
+    expect(svg).toContain('65, 81'); expect(svg).toContain('>7</text>'); expect(svg).toContain('Uç değer: 20'); expect(svg).toContain('Aykırı değer: 9');
+    expect((svg.match(/<circle/g) ?? []).length).toBe(2);
+    expect((svg.match(/fill="#1F5FA8" fill-opacity="0.45"/g) ?? []).length).toBe(2);
+  });
+  it('histogram: boşluksuz çubuk ve sağda Ortalama/Std. Sapma/N kutusu', () => {
+    const svg = render(mk('histogram', { breaks: [0, 10, 20, 30], counts: [3, 8, 2], normal: { x: [0, 15, 30], y: [1, 6, 1] }, mean: 59.8, sd: 10.857, n: 13 }));
+    expect(svg).toContain('Ortalama = 59.80'); expect(svg).toContain('Std. Sapma = 10.86'); expect(svg).toContain('N = 13');
+    const xs = [...svg.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"[^>]*fill-opacity="0.85"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(xs.length).toBe(3); expect(xs[0][0] + xs[0][1]).toBeCloseTo(xs[1][0], 3);
+  });
+  it('xy: GA bandı tek lejant girdisi, x ekseni veri sonunda biter, gözlenen düz/uyum ince/öngörü kesikli', () => {
+    const x = Array.from({ length: 110 }, (_, i) => i + 1); const fx = [110, 111, 112, 113, 114, 115];
+    const b = mk('xy', { series: [{ name: 'Gözlenen', x, y: x.map((v) => Math.sin(v / 9)), mode: 'line' }, { name: 'Uyum', x, y: x.map((v) => Math.sin(v / 9) + 0.1), mode: 'line', thin: true }, { name: 'Öngörü', x: fx, y: fx.map(() => 0.5), mode: 'line', dash: true }], bands: [{ name: '%95 GA', x: fx.slice(1), lower: [0, 0, 0, 0, 0], upper: [1, 1.1, 1.2, 1.3, 1.4] }] });
+    const svg = render(b);
+    expect((svg.match(/%95 GA/g) ?? []).length).toBeGreaterThanOrEqual(2); // lejant girdisi + <title>
+    expect((svg.match(/>%95 GA<\/text>/g) ?? []).length).toBe(1);
+    expect(svg).toContain('<polygon'); expect(svg).toContain('stroke-width="1.1"'); expect(svg).toContain('stroke-dasharray="7 4"');
+    expect(svg).not.toContain('>150</text>'); expect(svg).not.toContain('>120</text>'); expect(svg).toMatch(/L607 /); // son nokta çizim kutusunun sağ kenarında
+    expect(svg).not.toMatch(BAD);
+  });
+  it('acf: y ekseni -1…1 sabit', () => {
+    const svg = render(mk('acf', { lags: [1, 2, 3], values: [0.2, -0.1, 0.05], bound: 0.3 }));
+    expect(svg).toContain('>-1.0</text>'); expect(svg).toContain('>1.0</text>'); expect(svg).toContain('>0.5</text>');
+  });
+  it('tüm eksenlerde ondalık nokta (virgül yok)', () => {
+    const svgs = [FIX.acf, FIX.errorbar, FIX.xy, FIX.xyKm,
+      mk('scatter', { series: [{ name: 's', x: [0.1, 0.2, 0.35], y: [0.01, 0.02, 0.03] }], fit: null }),
+      mk('histogram', { breaks: [0, 0.5, 1], counts: [1, 2], mean: 0.5, sd: 0.1, n: 3 }), mk('qq', { theoretical: [-1, 0, 1], sample: [-0.5, 0.1, 0.7], line: { x: [-1, 1], y: [-0.5, 0.7] } })].map((b) => render(b));
+    for (const svg of svgs) { const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).filter((t) => /^[-−+]?[\d.,]+$/.test(t)); expect(texts.filter((t) => noPoint.test(t))).toEqual([]); }
+    expect(render(mk('scatter', { series: [{ name: 's', x: [0.1, 0.2, 0.35], y: [0.01, 0.02, 0.03] }], fit: null }))).toContain('>0.3</text>');
+  });
+  it('lejant: çok uzun grup adı kısaltılır, koyu temada render', () => {
+    const svg = render(mk('line', { legendTitle: 'Çok uzun bir gruplama değişkeni adı burada', categories: ['a', 'b'], series: [{ name: 'x'.repeat(60), values: [1, 2] }, { name: 'y', values: [2, 1] }] }), PAL_SCREEN_DARK);
+    expect(svg).toContain('…'); expect(svg).not.toMatch(BAD);
+  });
+  it('pasta grafiği: lejant sağda, başlık var', () => {
+    const svg = render(mk('pie', { categories: ['a', 'b', 'c'], values: [3, 2, 1] }, { xLabel: 'grup' })); expect(svg).toContain('grup'); expect(svg).not.toMatch(BAD);
+  });
 });

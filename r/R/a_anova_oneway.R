@@ -45,7 +45,7 @@ rders_anova_oneway <- function(data, opts = list()) {
         sd_all <- sd(y); se_all <- sd_all / sqrt(o$N); tc <- qt(.975, o$N - 1)
         rows[[k + 1L]] <- list(level = "Toplam", n = o$N, mean = o$gm, sd = sd_all, se = se_all, lo = o$gm - tc * se_all, hi = o$gm + tc * se_all, min = min(y), max = max(y), `_bold` = TRUE)
         .a_table(ctx, paste0("aw_desc_", v), paste0("Betimsel İstatistikler: ", v), rows,
-          list(.a_c("level", fv, "text"), .a_c("n", "N", "integer"), .a_c("mean", "Ortalama"), .a_c("sd", "Std. sapma"), .a_c("se", "Std. hata", "number", 3), .a_c("lo", "Alt sınır"), .a_c("hi", "Üst sınır"), .a_c("min", "Minimum"), .a_c("max", "Maksimum")),
+          list(.a_c("level", fv, "text"), .a_c("n", "N", "integer"), .a_c("mean", "Ortalama"), .a_c("sd", "Std. sapma"), .a_c("se", "Std. Hata", "number", 3), .a_c("lo", "Alt sınır"), .a_c("hi", "Üst sınır"), .a_c("min", "Minimum"), .a_c("max", "Maksimum")),
           groups = list(.a_gm("", 5), .a_gm("Ortalama için %95 GA", 2), .a_gm("", 2)))
       }
       lv <- list(mean = .a_levene(y, g, "mean"), median = .a_levene(y, g, "median"), trimmed = .a_levene(y, g, "trimmed"))
@@ -55,7 +55,7 @@ rders_anova_oneway <- function(data, opts = list()) {
                      list(src = "Medyana dayalı ve düzeltilmiş sd ile", f = lv$median$F, df1 = lv$median$df1, df2 = lv$median$df2adj, p = lv$median$padj),
                      list(src = "Budanmış ortalamaya dayalı", f = lv$trimmed$F, df1 = lv$trimmed$df1, df2 = lv$trimmed$df2, p = lv$trimmed$p))
         .a_table(ctx, paste0("aw_levene_", v), paste0("Varyansların Homojenliği Testi: ", v), rows,
-          list(.a_c("src", "", "text"), .a_c("f", "Levene istatistiği", "number", 3, italic = TRUE), .a_c("df1", "sd1", "integer"), .a_c("df2", "sd2", "number", 3), .a_c("p", "p", "pvalue", bounded = TRUE)))
+          list(.a_c("src", "", "text"), .a_c("f", "Levene istatistiği", "number", 3, italic = TRUE), .a_c("df1", "sd1", "integer"), .a_c("df2", "sd2", "number", 3), .a_c("p", "Sig.", "pvalue", bounded = TRUE)))
       }
       items[[length(items) + 1L]] <- .a_item(paste0("Varyans homojenliği (Levene): ", v), lv$mean$F, lv$mean$p, lv$mean$p >= .05,
         if (lv$mean$p >= .05) "Varyanslar homojen; klasik ANOVA uygundur." else "Varyanslar homojen değil; Welch/Brown-Forsythe testini ve Games-Howell post hoc'unu tercih edin.")
@@ -66,13 +66,13 @@ rders_anova_oneway <- function(data, opts = list()) {
       .a_table(ctx, paste0("aw_anova_", v), paste0("ANOVA: ", v),
         list(list(src = "Gruplar arası", ss = o$ssb, df = o$dfb, ms = o$msb, f = o$F, p = o$p), list(src = "Gruplar içi", ss = o$ssw, df = o$dfw, ms = o$msw, f = NA_real_, p = NA_real_),
              list(src = "Toplam", ss = o$sst, df = o$N - 1, ms = NA_real_, f = NA_real_, p = NA_real_, `_bold` = TRUE)),
-        list(.a_c("src", "", "text"), .a_c("ss", "Kareler toplamı", "number", 3), .a_c("df", "sd", "integer"), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "p", "pvalue", bounded = TRUE)))
+        list(.a_c("src", "", "text"), .a_c("ss", "Kareler toplamı", "number", 3), .a_c("df", "sd", "integer"), .a_c("ms", "Kareler ortalaması", "number", 3), .a_c("f", "F", "number", 3, italic = TRUE), .a_c("p", "Sig.", "pvalue", bounded = TRUE)))
       wl <- .a_welch(o); bf <- .a_bf(o)
       if (length(robust)) {
         rrows <- c(if ("welch" %in% robust) list(list(test = "Welch", f = wl[["F"]], df1 = wl[["df1"]], df2 = wl[["df2"]], p = wl[["p"]])),
                    if ("bf" %in% robust) list(list(test = "Brown-Forsythe", f = bf[["F"]], df1 = bf[["df1"]], df2 = bf[["df2"]], p = bf[["p"]])))
         .a_table(ctx, paste0("aw_robust_", v), paste0("Ortalamaların Eşitliğinin Sağlam Testleri: ", v), rrows,
-          list(.a_c("test", "", "text"), .a_c("f", "İstatistik (a)", "number", 3, italic = TRUE), .a_c("df1", "sd1", "integer"), .a_c("df2", "sd2", "number", 3), .a_c("p", "p", "pvalue", bounded = TRUE)),
+          list(.a_c("test", "", "text"), .a_c("f", "İstatistik (a)", "number", 3, italic = TRUE), .a_c("df1", "sd1", "integer"), .a_c("df2", "sd2", "number", 3), .a_c("p", "Sig.", "pvalue", bounded = TRUE)),
           footnotes = "a. Asimptotik olarak F dağılımlıdır.")
       }
       eta2 <- o$ssb / o$sst

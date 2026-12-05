@@ -93,9 +93,37 @@ rders_b_cols <- function(spec) {
     rders_col(key, label, type, dg)
   })
 }
-rders_b_tbl <- function(id, title, df, spec, footnotes = NULL, groups = NULL, note = NULL) {
+rders_b_tbl <- function(id, title, df, spec, footnotes = NULL, groups = NULL, note = NULL, vertical = FALSE, vgroups = NULL) {
+  if (vertical) return(rders_b_vtbl(id, title, df, spec, footnotes = footnotes, note = note, vgroups = vgroups))
   rders_block_table(id, title, df, rders_b_cols(spec), columnGroups = groups,
                     footnotes = footnotes, note = note)
+}
+# SPSS "Test İstatistikleri" düzeni: satır = istatistik, sütun = değişken (NPAR TESTS tabloları dikeydir).
+# df: değişken başına bir satır; spec: (anahtar, etiket, tür, ondalık) listesi. İlk spec metin türündeyse
+# değişken/çift adıdır (sütun başlığı olur); yoksa tek sütun, başlıksız. Tamamen boş (NA) istatistik satırları atlanır.
+# Her satırda `statKey` = özgün sütun anahtarı (testler ve ders paketi kontrolleri için). vgroups: istatistik anahtarı -> satır grubu
+# adı (ör. "En Uç Farklar"); grubu olmayan satırlar, gruplar varsa, etiketini grup hücresinde taşır.
+rders_b_vtbl <- function(id, title, df, spec, footnotes = NULL, note = NULL, vgroups = NULL) {
+  has_lab <- length(spec[[1]]) >= 3 && identical(spec[[1]][[3]], "text")
+  labs <- if (has_lab) as.character(df[[spec[[1]][[1]]]]) else rep("", nrow(df))
+  body <- if (has_lab) spec[-1] else spec
+  cols <- c(list(rders_col("stat", "", "text")), lapply(seq_len(nrow(df)), function(j) rders_col(paste0("v", j), labs[j], "number", 3)))
+  rows <- list()
+  for (s in body) {
+    key <- s[[1]]; label <- s[[2]]; type <- if (length(s) >= 3) s[[3]] else "number"
+    dg <- if (length(s) >= 4) as.integer(s[[4]]) else 3L
+    vals <- lapply(seq_len(nrow(df)), function(j) { v <- df[[key]][j]; if (type == "text") (if (is.na(v)) NA_character_ else as.character(v)) else (if (is.na(v)) NA_real_ else as.numeric(v)) })
+    if (all(vapply(vals, function(v) length(v) != 1L || is.na(v), TRUE))) next
+    r <- list(stat = label, statKey = key)
+    for (j in seq_along(vals)) r[[paste0("v", j)]] <- vals[[j]]
+    if (type %in% c("pvalue", "integer", "text")) r[["_type"]] <- type else r[["_digits"]] <- dg
+    if (!is.null(vgroups)) { g <- vgroups[[key]]; if (is.null(g)) { r[["_group"]] <- label; r$stat <- "" } else r[["_group"]] <- g }
+    rows[[length(rows) + 1L]] <- r
+  }
+  b <- list(type = "table", id = id, title = title, columns = cols, rows = rows)
+  if (length(footnotes)) b$footnotes <- I(as.character(footnotes))
+  if (!is.null(note)) b$note <- note
+  b
 }
 rders_b_grp <- function(label, span) list(label = label, span = span)
 

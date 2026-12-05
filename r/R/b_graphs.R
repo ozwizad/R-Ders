@@ -21,7 +21,7 @@ rders_graph_histogram <- function(data, opts = list()) {
   if (!any(ok)) rders_stop("ALL_NA", "Seçilen değişkende geçerli değer yok.", message = "0 (non-NA) cases")
   xs <- x[ok]
   base <- rders_b_hist(xs, bins, FALSE); br <- as.numeric(base$breaks)
-  blocks <- list(rders_block_heading(sprintf("Histogram: %s", v))); notes <- character()
+  blocks <- if (length(pv)) list(rders_block_heading(sprintf("Histogram: %s", v))) else list(); notes <- character()
   if (length(pv)) {
     g <- .gr_cat(data[[pv]][ok])
     for (l in levels(g)) { xi <- xs[g == l]; if (!length(xi)) next
@@ -68,7 +68,7 @@ rders_graph_bar <- function(data, opts = list()) {
   else series <- list(series_for(rep(TRUE, nrow(d)), nm))
   if (eb && !(length(yv) && stat == "mean")) warnings <- c(warnings, list(rders_warning("ERRORBARS_SKIPPED", "Hata çubukları yalnızca ortalama grafiğinde çizilir; atlandı.")))
   plot <- rders_block_plot("bar_1", if (length(yv)) sprintf("%s (%s)", yv, slabel) else sprintf("%s frekansı", xv), "bar",
-    list(categories = rders_b_sarr(cats), series = series), xLabel = xv, yLabel = if (length(yv)) paste(slabel, yv, sep = ": ") else "Frekans")
+    c(list(categories = rders_b_sarr(cats), series = series), if (length(cv)) list(legendTitle = cv)), xLabel = xv, yLabel = if (length(yv)) paste(slabel, yv, sep = ": ") else "Frekans")
   fn <- c(mean = "mean", median = "median", sum = "sum")[[stat]]
   code <- c("# Çubuk grafik (SPSS: Grafikler > Çubuk)",
     if (!length(yv)) sprintf("barplot(table(data[[%s]]), xlab = %s, ylab = \"Frekans\")", rders_b_q(xv), rders_b_q(xv))
@@ -77,7 +77,7 @@ rders_graph_bar <- function(data, opts = list()) {
         if (eb && stat == "mean") c(sprintf("se <- tapply(data[[%s]], data[[%s]], function(y) sd(y, na.rm = TRUE) / sqrt(sum(!is.na(y))))", rders_b_q(yv), rders_b_q(xv)),
           "arrows(mp, deger - 1.96 * se, mp, deger + 1.96 * se, angle = 90, code = 3, length = 0.05)   # yaklaşık %95 GA") else NULL)
     else sprintf("barplot(tapply(data[[%s]], list(data[[%s]], data[[%s]]), %s, na.rm = TRUE), beside = TRUE, legend.text = TRUE)", rders_b_q(yv), rders_b_q(cv), rders_b_q(xv), fn))
-  .gr_finish("graph_bar", "Çubuk Grafik", list(rders_block_heading(plot$title), plot), code[!vapply(code, is.null, TRUE)], warnings,
+  .gr_finish("graph_bar", "Çubuk Grafik", list(plot), code[!vapply(code, is.null, TRUE)], warnings,
     sprintf("%d kategori, N = %d gözlem.", length(cats), nrow(d)))
 }
 
@@ -110,7 +110,7 @@ rders_graph_box <- function(data, opts = list()) {
   code <- c("# Kutu grafiği (SPSS: Grafikler > Kutu Grafiği); bıyıklar 1.5 x IQR, SPSS çeyrekleri (tip 6)",
     if (length(gv)) sprintf("boxplot(%s ~ %s, data = data)", rders_bt(vs[1]), rders_bt(gv)) else sprintf("boxplot(data[, %s])", rders_b_qv(vs)),
     "# çeyrekler SPSS ile: quantile(x, c(.25, .75), type = 6); aykırı: < Q1 - 1.5*IQR ya da > Q3 + 1.5*IQR; uç: 3*IQR")
-  .gr_finish("graph_box", "Kutu Grafiği", list(rders_block_heading(title), plot), code, warnings,
+  .gr_finish("graph_box", "Kutu Grafiği", list(plot), code, warnings,
     sprintf("%d aykırı değer (%d uç değer: Q ± 3 × IQR dışında) işaretlendi. Aykırı değerlerin yanında veri satır numarası verilir.", nout, next_))
 }
 
@@ -137,11 +137,11 @@ rders_graph_scatter <- function(data, opts = list()) {
     else warnings <- c(warnings, list(rders_warning("LOESS_FAILED", "Loess eğrisi hesaplanamadı (gözlem sayısı yetersiz ya da x değerleri çok az farklı).")))
   }
   if (length(gv) && fitm != "none") note <- paste(note, "Uyum çizgisi tüm gözlemler için çizilmiştir (gruplara göre ayrı değil).")
-  plot <- rders_block_plot("scatter_1", sprintf("Saçılım Grafiği: %s – %s", yv, xv), "scatter", list(series = series, fit = fit), xLabel = xv, yLabel = yv)
+  plot <- rders_block_plot("scatter_1", sprintf("Saçılım Grafiği: %s – %s", yv, xv), "scatter", c(list(series = series, fit = fit), if (length(gv)) list(legendTitle = gv)), xLabel = xv, yLabel = yv)
   code <- c("# Saçılım grafiği (SPSS: Grafikler > Saçılım)", sprintf("plot(data[[%s]], data[[%s]], xlab = %s, ylab = %s)", rders_b_q(xv), rders_b_q(yv), rders_b_q(xv), rders_b_q(yv)),
     if (fitm == "linear") sprintf("abline(lm(data[[%s]] ~ data[[%s]]))   # doğrusal uyum", rders_b_q(yv), rders_b_q(xv))
     else if (fitm == "loess") sprintf("d <- na.omit(data.frame(x = data[[%s]], y = data[[%s]])); lines(lowess(d$x, d$y))   # Loess benzeri (loess() için stats::loess)", rders_b_q(xv), rders_b_q(yv)) else NULL)
-  .gr_finish("graph_scatter", "Saçılım Grafiği", list(rders_block_heading(plot$title), plot), code[!vapply(code, is.null, TRUE)], warnings, note)
+  .gr_finish("graph_scatter", "Saçılım Grafiği", list(plot), code[!vapply(code, is.null, TRUE)], warnings, note)
 }
 
 rders_graph_line <- function(data, opts = list()) {
@@ -155,12 +155,12 @@ rders_graph_line <- function(data, opts = list()) {
   xf <- .gr_cat(d[[xv]]); cats <- levels(xf); slabel <- c(mean = "Ortalama", median = "Medyan", sum = "Toplam")[[stat]]
   ser <- function(idx, name) list(name = name, values = rders_b_arr(vapply(cats, function(cl) { s <- idx & xf == cl; if (any(s)) .gr_agg(d[[yv]][s], stat) else NA_real_ }, 0)))
   series <- if (length(gv)) { g <- .gr_cat(d[[gv]]); lapply(levels(g), function(l) ser(g == l, l)) } else list(ser(rep(TRUE, nrow(d)), paste(slabel, yv, sep = ": ")))
-  plot <- rders_block_plot("line_1", sprintf("Çizgi Grafik: %s (%s)", yv, slabel), "line", list(categories = rders_b_sarr(cats), series = series), xLabel = xv, yLabel = paste(slabel, yv, sep = ": "))
+  plot <- rders_block_plot("line_1", sprintf("Çizgi Grafik: %s (%s)", yv, slabel), "line", c(list(categories = rders_b_sarr(cats), series = series), if (length(gv)) list(legendTitle = gv)), xLabel = xv, yLabel = paste(slabel, yv, sep = ": "))
   fn <- c(mean = "mean", median = "median", sum = "sum")[[stat]]
   code <- c("# Çizgi grafik (SPSS: Grafikler > Çizgi)",
     if (length(gv)) c(sprintf("m <- tapply(data[[%s]], list(data[[%s]], data[[%s]]), %s, na.rm = TRUE)", rders_b_q(yv), rders_b_q(xv), rders_b_q(gv), fn), "matplot(m, type = \"b\", pch = 1, xaxt = \"n\"); axis(1, seq_len(nrow(m)), rownames(m)); legend(\"topright\", colnames(m), lty = 1)")
     else c(sprintf("m <- tapply(data[[%s]], data[[%s]], %s, na.rm = TRUE)", rders_b_q(yv), rders_b_q(xv), fn), sprintf("plot(m, type = \"b\", xaxt = \"n\", xlab = %s, ylab = %s); axis(1, seq_along(m), names(m))", rders_b_q(xv), rders_b_q(paste(slabel, yv, sep = ": ")))))
-  .gr_finish("graph_line", "Çizgi Grafik", list(rders_block_heading(plot$title), plot), code, warnings, sprintf("%d kategori, N = %d gözlem.", length(cats), nrow(d)))
+  .gr_finish("graph_line", "Çizgi Grafik", list(plot), code, warnings, sprintf("%d kategori, N = %d gözlem.", length(cats), nrow(d)))
 }
 
 rders_graph_pie <- function(data, opts = list()) {
@@ -171,6 +171,6 @@ rders_graph_pie <- function(data, opts = list()) {
   f <- .gr_cat(x); tb <- table(f)
   plot <- rders_block_plot("pie_1", sprintf("Pasta Grafik: %s", v), "pie", list(categories = rders_b_sarr(names(tb)), values = I(as.integer(tb))), xLabel = v)
   code <- c("# Pasta grafik (SPSS: Grafikler > Pasta)", sprintf("pie(table(data[[%s]]), main = %s)", rders_b_q(v), rders_b_q(v)))
-  .gr_finish("graph_pie", "Pasta Grafik", list(rders_block_heading(plot$title), plot), code, warnings,
+  .gr_finish("graph_pie", "Pasta Grafik", list(plot), code, warnings,
     sprintf("N = %d. %s", length(x), paste(sprintf("%s: %%%s", names(tb), rders_fmt(100 * as.integer(tb) / sum(tb), 1)), collapse = "; ")))
 }

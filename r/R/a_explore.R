@@ -57,7 +57,7 @@ rders_explore <- function(data, opts = list()) {
         mk("Çarpıklık", skew, st$se_skew), mk("Basıklık", kurt, st$se_kurt)))
     }
     .a_table(ctx, "explore_desc", "Tanımlayıcı İstatistikler", rows,
-      list(.a_c("stat", "", "text"), .a_c("value", "İstatistik", "number", 3), .a_c("se", "Std. hata", "number", 3)),
+      list(.a_c("stat", "", "text"), .a_c("value", "İstatistik", "number", 3), .a_c("se", "Std. Hata", "number", 3)),
       footnotes = c("Çeyrekler arası ranj, SPSS 'ağırlıklı ortalama' yüzdelikleriyle (R: quantile type = 6) hesaplanmıştır.",
                     "%5 budanmış ortalama: her uçtan gözlemlerin %5'i atılarak (kesirli kısım ağırlıklı) hesaplanır."))
 
@@ -95,8 +95,8 @@ rders_explore <- function(data, opts = list()) {
       }
       fn <- c("a. Lilliefors anlamlılık düzeltmesi", if (anyast) "*. Bu, gerçek anlamlılığın alt sınırıdır.")
       .a_table(ctx, "explore_norm", "Normallik Testleri", rows,
-        list(.a_c("label", "", "text"), .a_c("ks", "İstatistik", "number", 3), .a_c("ksdf", "sd", "integer"), .a_c("ksp", "p", "pvalue", bounded = TRUE),
-             .a_c("sw", "İstatistik", "number", 3), .a_c("swdf", "sd", "integer"), .a_c("swp", "p", "pvalue", bounded = TRUE)),
+        list(.a_c("label", "", "text"), .a_c("ks", "İstatistik", "number", 3), .a_c("ksdf", "sd", "integer"), .a_c("ksp", "Sig.", "pvalue", bounded = TRUE),
+             .a_c("sw", "İstatistik", "number", 3), .a_c("swdf", "sd", "integer"), .a_c("swp", "Sig.", "pvalue", bounded = TRUE)),
         groups = list(.a_gm("", 1), .a_gm("Kolmogorov-Smirnov (a)", 3), .a_gm("Shapiro-Wilk", 3)), footnotes = fn)
       .a_assump(ctx, nitems)
     }

@@ -111,7 +111,7 @@ rders_graph_errorbar <- function(data, opts = list()) {
   lab <- switch(stat, ci = sprintf("%%%s GA", format(level)), se = sprintf("± %s SH", format(mult)), sd = sprintf("± %s SS", format(mult)))
   note_plot <- sprintf("Ortalama ve %s", lab)
   title <- sprintf("Hata Çubuğu: %s (%s)", yv, lab)
-  plot <- rders_block_plot("errorbar_1", title, "errorbar", list(categories = rders_b_sarr(cats), series = series, note = note_plot), xLabel = xv, yLabel = sprintf("Ortalama: %s (%s)", yv, lab))
+  plot <- rders_block_plot("errorbar_1", title, "errorbar", c(list(categories = rders_b_sarr(cats), series = series, note = note_plot), if (length(gv)) list(legendTitle = gv)), xLabel = xv, yLabel = sprintf("Ortalama: %s (%s)", yv, lab))
   df <- do.call(rbind, rows); if (!length(gv)) df$seri <- NULL
   spec <- c(if (length(gv)) list(c("seri", gv, "text")), list(c("kategori", xv, "text"), c("n", "n", "integer"), c("m", "M", "number", 2), c("sd", "SS", "number", 2), c("se", "SH", "number", 2),
     c("alt", if (stat == "ci") sprintf("Alt sınır (%%%s GA)", format(level)) else "Alt sınır", "number", 2), c("ust", if (stat == "ci") sprintf("Üst sınır (%%%s GA)", format(level)) else "Üst sınır", "number", 2)))
@@ -124,7 +124,7 @@ rders_graph_errorbar <- function(data, opts = list()) {
     sprintf("h <- %s   # çubuk yarı uzunluğu", hf),
     sprintf("plot(seq_along(m), m, ylim = range(m - h, m + h, na.rm = TRUE), xaxt = \"n\", xlab = %s, ylab = %s, pch = 16)", qx, rders_b_q(sprintf("Ortalama: %s (%s)", yv, lab))),
     "axis(1, seq_along(m), names(m)); arrows(seq_along(m), m - h, seq_along(m), m + h, angle = 90, code = 3, length = 0.05)")
-  .gr_finish("graph_errorbar", "Hata Çubuğu", list(rders_block_heading(title), plot, tb), code, warnings, sprintf("%d kategori, N = %d gözlem. Çubuklar: ortalama %s.", length(cats), nrow(d), lab))
+  .gr_finish("graph_errorbar", "Hata Çubuğu", list(plot, tb), code, warnings, sprintf("%d kategori, N = %d gözlem. Çubuklar: ortalama %s.", length(cats), nrow(d), lab))
 }
 
 # ---- Matris saçılım -----------------------------------------------------------
@@ -143,6 +143,6 @@ rders_graph_scattermatrix <- function(data, opts = list()) {
   cm <- stats::cor(do.call(cbind, lapply(cols, function(x) x[ii])))
   code <- c("# Matris saçılım grafiği (SPSS: Grafikler > Grafik Oluşturucu > Saçılım Matrisi)",
     sprintf("d <- na.omit(data[, %s])", rders_b_qv(vs)), "pairs(d, pch = 16, cex = 0.6)")
-  .gr_finish("graph_scattermatrix", "Matris Saçılım", list(rders_block_heading(title), plot), code, warnings,
+  .gr_finish("graph_scattermatrix", "Matris Saçılım", list(plot), code, warnings,
     sprintf("N = %d gözlem. En büyük mutlak Pearson r = %s.", length(ii), rders_fmt_nolead(max(abs(cm[upper.tri(cm)])))))
 }

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { asOutputStyle, type OutputStyle } from '../lib/apa';
 import type { AnalysisOptions, Dataset, EngineStatus, LessonPack, OutputItem } from '../engine/types';
 
 export type Sel = { kind: 'cell'; row: number; col: number } | { kind: 'row'; row: number } | { kind: 'col'; col: number } | null;
@@ -12,7 +13,7 @@ export type DialogState =
   | { kind: 'weight' } | { kind: 'split' } | { kind: 'restructure' } | { kind: 'aggregate' } | { kind: 'transpose' } | { kind: 'duplicates' }
   | { kind: 'defprops' } | { kind: 'tableentry' } | { kind: 'rank' } | { kind: 'binning' }
   | null;
-export interface Toast { id: number; text: string; tone: 'info' | 'ok' | 'warn' | 'error' }
+export interface Toast { id: number; text: string; tone: 'info' | 'ok' | 'warn' | 'error'; /** aynı ileti tekrarlandığında sayaç */ count?: number }
 export interface DialogMemory { slots: Record<string, string[]>; opts: AnalysisOptions }
 export type ThemePref = 'system' | 'light' | 'dark';
 export type FontPref = 'small' | 'medium' | 'large';
@@ -40,6 +41,10 @@ export interface State {
   sel: Sel;
   theme: ThemePref;
   font: FontPref;
+  /** Çıktı stili: SPSS (varsayılan) ya da APA; tablolar, grafikler ve dışa aktarma bunu izler. */
+  outputStyle: OutputStyle;
+  /** Son başarılı proje kaydı (ms); durum çubuğunda "Kaydedildi" için */
+  savedAt: number | null;
   toasts: Toast[];
   memory: Record<string, DialogMemory>;
   sizes: { left: number; mid: number };
@@ -64,6 +69,8 @@ const initial: State = {
   lesson: null, lessonItem: null, lessonDone: {}, lessonDs: null,
   theme: ls<ThemePref>('rders-theme-pref', 'system'),
   font: ls<FontPref>('rders-font', 'medium'),
+  outputStyle: asOutputStyle(ls<string>('rders-outputstyle', 'spss')),
+  savedAt: null,
   toasts: [],
   memory: ls('rders-memory', {}),
   sizes: ls('rders-sizes', { left: 34, mid: 26 }),

@@ -24,3 +24,20 @@ describe('dışa aktarma', () => {
     expect(html.replaceAll('http://www.w3.org/2000/svg', '')).not.toMatch(/https?:\/\//);
   });
 });
+
+describe('dışa aktarma stili', () => {
+  it('HTML: SPSS stilinde numarasız başlık, APA stilinde Tablo n', async () => {
+    const spss = await renderReport([item], 'spss');
+    const apa = await renderReport([item], 'apa');
+    expect(spss).toContain('tbl-spss');
+    expect(spss).not.toMatch(/>Tablo 1</);
+    expect(apa).toContain('tbl-apa');
+    expect(apa).toMatch(/Tablo 1/);
+  });
+  it('docx: her iki stil geçerli zip üretir', async () => {
+    for (const st of ['spss', 'apa'] as const) {
+      const buf = await Packer.toBuffer(await buildDocx([item], undefined, st));
+      expect(buf[0]).toBe(0x50);
+    }
+  });
+});
