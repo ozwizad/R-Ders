@@ -135,8 +135,22 @@ class Run:
             time.sleep(0.2)
 
     def ready(self, timeout=120):
+        """"R hazır" çipini bekler; durum metni değiştikçe günlüğe yazar (yükleme ilerlemesi / R hatası görünsün)."""
         wd = self.wd
-        wd.wait(lambda: wd.xp("//*[@role='status' and contains(normalize-space(.),'R hazır')]"), 'R hazır', timeout)
+        end = time.time() + timeout
+        last = None
+        while time.time() < end:
+            txt = wd.js("return Array.from(document.querySelectorAll('[role=status]')).map(e => e.innerText.trim()).filter(Boolean).join(' | ')") or ''
+            if txt != last:
+                print(f'[{self.label}]   durum: {txt[:200]}', flush=True)
+                last = txt
+            if 'R hazır' in txt:
+                return
+            if 'R hatası' in txt:
+                body = wd.js("return document.body.innerText.slice(0, 1500)")
+                raise RuntimeError(f'R motoru hata verdi: {txt[:300]}\n{body}')
+            time.sleep(1.0)
+        raise TimeoutError(f'R hazır olmadı ({timeout} sn); son durum: {last}')
 
     def n_outputs(self):
         return len(self.wd.css('section.output-item'))
