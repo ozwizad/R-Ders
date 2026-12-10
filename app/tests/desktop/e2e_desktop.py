@@ -235,9 +235,10 @@ def wait_port(port, timeout=30):
     raise RuntimeError('tauri-driver başlamadı')
 
 
-def kill_app_leftovers():
+def kill_app_leftovers(drivers=False):
+    """Kalan uygulama süreçlerini kapatır (tek örnek kilidi bir sonraki oturumu engellemesin). msedgedriver yalnızca en sonda."""
     if os.name == 'nt':
-        for im in ('rders.exe', 'R-Ders.exe', 'msedgedriver.exe'):
+        for im in ('rders.exe', 'R-Ders.exe') + (('msedgedriver.exe',) if drivers else ()):
             subprocess.run(['taskkill', '/F', '/IM', im], capture_output=True)
     time.sleep(1.5)
 
@@ -369,7 +370,7 @@ def main():
     finally:
         wd.stop()
         drv.terminate()
-        kill_app_leftovers()
+        kill_app_leftovers(drivers=True)
         (shots / f'{a.label}-sonuc.json').write_text(json.dumps({'ok': ok}), encoding='utf-8')
     print(f'[{a.label}] TÜM ADIMLAR GEÇTİ' if ok else f'[{a.label}] BAŞARISIZ')
     sys.exit(0 if ok else 1)
