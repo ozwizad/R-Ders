@@ -29,8 +29,9 @@ export async function tauriPrint(): Promise<void> {
 async function takePending(): Promise<File | null> {
   const name = await invoke<string | null>('pending_open_name');
   if (!name) return null;
-  const buf = await invoke<ArrayBuffer>('take_pending_open');
-  return new File([buf], name);
+  // IPC özel protokolü (fetch) yerine postMessage yedeği kullanılırsa ham yanıt sayı dizisi olarak gelir
+  const raw = await invoke<ArrayBuffer | number[]>('take_pending_open');
+  return new File([Array.isArray(raw) ? new Uint8Array(raw) : raw], name);
 }
 
 /** Açılışta ve çalışan pencereye ikinci başlatmada gelen dosyaları `onFile`'a iletir. Dönüş: aboneliği iptal eder. */

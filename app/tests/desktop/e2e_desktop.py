@@ -270,6 +270,17 @@ def main():
             wd.wait(lambda: wd.xp("//*[contains(.,'R-Ders')]"), 'arayüz', 60)
             info = wd.js("return {origin: location.origin, secure: window.isSecureContext, coi: window.crossOriginIsolated, sab: typeof SharedArrayBuffer, tauri: '__TAURI_INTERNALS__' in window, title: document.title, ua: navigator.userAgent}")
             print(f'[{a.label}] ortam: {json.dumps(info, ensure_ascii=False)}', flush=True)
+            ipc = wd.js_async("""
+              const done = arguments[arguments.length - 1];
+              (async () => {
+                const out = {};
+                try { out.url = window.__TAURI_INTERNALS__.convertFileSrc('pending_open_name', 'ipc'); } catch (e) { out.url = 'hata ' + e; }
+                try { const r = await fetch(out.url, {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}}); out.fetch = r.status + ' ' + r.type; }
+                catch (e) { out.fetch = 'fetch hata: ' + e; }
+                try { out.invoke = await window.__TAURI_INTERNALS__.invoke('pending_open_name'); } catch (e) { out.invoke = 'hata ' + String((e && e.message) || e); }
+                done(out);
+              })();""")
+            print(f'[{a.label}] IPC tanısı: {json.dumps(ipc, ensure_ascii=False)}', flush=True)
             assert info['tauri'], 'Tauri köprüsü yok'
             r.shot('acilis')
 
@@ -360,7 +371,15 @@ def main():
         wd.start(a.exe, [str(arg_file)])
 
         def t_open_arg():
-            wd.wait(lambda: wd.css('[role=grid]'), 'komut satırı dosyası açıldı (veri tablosu)', 90)
+            try:
+                wd.wait(lambda: wd.css('[role=grid]'), 'komut satırı dosyası açıldı (veri tablosu)', 60)
+            except TimeoutError:
+                st = wd.js_async("""
+                  const done = arguments[arguments.length - 1];
+                  (async () => { let p; try { p = await window.__TAURI_INTERNALS__.invoke('pending_open_name'); } catch (e) { p = 'hata ' + e; }
+                    done({pending: p, toasts: Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText.trim()).filter(Boolean), body: document.body.innerText.slice(0, 400)}); })();""")
+                print(f'[{a.label}]   TANI argümanla açma: {json.dumps(st, ensure_ascii=False)}', flush=True)
+                raise
             r.ready(a.ready_timeout)
             r.shot('argumanla-acildi')
             assert r.n_outputs() >= 2, f'.rders içindeki çıktılar yüklenmedi ({r.n_outputs()})'
