@@ -387,7 +387,7 @@ def main():
                 st = wd.js_async("""
                   const done = arguments[arguments.length - 1];
                   (async () => { let p; try { p = await window.__TAURI_INTERNALS__.invoke('pending_open_name'); } catch (e) { p = 'hata ' + e; }
-                    done({pending: p, toasts: Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText.trim()).filter(Boolean), body: document.body.innerText.slice(0, 400)}); })();""")
+                    done({pending: p, launch: window.__rdersLaunch || null, toasts: Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText.trim()).filter(Boolean), body: document.body.innerText.slice(0, 400)}); })();""")
                 print(f'[{a.label}]   TANI argümanla açma: {json.dumps(st, ensure_ascii=False)}', flush=True)
                 if os.name == 'nt':
                     cl = subprocess.run(['powershell', '-NoProfile', '-Command',
