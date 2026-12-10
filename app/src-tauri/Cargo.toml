@@ -1,6 +1,6 @@
 [package]
 name = "rders"
-version = "0.1.0"
+version = "1.6.0"
 description = "R-Ders: Türkçe, R motorlu istatistik öğretim aracı"
 edition = "2021"
 
@@ -9,6 +9,8 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
 
 [profile.release]
 opt-level = "s"

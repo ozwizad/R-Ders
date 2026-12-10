@@ -12,6 +12,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: app
@@ -31,29 +32,133 @@ jobs:
           workspaces: app/src-tauri
 
       - run: npm ci
-      - run: npm run build
 
-      # Kurulum paketi (NSIS) + ham .exe
+      # Kurulum paketi (NSIS) + ham .exe (beforeBuildCommand: npm run build -> tsc + vite)
       - uses: tauri-apps/tauri-action@v0
         with:
           projectPath: app
           args: --bundles nsis
 
-      - name: Taşınabilir zip
+      - name: Paketleri hazırla ve boyutları raporla
         shell: pwsh
         run: |
-          Copy-Item src-tauri/target/release/rders.exe R-Ders.exe
-          Compress-Archive -Path R-Ders.exe -DestinationPath R-Ders-portable.zip
+          New-Item -ItemType Directory -Force pkg | Out-Null
+          Copy-Item src-tauri/target/release/rders.exe pkg/R-Ders.exe
+          Compress-Archive -Path pkg/R-Ders.exe -DestinationPath pkg/R-Ders-portable.zip -CompressionLevel Optimal
+          Remove-Item pkg/R-Ders.exe
+          Copy-Item src-tauri/target/release/rders.exe pkg/rders.exe
+          Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | ForEach-Object { Copy-Item $_.FullName pkg/ }
+          $rows = Get-ChildItem pkg | ForEach-Object { "| $($_.Name) | {0:N1} MB |" -f ($_.Length / 1MB) }
+          "### Paket boyutları`n`n| Dosya | Boyut |`n|---|---|`n" + ($rows -join "`n") | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          Get-ChildItem pkg | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
           name: R-Ders-windows-x64
           if-no-files-found: error
-          path: |
-            app/R-Ders-portable.zip
-            app/src-tauri/target/release/rders.exe
-            app/src-tauri/target/release/bundle/nsis/*.exe
-            app/src-tauri/target/release/bundle/msi/*.msi
+          path: app/pkg/*
+
+  # Windows'ta gerçek WebView2 + tauri-driver ile uçtan uca test (portable zip + sessiz NSIS kurulumu)
+  e2e:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      SHOTS: ${{ github.workspace }}\e2e-shots
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: R-Ders-windows-x64
+          path: pkg
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: tauri-driver önbelleği
+        id: drv-cache
+        uses: actions/cache@v4
+        with:
+          path: ~\.cargo\bin\tauri-driver.exe
+          key: tauri-driver-${{ runner.os }}-v1
+
+      - name: tauri-driver kur
+        if: steps.drv-cache.outputs.cache-hit != 'true'
+        run: cargo install tauri-driver --locked
+
+      - name: msedgedriver (WebView2 sürümüne uygun)
+        shell: pwsh
+        run: |
+          $keys = @(
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}',
+            'HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}',
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}')
+          $ver = $null
+          foreach ($k in $keys) { if (Test-Path $k) { $ver = (Get-ItemProperty $k).pv; if ($ver) { break } } }
+          if (-not $ver) { throw 'WebView2/Edge sürümü bulunamadı' }
+          Write-Host "WebView2 sürümü: $ver"
+          $dir = Join-Path $env:RUNNER_TEMP 'edgedriver'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $zip = Join-Path $dir 'drv.zip'
+          $got = $false
+          foreach ($u in @("https://msedgedriver.microsoft.com/$ver/edgedriver_win64.zip", "https://msedgedriver.azureedge.net/$ver/edgedriver_win64.zip")) {
+            try { Invoke-WebRequest $u -OutFile $zip -UseBasicParsing; $got = $true; break } catch { Write-Host "yok: $u" }
+          }
+          if (-not $got) {
+            $major = $ver.Split('.')[0]
+            $latest = ([System.Text.Encoding]::Unicode.GetString((Invoke-WebRequest "https://msedgedriver.microsoft.com/LATEST_RELEASE_${major}_WINDOWS" -UseBasicParsing).Content)).Trim([char]0xFEFF).Trim()
+            Write-Host "Eşleşen en yeni sürüm: $latest"
+            Invoke-WebRequest "https://msedgedriver.microsoft.com/$latest/edgedriver_win64.zip" -OutFile $zip -UseBasicParsing
+          }
+          Expand-Archive $zip -DestinationPath $dir -Force
+          $exe = Join-Path $dir 'msedgedriver.exe'
+          & $exe --version
+          "MSEDGEDRIVER=$exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: "E2E 1: taşınabilir zip"
+        shell: pwsh
+        run: |
+          $dst = Join-Path $env:RUNNER_TEMP 'portable'
+          Expand-Archive pkg/R-Ders-portable.zip -DestinationPath $dst -Force
+          python app/tests/desktop/e2e_desktop.py --exe "$dst\R-Ders.exe" --shots "$env:SHOTS" --label portable --driver-bin "$env:MSEDGEDRIVER"
+
+      - name: "E2E 2: NSIS sessiz kurulum (/S) ve kurulu uygulama"
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem pkg/*setup*.exe | Select-Object -First 1).FullName
+          Write-Host "Kurulum: $setup"
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          Write-Host "Kurulum çıkış kodu: $($p.ExitCode)"
+          $dir = Join-Path $env:LOCALAPPDATA 'R-Ders'
+          Get-ChildItem $dir -Recurse | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+          $app = Get-ChildItem $dir -Filter *.exe | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
+          if (-not $app) { throw "Kurulu exe bulunamadı: $dir" }
+          "Kurulum boyutu (klasör): {0:N1} MB" -f ((Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB) | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          Write-Host "--- .rders ilişkilendirmesi (HKCU\Software\Classes) ---"
+          reg query "HKCU\Software\Classes\.rders" /s
+          python app/tests/desktop/e2e_desktop.py --exe $app.FullName --shots "$env:SHOTS" --label kurulu --driver-bin "$env:MSEDGEDRIVER"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Sessiz kaldırma doğrulaması
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'R-Ders'
+          $un = Get-ChildItem $dir -Filter 'uninstall*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $un) { throw 'uninstall.exe yok' }
+          Start-Process $un.FullName -ArgumentList '/S' -Wait
+          Start-Sleep 3
+          $left = Get-ChildItem $dir -Filter *.exe -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'uninstall' }
+          if ($left) { throw "Kaldırma sonrası exe kaldı: $($left.Name)" }
+          Write-Host 'Kaldırma tamam'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: R-Ders-e2e-ekran-goruntuleri
+          if-no-files-found: warn
+          path: e2e-shots/*
 
   # İSTEĞE BAĞLI: web sürümünü Cloudflare Pages'e yükle (sırlar gerekir:
   # CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID — repo Settings > Secrets). Varsayılan kapalı.

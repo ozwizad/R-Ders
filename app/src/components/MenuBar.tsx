@@ -58,15 +58,15 @@ export function MenuBar() {
         <Item onSelect={() => void openSample()}>Örnek veri</Item>
         <Item onSelect={() => openDialog({ kind: 'lessonlist' })}>Ders Paketleri…</Item>
         <Sep />
-        <Item disabled={!has} onSelect={saveProject} shortcut="Ctrl+S">Kaydet (.rders)</Item>
-        <Item disabled={!has} onSelect={saveProject}>Farklı kaydet…</Item>
+        <Item disabled={!has} onSelect={() => void saveProject()} shortcut="Ctrl+S">Kaydet (.rders)</Item>
+        <Item disabled={!has} onSelect={() => void saveProject()}>Farklı kaydet…</Item>
         <Sep />
         <Item onSelect={() => openDialog({ kind: 'lessoneditor' })}>{hasLesson ? 'Ders Paketini Düzenle…' : 'Ders Paketi Oluştur…'}</Item>
         <Item disabled={!hasLesson} onSelect={() => openDialog({ kind: 'lessonprint' })}>Ders Paketini Yazdır / PDF…</Item>
         <Sep />
         <Sub label="Veriyi dışa aktar" disabled={!has}>
-          <Item onSelect={() => exportData('csv')}>CSV (.csv)</Item>
-          <Item onSelect={() => exportData('sav')}>SPSS (.sav)</Item>
+          <Item onSelect={() => void exportData('csv')}>CSV (.csv)</Item>
+          <Item onSelect={() => void exportData('sav')}>SPSS (.sav)</Item>
         </Sub>
         <Sub label="Çıktıyı dışa aktar" disabled={!hasOut}>
           <Item onSelect={() => void exportOutput('docx')}>Word (.docx)</Item>

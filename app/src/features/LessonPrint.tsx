@@ -18,7 +18,7 @@ export function LessonPrintDialog() {
     try {
       const html = await renderLessonSheet(pack, mode);
       if (kind === 'print') { printHtml(html); closeDialog(); }
-      else { downloadText(html, `${safeFileName(pack.title, 'ders-paketi')}-${mode === 'foy' ? 'foy' : 'cozum'}.html`, 'text/html'); toast('HTML dosyası indirildi (tarayıcıdan PDF olarak yazdırabilirsiniz).', 'ok'); }
+      else { if (!(await downloadText(html, `${safeFileName(pack.title, 'ders-paketi')}-${mode === 'foy' ? 'foy' : 'cozum'}.html`, 'text/html'))) return; toast('HTML dosyası kaydedildi (tarayıcıdan PDF olarak yazdırabilirsiniz).', 'ok'); }
     } catch (e) { toast(`Oluşturulamadı: ${e instanceof Error ? e.message : String(e)}`, 'error', 8000); }
     finally { setBusy(false); }
   };

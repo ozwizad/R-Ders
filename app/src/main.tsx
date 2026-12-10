@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
+import { isTauri } from './platform/tauri';
 import { AppCrash, ErrorBoundary } from './components/ErrorBoundary';
 
 // Temayı ilk boyamadan önce uygula (yanıp sönmeyi önler).
@@ -19,7 +20,8 @@ createRoot(document.getElementById('root')!).render(
 );
 
 // K10: WebR varlıkları için service worker (public/sw.js veri/motor ajanının sorumluluğunda).
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// Masaüstünde (Tauri) tüm varlıklar zaten uygulama paketinde; service worker gereksiz ve özel protokolde riskli.
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isTauri()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
   });

@@ -14,7 +14,7 @@ import { PAL_SCREEN_DARK, PAL_SCREEN_LIGHT, ResponsivePlot } from './plots';
 export function TableBlockView({ block, number, anchor, pTip = false }: { block: TableBlock; number: number; anchor: string; pTip?: boolean }) {
   const style = useStore((s) => s.outputStyle);
   const model = buildTableModel(block, number);
-  const guard = async (fn: () => Promise<void> | void, ok: string) => { try { await fn(); toast(ok, 'ok', 2500); } catch (e) { toast(`İşlem başarısız: ${e instanceof Error ? e.message : String(e)}`, 'error'); } };
+  const guard = async (fn: () => Promise<unknown> | unknown, ok: string) => { try { if ((await fn()) !== false) toast(ok, 'ok', 2500); } catch (e) { toast(`İşlem başarısız: ${e instanceof Error ? e.message : String(e)}`, 'error'); } };
   return (
     <figure id={anchor} className="output-block group relative m-0 rounded-md border border-transparent px-3 py-2 hover:border-line">
       <div className="block-actions absolute right-2 top-2 flex gap-1 rounded-md bg-panel/90 opacity-0 transition-none focus-within:opacity-100 group-hover:opacity-100">
@@ -31,7 +31,7 @@ export function PlotBlockView({ block, number, anchor }: { block: PlotBlock; num
   const style = useStore((s) => s.outputStyle);
   const pal = isDarkNow() ? PAL_SCREEN_DARK : PAL_SCREEN_LIGHT;
   const name = safeFileName(block.title, 'grafik');
-  const guard = async (fn: () => Promise<void>, ok: string) => { try { await fn(); toast(ok, 'ok', 2500); } catch (e) { toast(`İşlem başarısız: ${e instanceof Error ? e.message : String(e)}`, 'error'); } };
+  const guard = async (fn: () => Promise<unknown>, ok: string) => { try { if ((await fn()) !== false) toast(ok, 'ok', 2500); } catch (e) { toast(`İşlem başarısız: ${e instanceof Error ? e.message : String(e)}`, 'error'); } };
   return (
     <figure id={anchor} className="output-block group relative m-0 rounded-md border border-transparent px-3 py-2 hover:border-line">
       <div className="block-actions absolute right-2 top-2 z-[1] flex gap-1 rounded-md bg-panel/90 opacity-0 focus-within:opacity-100 group-hover:opacity-100">

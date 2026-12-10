@@ -141,23 +141,22 @@ export function datasetBaseName(): string {
   return safeFileName((ds?.sourceFile ?? ds?.name ?? 'rders').replace(/\.[^.]+$/, ''), 'rders');
 }
 
-export function saveProject() {
+export async function saveProject() {
   const s = getState();
   if (!s.dataset) return;
-  guarded(() => {
-    const p: ProjectFile = { format: 'rders', version: 1, dataset: s.dataset!, outputs: s.outputs, editorCode: s.editorCode, savedAt: new Date().toISOString() };
-    downloadBlob(dataApi.saveProject(p), `${datasetBaseName()}.rders`);
-    setState({ dirty: false, savedAt: Date.now() }); // sessiz: durum çubuğunda "Kaydedildi"
-  });
+  try {
+    const p: ProjectFile = { format: 'rders', version: 1, dataset: s.dataset, outputs: s.outputs, editorCode: s.editorCode, savedAt: new Date().toISOString() };
+    if (await downloadBlob(dataApi.saveProject(p), `${datasetBaseName()}.rders`)) setState({ dirty: false, savedAt: Date.now() }); // sessiz: durum çubuğunda "Kaydedildi"
+  } catch (e) { toast(errMsg(e), 'error', 7000); }
 }
-export function exportData(kind: 'csv' | 'sav') {
+export async function exportData(kind: 'csv' | 'sav') {
   const ds = getState().dataset;
   if (!ds) return;
-  guarded(() => {
+  try {
     if (kind === 'sav') {
-      const r = dataApi.exportSav(ds); downloadBlob(r.blob, `${datasetBaseName()}.sav`); r.warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
-    } else downloadBlob(dataApi.exportCsv(ds), `${datasetBaseName()}.csv`);
-  });
+      const r = dataApi.exportSav(ds); if (await downloadBlob(r.blob, `${datasetBaseName()}.sav`)) r.warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
+    } else await downloadBlob(dataApi.exportCsv(ds), `${datasetBaseName()}.csv`);
+  } catch (e) { toast(errMsg(e), 'error', 7000); }
 }
 
 // ---------- Düzenleme ----------
@@ -458,7 +457,7 @@ export function lessonItemById(id: string | null): LessonItem | undefined {
 export function saveLessonPack(pack: LessonPack): string | null {
   try {
     const blob = saveLesson(pack);
-    downloadBlob(blob, `${safeFileName(pack.title, 'ders-paketi')}.rders`);
+    void downloadBlob(blob, `${safeFileName(pack.title, 'ders-paketi')}.rders`).catch((e) => toast(errMsg(e), 'error', 7000));
     const copy = JSON.parse(JSON.stringify(pack)) as LessonPack;
     const valid = new Set(copy.items.map((i) => i.id));
     const done: Record<string, true> = {};

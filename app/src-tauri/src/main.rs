@@ -1,10 +1,180 @@
 // Windows release derlemesinde ek konsol penceresi açılmasın.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-// K21: Masaüstü de WebR kullanır; yerel R, sidecar, kabuk, dosya sistemi veya ağ komutu YOK.
-// Rust tarafı yalnızca WebView2 penceresini açar; hiçbir özel komut (invoke) tanımlı değildir.
+// K21: Masaüstü de WebR kullanır; yerel R, sidecar, kabuk veya ağ komutu YOK.
+// Rust tarafı yalnızca WebView2 penceresini ve dosya köprüsünü sağlar (docs/MASAUSTU.md §5):
+//  - save_file: kullanıcıya "Kaydet" iletişim kutusu gösterir ve YALNIZCA seçilen yola yazar.
+//    JS tarafına fs eklentisi/kapsamı verilmez; WebView içeriği isteğe bağlı yola yazamaz.
+//  - pending_open_name / take_pending_open: komut satırı/çift tıklama ile gelen dosyayı (yalnızca
+//    izinli uzantılar, boyut sınırlı) arayüze iletir. Rastgele yol okuyan komut YOK.
+//  - print_page: sistem yazdırma/PDF iletişim kutusu.
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use tauri::ipc::{InvokeBody, Request, Response};
+use tauri::{AppHandle, Emitter, Manager, State};
+use tauri_plugin_dialog::DialogExt;
+
+/// Arayüzün açabileceği uzantılar (src/state/actions.ts KINDS ile aynı).
+const OPENABLE: &[&str] = &["rders", "csv", "tsv", "txt", "xlsx", "sav"];
+/// src/data/limits.ts MAX_FILE_BYTES ile aynı (100 MB).
+const MAX_OPEN_BYTES: u64 = 100 * 1024 * 1024;
+
+#[derive(Default)]
+struct Pending(Mutex<Option<PathBuf>>);
+
+fn is_openable(p: &Path) -> bool {
+    p.extension()
+        .and_then(|e| e.to_str())
+        .map(|e| OPENABLE.contains(&e.to_ascii_lowercase().as_str()))
+        .unwrap_or(false)
+}
+
+/// Argüman listesinden açılacak ilk geçerli dosyayı bulur (argv[0] atlanır).
+fn file_from_args(args: &[String]) -> Option<PathBuf> {
+    args.iter()
+        .skip(1)
+        .map(PathBuf::from)
+        .find(|p| is_openable(p) && p.is_file())
+}
+
+fn percent_decode(s: &str) -> String {
+    fn hex(c: u8) -> Option<u8> {
+        (c as char).to_digit(16).map(|d| d as u8)
+    }
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let (Some(h), Some(l)) = (hex(b[i + 1]), hex(b[i + 2])) {
+                out.push(h * 16 + l);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Dosya adından yol ayırıcıları ve Windows'ta yasak karakterleri temizler.
+fn clean_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or("");
+    let cleaned: String = base
+        .chars()
+        .map(|c| if "<>:\"|?*".contains(c) || c.is_control() { '_' } else { c })
+        .collect();
+    let cleaned = cleaned.trim().trim_matches('.').to_string();
+    if cleaned.is_empty() { "dosya".to_string() } else { cleaned }
+}
+
+/// Gövde: ham bayt; başlık `x-rders-name`: yüzde-kodlanmış dosya adı.
+/// Dönüş: yazılan yol, iptalde None. RDERS_TEST_SAVE_DIR doluysa iletişim kutusu atlanır (yalnızca CI testi).
+#[tauri::command]
+async fn save_file(app: AppHandle, request: Request<'_>) -> Result<Option<String>, String> {
+    let InvokeBody::Raw(data) = request.body() else {
+        return Err("Kaydedilecek veri ham bayt olarak gelmedi.".into());
+    };
+    let name = request
+        .headers()
+        .get("x-rders-name")
+        .and_then(|v| v.to_str().ok())
+        .map(percent_decode)
+        .map(|n| clean_name(&n))
+        .unwrap_or_else(|| "dosya".into());
+    let data = data.clone();
+
+    if let Some(dir) = std::env::var_os("RDERS_TEST_SAVE_DIR").filter(|d| !d.is_empty()) {
+        let dir = PathBuf::from(dir);
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let target = dir.join(&name);
+        std::fs::write(&target, &data).map_err(|e| e.to_string())?;
+        return Ok(Some(target.to_string_lossy().into_owned()));
+    }
+
+    let ext = Path::new(&name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.to_ascii_lowercase());
+    let name_for_dialog = name.clone();
+    let chosen = tauri::async_runtime::spawn_blocking(move || {
+        let mut d = app.dialog().file().set_file_name(name_for_dialog);
+        if let Some(e) = ext.as_deref() {
+            d = d.add_filter(e.to_uppercase(), &[e]);
+        }
+        d.blocking_save_file()
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+
+    let Some(fp) = chosen else { return Ok(None) };
+    let path = fp.into_path().map_err(|e| e.to_string())?;
+    std::fs::write(&path, &data).map_err(|e| format!("Dosya yazılamadı: {e}"))?;
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+/// Bekleyen (komut satırından gelen) dosyanın adı; yoksa None. Dosyayı tüketmez.
+#[tauri::command]
+fn pending_open_name(state: State<'_, Pending>) -> Option<String> {
+    state
+        .0
+        .lock()
+        .ok()?
+        .as_ref()
+        .and_then(|p| p.file_name())
+        .map(|n| n.to_string_lossy().into_owned())
+}
+
+/// Bekleyen dosyanın baytları (bir kez verilir).
+#[tauri::command]
+fn take_pending_open(state: State<'_, Pending>) -> Result<Response, String> {
+    let path = state
+        .0
+        .lock()
+        .map_err(|_| "kilit hatası".to_string())?
+        .take()
+        .ok_or_else(|| "Açılacak dosya yok.".to_string())?;
+    let len = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
+    if len > MAX_OPEN_BYTES {
+        return Err("Dosya çok büyük (en çok 100 MB).".into());
+    }
+    let bytes = std::fs::read(&path).map_err(|e| format!("Dosya okunamadı: {e}"))?;
+    Ok(Response::new(bytes))
+}
+
+#[tauri::command]
+fn print_page(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|e| e.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
+        // Tek örnek: ikinci başlatmada (ör. .rders çift tıklama) dosya çalışan pencereye iletilir.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if let Some(p) = file_from_args(&args) {
+                if let Ok(mut g) = app.state::<Pending>().0.lock() {
+                    *g = Some(p);
+                }
+                let _ = app.emit("rders://open", ());
+            }
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_dialog::init())
+        .manage(Pending::default())
+        .setup(|app| {
+            let args: Vec<String> = std::env::args().collect();
+            if let Some(p) = file_from_args(&args) {
+                if let Ok(mut g) = app.state::<Pending>().0.lock() {
+                    *g = Some(p);
+                }
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![save_file, pending_open_name, take_pending_open, print_page])
         .run(tauri::generate_context!())
         .expect("R-Ders başlatılırken hata oluştu");
 }

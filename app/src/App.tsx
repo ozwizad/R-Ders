@@ -7,6 +7,7 @@ import { IconCode, IconMoon, IconSun } from './components/Icons';
 import { Button } from './components/Button';
 import { Welcome } from './features/Welcome';
 import { FILTER_VAR } from './lib/ext';
+import { watchLaunchFiles } from './platform/tauri';
 import { applyTheme, cancelRun, doFilter, doSplit, doWeight, getEngine, isDarkNow, openFile, redo, runEditor, saveProject, setFont, setOutputStyle, setShowCode, setShowLabels, setSizes, setTheme, undo, toast } from './state/actions';
 import { getState, setState, useStore } from './state/store';
 
@@ -145,6 +146,7 @@ export default function App() {
   useEffect(() => { if (nOut > lastOut.current && narrow) setMobTab('out'); lastOut.current = nOut; }, [nOut, narrow]);
 
   useEffect(() => { applyTheme(); }, [theme, font]);
+  useEffect(() => watchLaunchFiles((f) => void openFile(f)), []); // masaüstü: çift tıklanan/komut satırı dosyası
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const f = () => { if (getState().theme === 'system') applyTheme(); };
@@ -164,7 +166,7 @@ export default function App() {
       const t = e.target as HTMLElement;
       const inText = t.closest('input, textarea, select, .cm-editor, [contenteditable="true"]');
       if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); openFilePicker(); }
-      else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); }
+      else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); void saveProject(); }
       else if (mod && e.key.toLowerCase() === 'z' && !inText) { e.preventDefault(); undo(); }
       else if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !inText) { e.preventDefault(); redo(); }
       else if (mod && e.key === 'Enter' && !t.closest('.cm-editor') && getState().showCode) { e.preventDefault(); void runEditor(); }

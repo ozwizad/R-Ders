@@ -139,5 +139,5 @@ export async function exportDocx(items: OutputItem[], name: string) {
     const blob = await svgToPngBlob(await plotToSvgString(block, n, mode), 2);
     return { data: new Uint8Array(await blob.arrayBuffer()), ...plotPixelSize(block, mode, n) };
   });
-  downloadBlob(await Packer.toBlob(doc), `${safeFileName(name, 'cikti')}.docx`);
+  await downloadBlob(await Packer.toBlob(doc), `${safeFileName(name, 'cikti')}.docx`);
 }

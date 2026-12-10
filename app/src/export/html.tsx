@@ -77,5 +77,5 @@ export async function renderReport(items: OutputItem[], style: OutputStyle = get
 }
 
 export async function exportHtml(items: OutputItem[], name: string) {
-  downloadBlob(new Blob([await renderReport(items)], { type: 'text/html;charset=utf-8' }), `${safeFileName(name, 'cikti')}.html`);
+  await downloadBlob(new Blob([await renderReport(items)], { type: 'text/html;charset=utf-8' }), `${safeFileName(name, 'cikti')}.html`);
 }
