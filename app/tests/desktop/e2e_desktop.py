@@ -379,6 +379,11 @@ def main():
                   (async () => { let p; try { p = await window.__TAURI_INTERNALS__.invoke('pending_open_name'); } catch (e) { p = 'hata ' + e; }
                     done({pending: p, toasts: Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText.trim()).filter(Boolean), body: document.body.innerText.slice(0, 400)}); })();""")
                 print(f'[{a.label}]   TANI argümanla açma: {json.dumps(st, ensure_ascii=False)}', flush=True)
+                if os.name == 'nt':
+                    cl = subprocess.run(['powershell', '-NoProfile', '-Command',
+                                         "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'rders|R-Ders' } | Select-Object ProcessId, CommandLine | Format-List | Out-String -Width 400"],
+                                        capture_output=True, text=True).stdout
+                    print(f'[{a.label}]   TANI komut satırı: {cl}', flush=True)
                 raise
             r.ready(a.ready_timeout)
             r.shot('argumanla-acildi')
