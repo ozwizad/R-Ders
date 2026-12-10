@@ -199,7 +199,23 @@ class Run:
                     time.sleep(0.3)
                     return f
             time.sleep(0.5)
+        self.diagnose_save()
         raise TimeoutError(f'dosya oluşmadı: {self.save_dir}/{pattern} (var olanlar: {[p.name for p in self.save_dir.glob("*")]})')
+
+    def diagnose_save(self):
+        """Kaydetme köprüsü çalışmıyorsa: bildirim metinleri ve doğrudan invoke denemesi."""
+        try:
+            toasts = self.wd.js("return Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText.trim()).filter(Boolean)")
+            print(f'[{self.label}]   TANI bildirimler: {toasts}', flush=True)
+            res = self.wd.js_async("""
+              const done = arguments[arguments.length - 1];
+              (async () => {
+                try { const r = await window.__TAURI_INTERNALS__.invoke('save_file', new Uint8Array([65, 66, 67]), {headers: {'x-rders-name': 'tani.txt'}}); done({ok: r}); }
+                catch (e) { done({hata: String((e && e.message) || e)}); }
+              })();""")
+            print(f'[{self.label}]   TANI invoke(save_file): {res}', flush=True)
+        except Exception as e:  # noqa
+            print(f'[{self.label}]   kaydetme tanısı alınamadı: {e}', flush=True)
 
 
 def wait_port(port, timeout=30):
