@@ -93,7 +93,8 @@ Pakete yalnızca `app/dist` girer: sourcemap, test fikstürü, `.md` ve `Rplots`
 7. Word (.docx: `word/document.xml` ve `word/media/` var mı)
 8. HTML, CSV, SAV dışa aktar
 9. Ders paketi açma (Dosya > Ders Paketleri)
-10. Aynı exe `kaydedilen.rders` komut satırı argümanıyla yeniden başlatılır: veri ve çıktılar yüklenmeli (çift tıklama yolu)
+10. Soğuk başlatma argümanı: exe `.rders` dosyasıyla başlatılır (çift tıklamanın yolu); WebView2 uzaktan hata ayıklama portuna `msedgedriver` `debuggerAddress` ile bağlanılır (tauri-driver/msedgedriver `args` değerini uygulamaya iletmez); veri ve çıktılar yüklenmeli
+11. Uygulama açıkken ikinci başlatma: ikinci süreç 30 sn içinde 0 koduyla çıkmalı ve dosya çalışan pencerede açılmalı ("... açıldı" bildirimi) — tek örnek eklentisi
 
 Bu paket **iki kez** denenir: (1) portable zip'ten açılan exe, (2) NSIS `/S` sessiz kurulumu sonrası `%LOCALAPPDATA%\R-Ders\rders.exe` (kayıt defterinde `.rders` ilişkilendirmesi ve kurulum çıktısı günlüğe yazılır); ardından `uninstall.exe /S` ile sessiz kaldırma doğrulanır. Ekran görüntüleri ve `.rders` örneği artifact **`R-Ders-e2e-ekran-goruntuleri`** olarak yüklenir (hata durumunda da).
 
