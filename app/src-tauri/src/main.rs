@@ -148,6 +148,44 @@ fn print_page(window: tauri::WebviewWindow) -> Result<(), String> {
     window.print().map_err(|e| e.to_string())
 }
 
+/// Ana pencere yapılandırmadan (tauri.conf.json, "create": false) elle oluşturulur: wry, WebView2'ye her zaman
+/// kendi `AdditionalBrowserArguments` değerini verir ve bu, `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` ortam
+/// değişkenini geçersiz kılar; böylece tauri-driver/msedgedriver'ın istediği `--remote-debugging-port`
+/// (WebDriver ile uçtan uca test) hiç uygulanmaz ve "DevToolsActivePort file doesn't exist" hatası alınır.
+/// Güvenlik: ortam değişkeninden YALNIZCA `--remote-debugging-port=<sayı>` belirteci alınır.
+fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
+    let cfg = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|w| w.label == "main")
+        .cloned()
+        .ok_or_else(|| tauri::Error::WindowNotFound)?;
+    #[allow(unused_mut)]
+    let mut builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?;
+    #[cfg(windows)]
+    {
+        if let Ok(extra) = std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
+            let allowed: Vec<&str> = extra
+                .split_whitespace()
+                .filter(|t| {
+                    t.strip_prefix("--remote-debugging-port=")
+                        .map(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+                        .unwrap_or(false)
+                })
+                .collect();
+            if !allowed.is_empty() {
+                // wry'nin varsayılanı + izinli belirteçler
+                let all = format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection {}", allowed.join(" "));
+                builder = builder.additional_browser_args(&all);
+            }
+        }
+    }
+    builder.build()?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         // Tek örnek: ikinci başlatmada (ör. .rders çift tıklama) dosya çalışan pencereye iletilir.
@@ -172,6 +210,7 @@ fn main() {
                     *g = Some(p);
                 }
             }
+            create_main_window(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![save_file, pending_open_name, take_pending_open, print_page])

@@ -87,7 +87,7 @@ jobs:
 
       - name: tauri-driver önbelleği
         id: drv-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~\.cargo\bin\tauri-driver.exe
           key: tauri-driver-${{ runner.os }}-v1
@@ -95,6 +95,13 @@ jobs:
       - name: tauri-driver kur
         if: steps.drv-cache.outputs.cache-hit != 'true'
         run: cargo install tauri-driver --locked
+
+      - name: tauri-driver önbelleğe yaz
+        if: steps.drv-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~\.cargo\bin\tauri-driver.exe
+          key: tauri-driver-${{ runner.os }}-v1
 
       - name: msedgedriver (WebView2 sürümüne uygun)
         shell: pwsh
