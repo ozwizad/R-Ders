@@ -52,6 +52,30 @@ async function prefetch(base: string): Promise<void> {
   await Promise.all([worker(), worker(), worker()]);
 }
 
+/** Masaüstü (Tauri/WebView2, https://tauri.localhost): WebView2 iç içe işçi BETİĞİ isteklerini (işçinin oluşturduğu
+ *  `new Worker(url)`) uygulama protokolü işleyicisine iletmiyor; webR'ın ana R işçisi bu yüzden açılamıyordu
+ *  ("SharedBufferChannel worker: [object Event]"). fetch/XHR istekleri ise iletiliyor: betik metni senkron XHR ile
+ *  alınıp blob işçi olarak başlatılır. Yalnızca same-origin /webr/webr-worker.js için ve yalnızca masaüstünde. */
+function patchNestedWorkerForDesktop(): void {
+  if (self.location.hostname !== 'tauri.localhost' && self.location.protocol !== 'tauri:') return;
+  const Orig = self.Worker;
+  const Patched = class extends Orig {
+    constructor(url: string | URL, opts?: WorkerOptions) {
+      const u = new URL(String(url), self.location.href);
+      let target: string | URL = url;
+      if (u.origin === self.location.origin && u.pathname.endsWith('/webr/webr-worker.js')) {
+        const x = new XMLHttpRequest();
+        x.open('GET', u.href, false);
+        x.send();
+        if (x.status !== 200) throw new Error(`webr-worker.js okunamadı (HTTP ${x.status})`);
+        target = URL.createObjectURL(new Blob([x.responseText], { type: 'text/javascript' }));
+      }
+      super(target, opts);
+    }
+  };
+  (self as unknown as { Worker: typeof Worker }).Worker = Patched;
+}
+
 async function init(base: string) {
   loading('R motoru hazırlanıyor…', 0);
   await prefetch(base);
@@ -62,8 +86,10 @@ async function init(base: string) {
     console.info(`[R-Ders] /webr işçi yanıtı CSP başlığı: ${csp ? 'var' : 'YOK (ağ kilidi yine de uygulanacak)'}; crossOriginIsolated=${String(self.crossOriginIsolated)}`);
   } catch { /* günlük amaçlı */ }
   loading('R motoru başlatılıyor…', 0.88);
+  patchNestedWorkerForDesktop();
   webR = new WebR({
-    baseUrl: `${base}webr/`,
+    // Mutlak adres: blob işçiden (yukarıdaki yama) R.js/R.wasm göreli yolla çözülemez
+    baseUrl: new URL(`${base}webr/`, self.location.href).href,
     channelType: self.crossOriginIsolated ? ChannelType.SharedArrayBuffer : ChannelType.PostMessage,
   });
   await webR.init();
