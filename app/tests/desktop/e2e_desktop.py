@@ -185,7 +185,7 @@ class Run:
     def assign(self, var, slot_label):
         wd = self.wd
         wd.click(wd.wait(lambda: wd.css(f'[role=dialog] [data-var="{var}"]'), f'değişken {var}'))
-        wd.click(wd.wait(lambda: wd.xp(f"//button[@aria-label={q(chr(34) + slot_label + chr(34) + ' kutusuna taşı')}]"), f'taşı düğmesi {slot_label}'))
+        wd.click(wd.wait(lambda: wd.xp(f"//button[contains(@aria-label,{q(chr(34) + slot_label + chr(34) + ' kutusuna taşı')})]"), f'taşı düğmesi {slot_label}'))
 
     def dialog_ok(self):
         wd = self.wd
