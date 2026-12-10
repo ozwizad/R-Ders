@@ -374,8 +374,17 @@ def main():
 
         # ---- A) Uygulama AÇIKKEN ikinci başlatma (açıkken .rders çift tıklama): tek örnek eklentisi dosyayı çalışan pencereye iletir ----
         def t_second_instance():
-            p2 = subprocess.run([a.exe, str(arg_file)], capture_output=True, timeout=60)
-            print(f'[{a.label}]   ikinci örnek çıkış kodu: {p2.returncode}', flush=True)
+            p2 = subprocess.Popen([a.exe, str(arg_file)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                code = p2.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                code = None
+            print(f'[{a.label}]   ikinci örnek çıkış kodu: {code}', flush=True)
+            if os.name == 'nt':
+                tl = subprocess.run(['tasklist', '/FO', 'CSV', '/NH'], capture_output=True, text=True).stdout
+                print(f'[{a.label}]   süreçler: {[l for l in tl.splitlines() if "ders" in l.lower()]}', flush=True)
+            if code is None:
+                p2.kill()
             end = time.time() + 40
             seen = False
             while time.time() < end and not seen:
