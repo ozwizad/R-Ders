@@ -15,12 +15,13 @@ BASE = f'http://127.0.0.1:{PORT}'
 
 
 class WD:
-    def __init__(self):
+    def __init__(self, base=BASE):
         self.sid = None
+        self.base = base
 
     def _req(self, method, path, body=None, timeout=180):
         data = None if body is None else json.dumps(body).encode()
-        r = urllib.request.Request(BASE + path, data=data, method=method, headers={'Content-Type': 'application/json'})
+        r = urllib.request.Request(self.base + path, data=data, method=method, headers={'Content-Type': 'application/json'})
         try:
             with urllib.request.urlopen(r, timeout=timeout) as f:
                 raw = f.read()
@@ -33,8 +34,11 @@ class WD:
                 raise RuntimeError(f'HTTP {e.code}: {raw[:300]!r}') from None
         return json.loads(raw).get('value') if raw else None
 
-    def start(self, exe, args=()):
-        caps = {'capabilities': {'alwaysMatch': {'browserName': 'wry', 'tauri:options': {'application': str(exe), 'args': list(args)}}}}
+    def start(self, exe, args=(), native=False):
+        if native:  # tauri-driver `args` değerini Windows'ta iletmiyor: doğrudan msedgedriver'a ms:edgeOptions ver
+            caps = {'capabilities': {'alwaysMatch': {'browserName': 'webview2', 'ms:edgeOptions': {'binary': str(exe), 'args': list(args), 'webviewOptions': {}}}}}
+        else:
+            caps = {'capabilities': {'alwaysMatch': {'browserName': 'wry', 'tauri:options': {'application': str(exe), 'args': list(args)}}}}
         v = self._req('POST', '/session', caps, timeout=120)
         self.sid = v['sessionId']
 
@@ -260,6 +264,7 @@ def main():
     kill_app_leftovers()
     drv = subprocess.Popen(['tauri-driver', '--port', str(PORT), '--native-driver', a.driver_bin], stdout=sys.stdout, stderr=sys.stderr)
     wd = WD()
+    nat = None
     ok = False
     try:
         wait_port(PORT)
@@ -368,7 +373,12 @@ def main():
         saved = next(save_dir.glob('*.rders'))
         arg_file = shots / 'argumanla-ac.rders'
         shutil.copy(saved, arg_file)
-        wd.start(a.exe, [str(arg_file)])
+        # 2. oturum: doğrudan msedgedriver (4445) ile, çünkü tauri-driver komut satırı argümanlarını iletmiyor
+        nat = subprocess.Popen([a.driver_bin, '--port=4445'], stdout=sys.stdout, stderr=sys.stderr)
+        wait_port(4445)
+        wd = WD('http://127.0.0.1:4445')
+        r.wd = wd
+        wd.start(a.exe, [str(arg_file)], native=True)
 
         def t_open_arg():
             try:
@@ -394,6 +404,8 @@ def main():
     finally:
         wd.stop()
         drv.terminate()
+        if nat:
+            nat.terminate()
         kill_app_leftovers(drivers=True)
         (shots / f'{a.label}-sonuc.json').write_text(json.dumps({'ok': ok}), encoding='utf-8')
     print(f'[{a.label}] TÜM ADIMLAR GEÇTİ' if ok else f'[{a.label}] BAŞARISIZ')
