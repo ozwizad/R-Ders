@@ -2,6 +2,11 @@ name: R-Ders Windows derlemesi
 
 on:
   workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "Doluysa derleme atlanır; bu koşunun R-Ders-windows-x64 paketiyle yalnızca e2e çalışır (hızlı deneme)"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
     branches: [main]
@@ -11,6 +16,7 @@ permissions:
 
 jobs:
   windows:
+    if: ${{ inputs.build_run_id == '' }}
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -61,6 +67,7 @@ jobs:
   # Windows'ta gerçek WebView2 + tauri-driver ile uçtan uca test (portable zip + sessiz NSIS kurulumu)
   e2e:
     needs: windows
+    if: ${{ !cancelled() && (needs.windows.result == 'success' || needs.windows.result == 'skipped') }}
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -72,6 +79,8 @@ jobs:
         with:
           name: R-Ders-windows-x64
           path: pkg
+          run-id: ${{ inputs.build_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -114,6 +123,25 @@ jobs:
           $exe = Join-Path $dir 'msedgedriver.exe'
           & $exe --version
           "MSEDGEDRIVER=$exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Açılış denemesi (WebView2 uzaktan hata ayıklama ile)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $dst = Join-Path $env:RUNNER_TEMP 'portable'
+          Expand-Archive pkg/R-Ders-portable.zip -DestinationPath $dst -Force
+          $udf = Join-Path $env:RUNNER_TEMP 'diag-udf'
+          $env:WEBVIEW2_USER_DATA_FOLDER = $udf
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
+          $p = Start-Process "$dst\R-Ders.exe" -PassThru
+          Start-Sleep 25
+          if ($p.HasExited) { Write-Host "UYGULAMA ÇIKTI, kod: $($p.ExitCode)" } else { Write-Host "Uygulama çalışıyor (pid $($p.Id)), pencere: '$((Get-Process -Id $p.Id).MainWindowTitle)'" }
+          Get-Process | Where-Object { $_.Name -match 'R-Ders|rders|msedgewebview2' } | Format-Table Id, Name, MainWindowTitle | Out-String | Write-Host
+          try { (Invoke-WebRequest http://127.0.0.1:9333/json -UseBasicParsing -TimeoutSec 10).Content | Write-Host } catch { Write-Host "CDP yok: $_" }
+          Get-ChildItem $udf -ErrorAction SilentlyContinue | Select-Object Name | Out-String | Write-Host
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2; StartTime=(Get-Date).AddMinutes(-3)} -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Message | Out-String | Write-Host
+          Get-Process | Where-Object { $_.Name -match 'R-Ders|rders|msedgewebview2' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER, Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
 
       - name: "E2E 1: taşınabilir zip"
         shell: pwsh
