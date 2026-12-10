@@ -265,6 +265,7 @@ def main():
     drv = subprocess.Popen(['tauri-driver', '--port', str(PORT), '--native-driver', a.driver_bin], stdout=sys.stdout, stderr=sys.stderr)
     wd = WD()
     nat = None
+    app = None
     ok = False
     try:
         wait_port(PORT)
@@ -367,43 +368,70 @@ def main():
             r.step(name, fn)
         wd.stop()
 
-        # ---- 2. oturum: .rders dosyasını komut satırı argümanıyla aç (çift tıklama ilişkilendirmesinin yolu) ----
-        time.sleep(2)
-        kill_app_leftovers()
         saved = next(save_dir.glob('*.rders'))
         arg_file = shots / 'argumanla-ac.rders'
         shutil.copy(saved, arg_file)
-        # 2. oturum: doğrudan msedgedriver (4445) ile, çünkü tauri-driver komut satırı argümanlarını iletmiyor
+
+        # ---- A) Uygulama AÇIKKEN ikinci başlatma (açıkken .rders çift tıklama): tek örnek eklentisi dosyayı çalışan pencereye iletir ----
+        def t_second_instance():
+            p2 = subprocess.run([a.exe, str(arg_file)], capture_output=True, timeout=60)
+            print(f'[{a.label}]   ikinci örnek çıkış kodu: {p2.returncode}', flush=True)
+            end = time.time() + 40
+            seen = False
+            while time.time() < end and not seen:
+                t = wd.js("return Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText).join(' | ')") or ''
+                seen = 'argumanla-ac.rders' in t and 'açıldı' in t
+                time.sleep(0.25)
+            if not seen:
+                log = wd.js("return window.__rdersLaunch || null")
+                raise AssertionError(f'ikinci örnekle gönderilen dosya açılmadı; günlük: {log}')
+            wd.wait(lambda: wd.css('[role=grid]'), 'veri tablosu', 20)
+            assert r.n_outputs() >= 2, f'.rders içindeki çıktılar yüklenmedi ({r.n_outputs()})'
+            r.shot('ikinci-ornek-acildi')
+
+        r.step('çalışan pencereye ikinci başlatma (.rders)', t_second_instance)
+        wd.stop()
+        time.sleep(2)
+        kill_app_leftovers()
+
+        # ---- B) Soğuk başlatma argümanı: uygulama dosyayla başlatılır, msedgedriver `debuggerAddress` ile bağlanır ----
+        # (tauri-driver/msedgedriver `args` değerini uygulamaya iletmez; WebView2 uzaktan hata ayıklama portu kullanılır)
+        env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9444',
+                   WEBVIEW2_USER_DATA_FOLDER=str(Path(tempfile.mkdtemp(prefix='rders-udf-'))))
+        app = subprocess.Popen([a.exe, str(arg_file)], env=env)
         nat = subprocess.Popen([a.driver_bin, '--port=4445'], stdout=sys.stdout, stderr=sys.stderr)
         wait_port(4445)
         wd = WD('http://127.0.0.1:4445')
         r.wd = wd
-        wd.start(a.exe, [str(arg_file)], native=True)
+        end = time.time() + 60
+        while True:  # uygulama portu açana kadar dene
+            try:
+                sess = wd._req('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'webview2', 'ms:edgeOptions': {'debuggerAddress': '127.0.0.1:9444'}}}}, timeout=90)
+                wd.sid = sess['sessionId']
+                break
+            except RuntimeError as e:
+                if time.time() > end:
+                    raise
+                print(f'[{a.label}]   bağlanma yeniden deneniyor: {str(e)[:120]}', flush=True)
+                time.sleep(3)
 
         def t_open_arg():
             try:
                 wd.wait(lambda: wd.css('[role=grid]'), 'komut satırı dosyası açıldı (veri tablosu)', 60)
             except TimeoutError:
-                st = wd.js_async("""
-                  const done = arguments[arguments.length - 1];
-                  (async () => { let p; try { p = await window.__TAURI_INTERNALS__.invoke('pending_open_name'); } catch (e) { p = 'hata ' + e; }
-                    done({pending: p, launch: window.__rdersLaunch || null, toasts: Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText.trim()).filter(Boolean), body: document.body.innerText.slice(0, 400)}); })();""")
-                print(f'[{a.label}]   TANI argümanla açma: {json.dumps(st, ensure_ascii=False)}', flush=True)
-                if os.name == 'nt':
-                    cl = subprocess.run(['powershell', '-NoProfile', '-Command',
-                                         "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'rders|R-Ders' } | Select-Object ProcessId, CommandLine | Format-List | Out-String -Width 400"],
-                                        capture_output=True, text=True).stdout
-                    print(f'[{a.label}]   TANI komut satırı: {cl}', flush=True)
+                print(f'[{a.label}]   TANI günlük: {wd.js("return window.__rdersLaunch || null")}', flush=True)
                 raise
             r.ready(a.ready_timeout)
             r.shot('argumanla-acildi')
             assert r.n_outputs() >= 2, f'.rders içindeki çıktılar yüklenmedi ({r.n_outputs()})'
 
-        r.step('.rders argümanla aç', t_open_arg)
+        r.step('.rders soğuk başlatma argümanı', t_open_arg)
         ok = True
     finally:
         wd.stop()
         drv.terminate()
+        if app:
+            app.terminate()
         if nat:
             nat.terminate()
         kill_app_leftovers(drivers=True)
