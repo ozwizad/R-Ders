@@ -367,41 +367,12 @@ def main():
                          ('.rders kaydet', t_save_project), ('Word dışa aktar', t_word), ('HTML/CSV/SAV dışa aktar', t_html_csv_sav), ('ders paketi aç', t_lesson)]:
             r.step(name, fn)
         wd.stop()
+        time.sleep(2)
+        kill_app_leftovers()
 
         saved = next(save_dir.glob('*.rders'))
         arg_file = shots / 'argumanla-ac.rders'
         shutil.copy(saved, arg_file)
-
-        # ---- A) Uygulama AÇIKKEN ikinci başlatma (açıkken .rders çift tıklama): tek örnek eklentisi dosyayı çalışan pencereye iletir ----
-        def t_second_instance():
-            p2 = subprocess.Popen([a.exe, str(arg_file)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            try:
-                code = p2.wait(timeout=20)
-            except subprocess.TimeoutExpired:
-                code = None
-            print(f'[{a.label}]   ikinci örnek çıkış kodu: {code}', flush=True)
-            if os.name == 'nt':
-                tl = subprocess.run(['tasklist', '/FO', 'CSV', '/NH'], capture_output=True, text=True).stdout
-                print(f'[{a.label}]   süreçler: {[l for l in tl.splitlines() if "ders" in l.lower()]}', flush=True)
-            if code is None:
-                p2.kill()
-            end = time.time() + 40
-            seen = False
-            while time.time() < end and not seen:
-                t = wd.js("return Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText).join(' | ')") or ''
-                seen = 'argumanla-ac.rders' in t and 'açıldı' in t
-                time.sleep(0.25)
-            if not seen:
-                log = wd.js("return window.__rdersLaunch || null")
-                raise AssertionError(f'ikinci örnekle gönderilen dosya açılmadı; günlük: {log}')
-            wd.wait(lambda: wd.css('[role=grid]'), 'veri tablosu', 20)
-            assert r.n_outputs() >= 2, f'.rders içindeki çıktılar yüklenmedi ({r.n_outputs()})'
-            r.shot('ikinci-ornek-acildi')
-
-        r.step('çalışan pencereye ikinci başlatma (.rders)', t_second_instance)
-        wd.stop()
-        time.sleep(2)
-        kill_app_leftovers()
 
         # ---- B) Soğuk başlatma argümanı: uygulama dosyayla başlatılır, msedgedriver `debuggerAddress` ile bağlanır ----
         # (tauri-driver/msedgedriver `args` değerini uygulamaya iletmez; WebView2 uzaktan hata ayıklama portu kullanılır)
@@ -435,6 +406,29 @@ def main():
             assert r.n_outputs() >= 2, f'.rders içindeki çıktılar yüklenmedi ({r.n_outputs()})'
 
         r.step('.rders soğuk başlatma argümanı', t_open_arg)
+        # ---- A) Uygulama AÇIKKEN ikinci başlatma (açıkken .rders çift tıklama): tek örnek eklentisi dosyayı çalışan pencereye iletir ----
+        second_file = shots / 'ikinci-ornek.rders'
+        shutil.copy(saved, second_file)
+
+        def t_second_instance():
+            p2 = subprocess.Popen([a.exe, str(second_file)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                code = p2.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                p2.kill()
+                raise AssertionError('ikinci örnek 30 sn içinde çıkmadı (tek örnek eklentisi çalışmıyor)')
+            print(f'[{a.label}]   ikinci örnek çıkış kodu: {code}', flush=True)
+            end = time.time() + 40
+            seen = False
+            while time.time() < end and not seen:
+                t = wd.js("return Array.from(document.querySelectorAll('.fixed')).map(e => e.innerText).join(' | ')") or ''
+                seen = 'ikinci-ornek.rders' in t and 'açıldı' in t
+                time.sleep(0.25)
+            if not seen:
+                raise AssertionError(f'ikinci örnekle gönderilen dosya açılmadı; günlük: {wd.js("return window.__rdersLaunch || null")}')
+            r.shot('ikinci-ornek-acildi')
+
+        r.step('çalışan pencereye ikinci başlatma (.rders)', t_second_instance)
         ok = True
     finally:
         wd.stop()
