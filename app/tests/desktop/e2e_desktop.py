@@ -83,6 +83,9 @@ class WD:
     def js(self, script, *args):
         return self._req('POST', self.s('/execute/sync'), {'script': script, 'args': list(args)}, timeout=120)
 
+    def js_async(self, script, *args, timeout=60):
+        return self._req('POST', self.s('/execute/async'), {'script': script, 'args': list(args)}, timeout=timeout)
+
     def text(self, el):
         return self._req('GET', self.s(f'/element/{el}/text'), timeout=30)
 
@@ -147,10 +150,34 @@ class Run:
             if 'R hazır' in txt:
                 return
             if 'R hatası' in txt:
+                self.diagnose()
                 body = wd.js("return document.body.innerText.slice(0, 1500)")
                 raise RuntimeError(f'R motoru hata verdi: {txt[:300]}\n{body}')
             time.sleep(1.0)
         raise TimeoutError(f'R hazır olmadı ({timeout} sn); son durum: {last}')
+
+    def diagnose(self):
+        """R açılmazsa: işçi betiği başlıkları ve ana iş parçacığından işçi oluşturma denemesi."""
+        try:
+            out = self.wd.js_async("""
+              const done = arguments[arguments.length - 1];
+              (async () => {
+                const out = {};
+                const res = performance.getEntriesByType('resource').map(e => e.name).filter(n => /worker/i.test(n));
+                out.workerResources = res.slice(0, 6);
+                for (const p of ['/webr/webr-worker.js', ...res.map(u => new URL(u).pathname).slice(0, 2)]) {
+                  try { const r = await fetch(p); out[p] = {status: r.status, ct: r.headers.get('content-type'), coep: r.headers.get('cross-origin-embedder-policy'),
+                    corp: r.headers.get('cross-origin-resource-policy'), csp: (r.headers.get('content-security-policy') || '').slice(0, 60)}; } catch (e) { out[p] = 'fetch hata: ' + e; }
+                }
+                out.mainThreadWorker = await new Promise((resolve) => {
+                  try { const w = new Worker('/webr/webr-worker.js'); w.onerror = (e) => resolve('error ' + e.type + ' ' + (e.message || ''));
+                        setTimeout(() => { resolve('hata yok (3 sn)'); w.terminate(); }, 3000); } catch (e) { resolve('throw ' + e); }
+                });
+                done(out);
+              })();""")
+            print(f'[{self.label}]   TANI: {json.dumps(out, ensure_ascii=False)}', flush=True)
+        except Exception as e:  # noqa
+            print(f'[{self.label}]   tanı alınamadı: {e}', flush=True)
 
     def n_outputs(self):
         return len(self.wd.css('section.output-item'))
