@@ -180,6 +180,8 @@ def kill_app_leftovers():
 
 
 def main():
+    for st in (sys.stdout, sys.stderr):
+        st.reconfigure(encoding='utf-8', errors='replace')  # Windows CI konsolu cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument('--exe', required=True)
     ap.add_argument('--shots', required=True)
