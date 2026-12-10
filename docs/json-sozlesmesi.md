@@ -34,9 +34,11 @@ Geriye uyum: v0.1'deki `tables`, `assumptions`, `plots`, `apaText` alanları KAL
                { "key": "t", "label": "t", "type": "number", "digits": 3, "italic": true },
                { "key": "p", "label": "p", "type": "pvalue" } ],
   "rows": [ { "term": "Eşit varyans", "t": 2.1, "p": 0.04, "_group": "final_notu", "_indent": 1, "_bold": false } ],
+  "columnGroups2": [ { "label": "gecti = Kaldı", "span": 6 } ],  // isteğe bağlı (v0.4), geriye uyumlu: columnGroups'un ÜSTÜNDEKİ ikinci başlık satırı (iç içe sütun düzeyleri); açıklıklar toplamı = sütun sayısı
   "footnotes": [ "a. Lilliefors anlamlılık düzeltmesi" ],  // SPSS tarzı dipnotlar
   "note": "Not. APA tablo notu" }
 ```
+- `columnGroups2` (v0.4, isteğe bağlı): `columnGroups` ile aynı biçimde ikinci üst başlık satırı; ekranda ve Word/HTML/CSV/pano dışa aktarmalarında `columnGroups`'un üstünde çizilir. Yoksa tablo eskisi gibi tek üst başlık satırıdır (eski dosyalar ve ders paketleri etkilenmez). `project.ts` doğrulaması aynı katı kurallarla kabul eder.
 - `type`: `text` | `number` | `integer` | `pvalue` | `percent` (0–100) | `ci` (değer `[alt, üst]` dizisi).
 - `digits` varsayılan 2; `pvalue` her zaman ".001" kuralıyla; `bounded: true` ise baştaki sıfır yazılmaz (r, β, p, η²).
 - Satır düzeyinde `_digits` (isteğe bağlı): o satırın sayısal hücreleri için ondalık sayısı (ör. N ve sd satırlarında 0); yoksa sütunun `digits` değeri.
@@ -107,3 +109,12 @@ Kodlar: `MISSING_PACKAGE`, `NON_NUMERIC`, `ALL_NA`, `TOO_FEW_OBS`, `SINGULAR_FIT
 
 ### Dikey tablolar (v0.3)
 SPSS'in "Test İstatistikleri" düzeni: satır = istatistik, sütun = değişken/çift (`rders_b_vtbl`). Her satırda `statKey` (özgün istatistik anahtarı, ör. `"W"`, `"p"`) bulunur; testler ve dışa aktarıcılar satırı bu anahtarla bulur. Satır biçimi `_type` (`pvalue` | `integer` | `text`) ve `_digits` ile verilir.
+
+### Özel Tablolar (`custom_tables`, v0.4)
+SPSS CTABLES'ın öğretimde kullanılan çekirdeği. Slotlar: `rows` (1-3 iç içe ya da en çok 6 alt alta), `col` (0-3 iç içe), `layer` (0-1, en dış satır düzeyi; Katman %), `summary` (0-1 ölçek değişkeni). Seçenekler: `rowmode` (`nested` | `stacked`), `stats`, `totals`, `subtotals`, `test_props`, `test_means`, `alpha`, `adjust` (`bonferroni` | `none`).
+- Hücre istatistikleri: kategorik `n` (Sayı), `row_pct`, `col_pct`, `total_pct` (Tablo %), `layer_pct`; ölçek `mean`, `median`, `sd`, `min`, `max`, `sv_n` (Geçerli N), `sum`. Birden çok istatistik yan yana: sütun anahtarı `c<j>_<istatistik>` (`j` = sütun girdisinin sırası), genel toplam sütunu `t_<istatistik>`.
+- Yüzde paydaları: **Satır %** = hücre / aynı satırın, en iç sütun değişkeni üzerindeki toplamı; **Sütun %** = hücre / aynı sütunun, en iç satır değişkeni üzerindeki toplamı (iç içe satırlarda her üst kategori içinde %100'e tamamlanır); **Tablo %** = hücre / bloğun toplamı; **Katman %** = hücre / katman kategorisinin toplamı (katman yoksa Tablo % ile aynı). Ara toplam ve genel toplam satır/sütunlarında payda kendi kümesidir (%100). Her istatistik `table`/`prop.table`/`tapply` ile bire bir doğrulanır (r/tests/test_c.R).
+- Satır etiketleri: `_group` (1. düzey; alt alta düzende değişken adı), `g2`.. (3. ve 4. düzey, grup başında yazılır), `label` (en iç). Ara toplam satırı `_bold` ve etiketi "Toplam"dır.
+- Üst başlıklar: 1 sütun düzeyinde yalnızca `columnGroups`; 2-3 düzeyde `columnGroups2` = 1. düzey, `columnGroups` = 2. (ve 3., "x / y" birleşik) düzey. Düzeyler "değişken = kategori" biçimindedir.
+- Karşılaştırma testleri (SPSS harf gösterimi): yaprak sütunlara A, B, C… harfleri başlıkta "(A)" olarak eklenir. Aynı üst başlık altındaki sütun çiftleri, her yaprak satır için karşılaştırılır; hücre değeri `{ "v": 62.5, "flag": "B" }` olur: "bu sütunun değeri B sütunundan anlamlı olarak büyük". `test_props`: iki yönlü z testi, birleşik oran (`prop.test(correct = FALSE)` ile aynı p), bayrak Sütun % (yoksa Sayı) hücresinde; `test_means`: iki yönlü t testi, eşit varyans (`t.test(var.equal = TRUE)`), bayrak Ortalama hücresinde. Bonferroni: α / karşılaştırma sayısı (sütun grubundaki çift sayısı). Dipnotlar yöntemi açıklar.
+- Alt alta düzende her değişken kendi geçerli gözlemleriyle hesaplanır (dipnot). Sınırlar: ≤ 50 düzey/değişken, ≤ 60 yaprak sütun, ≤ 4000 hücre grubu.

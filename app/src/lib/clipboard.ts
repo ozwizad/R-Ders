@@ -23,9 +23,10 @@ export function tableToElement(m: TableModel, doc: Document = document): HTMLEle
   wrap.appendChild(el(doc, 'p', `${FONT}margin:0 0 6pt 0;font-style:italic;`, m.title));
   const table = el(doc, 'table', `${FONT}border-collapse:collapse;border-top:${RULE};border-bottom:${RULE};`);
   const thead = doc.createElement('thead');
-  if (m.headerGroups) {
+  for (const groups of [m.headerGroups2, m.headerGroups]) {
+    if (!groups) continue;
     const tr = doc.createElement('tr');
-    for (const g of m.headerGroups) {
+    for (const g of groups) {
       const th = el(doc, 'th', `${FONT}padding:2pt 6pt;text-align:center;font-weight:normal;${g.label ? `border-bottom:${RULE};` : ''}`, g.label);
       th.setAttribute('colspan', String(g.span));
       tr.appendChild(th);

@@ -301,7 +301,11 @@
 }
 .a_dunnett_p <- function(tv, lam, nu) pmax(0, pmin(1, 1 - .a_dunnett_cdf(abs(tv), lam, nu)))
 .a_dunnett_crit <- function(lam, nu, conf = .95) {
-  stats::uniroot(function(cc) .a_dunnett_cdf(cc, lam, nu) - conf, c(.5, 12), tol = 1e-9)$root
+  f <- function(cc) .a_dunnett_cdf(cc, lam, nu) - conf
+  hi <- 12                                   # çok küçük sd'de (ör. 1-2) kritik değer 12'yi aşabilir: aralığı genişlet
+  while (f(hi) < 0 && hi < 1e5) hi <- hi * 4
+  if (f(hi) < 0) return(NA_real_)
+  stats::uniroot(f, c(.5, hi), tol = 1e-9)$root
 }
 
 # ---- Post hoc çoklu karşılaştırmalar ----------------------------------------

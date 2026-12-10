@@ -320,13 +320,179 @@
       ]
     },
     "custom_tables": {
-      "title": "Özel Tablolar (sade)", "help": "Bir ya da iki katmanlı satır değişkeni (iç içe), isteğe bağlı sütun değişkeni ve isteğe bağlı özet değişkeniyle tek bir SPSS benzeri tablo: hücrede N, yüzdeler, ortalama, std. sapma, ortanca.",
-      "slots": [ { "id": "rows", "label": "Satırlar (1–2 katman)", "min": 1, "max": 2, "measure": ["nominal","ordinal"] },
-                 { "id": "col", "label": "Sütun (isteğe bağlı)", "min": 0, "max": 1, "measure": ["nominal","ordinal"] },
-                 { "id": "summary", "label": "Özet Değişkeni (ortalama/SS/ortanca için)", "min": 0, "max": 1, "measure": "scale" } ],
+      "title": "Özel Tablolar",
+      "help": "SPSS Özel Tablolar (CTABLES) çekirdeği: satırlarda 1–3 düzey iç içe ya da birden çok değişken alt alta, sütunlarda 1–3 düzey iç içe değişken, isteğe bağlı katman; hücrede Sayı, Satır/Sütun/Tablo/Katman %, ortalama, ortanca, SS, min, maks, N, toplam yan yana; ara/genel toplamlar; harfli sütun oranı (z) ve ortalama (t) karşılaştırma testleri.",
+      "slots": [
+        {
+          "id": "rows",
+          "label": "Satırlar (iç içe ya da alt alta)",
+          "min": 1,
+          "max": 6,
+          "measure": [
+            "nominal",
+            "ordinal"
+          ]
+        },
+        {
+          "id": "col",
+          "label": "Sütunlar (iç içe, en çok 3)",
+          "min": 0,
+          "max": 3,
+          "measure": [
+            "nominal",
+            "ordinal"
+          ]
+        },
+        {
+          "id": "layer",
+          "label": "Katman (isteğe bağlı)",
+          "min": 0,
+          "max": 1,
+          "measure": [
+            "nominal",
+            "ordinal"
+          ]
+        },
+        {
+          "id": "summary",
+          "label": "Özet Değişkeni (ölçek istatistikleri için)",
+          "min": 0,
+          "max": 1,
+          "measure": "scale"
+        }
+      ],
       "options": [
-        {"id": "stats", "label": "Hücre istatistikleri", "type": "multi", "default": ["n", "col_pct"], "group": "Hücreler", "choices": [["n", "N"], ["row_pct", "Satır %"], ["col_pct", "Sütun %"], ["total_pct", "Toplam %"], ["mean", "Ortalama (özet değişkeni)"], ["sd", "Std. sapma (özet değişkeni)"], ["median", "Ortanca (özet değişkeni)"]]},
-        {"id": "totals", "label": "Toplam satırı ve sütunu", "type": "bool", "default": true, "group": "Hücreler"}
+        {
+          "id": "rowmode",
+          "label": "Satır düzeni",
+          "type": "enum",
+          "default": "nested",
+          "group": "Düzen",
+          "choices": [
+            [
+              "nested",
+              "İç içe (en çok 3 değişken)"
+            ],
+            [
+              "stacked",
+              "Alt alta (her değişken ayrı blok)"
+            ]
+          ]
+        },
+        {
+          "id": "stats",
+          "label": "Hücre istatistikleri",
+          "type": "multi",
+          "default": [
+            "n",
+            "col_pct"
+          ],
+          "group": "Hücre istatistikleri",
+          "choices": [
+            [
+              "n",
+              "Sayı"
+            ],
+            [
+              "row_pct",
+              "Satır %"
+            ],
+            [
+              "col_pct",
+              "Sütun %"
+            ],
+            [
+              "total_pct",
+              "Tablo %"
+            ],
+            [
+              "layer_pct",
+              "Katman %"
+            ],
+            [
+              "mean",
+              "Ortalama (özet değişkeni)"
+            ],
+            [
+              "median",
+              "Ortanca (özet değişkeni)"
+            ],
+            [
+              "sd",
+              "Std. sapma (özet değişkeni)"
+            ],
+            [
+              "min",
+              "Minimum (özet değişkeni)"
+            ],
+            [
+              "max",
+              "Maksimum (özet değişkeni)"
+            ],
+            [
+              "sv_n",
+              "Geçerli N (özet değişkeni)"
+            ],
+            [
+              "sum",
+              "Toplam (özet değişkeni)"
+            ]
+          ]
+        },
+        {
+          "id": "totals",
+          "label": "Genel toplam satırı ve sütunu",
+          "type": "bool",
+          "default": true,
+          "group": "Toplamlar"
+        },
+        {
+          "id": "subtotals",
+          "label": "Ara toplamlar (iç içe düzeylerde)",
+          "type": "bool",
+          "default": false,
+          "group": "Toplamlar"
+        },
+        {
+          "id": "test_props",
+          "label": "Sütun oranlarını karşılaştır (z testi, harfli)",
+          "type": "bool",
+          "default": false,
+          "group": "Karşılaştırma testleri"
+        },
+        {
+          "id": "test_means",
+          "label": "Sütun ortalamalarını karşılaştır (t testi, harfli)",
+          "type": "bool",
+          "default": false,
+          "group": "Karşılaştırma testleri"
+        },
+        {
+          "id": "alpha",
+          "label": "Anlamlılık düzeyi (α)",
+          "type": "number",
+          "default": 0.05,
+          "min": 0.001,
+          "max": 0.5,
+          "group": "Karşılaştırma testleri"
+        },
+        {
+          "id": "adjust",
+          "label": "Çoklu karşılaştırma düzeltmesi",
+          "type": "enum",
+          "default": "bonferroni",
+          "group": "Karşılaştırma testleri",
+          "choices": [
+            [
+              "bonferroni",
+              "Bonferroni"
+            ],
+            [
+              "none",
+              "Yok"
+            ]
+          ]
+        }
       ]
     },
     "reliability": {

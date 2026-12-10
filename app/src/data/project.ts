@@ -1,6 +1,6 @@
 // .rders proje dosyası: katı doğrulama. Dosyadan hiçbir şey ÇALIŞTIRILMAZ; editorCode yalnızca editöre konur.
 import type { ProjectFile } from '../engine/types.ts';
-import { ImportError, MAX_CELLS, MAX_PROJECT_BYTES, MAX_VARIABLES } from './limits.ts';
+import { ImportError, MAX_CELLS, MAX_EDIT_ENTRIES, MAX_EDIT_FOOTNOTES, MAX_EDIT_FOOTNOTE_LEN, MAX_EDIT_TEXT, MAX_PROJECT_BYTES, MAX_VARIABLES } from './limits.ts';
 import { NameSet, validateVarName } from './names.ts';
 
 export class ProjectError extends ImportError {}
@@ -161,7 +161,7 @@ function checkBlock(b: unknown, path: string): void {
       });
       return;
     case 'table': {
-      onlyKeys(o, ['type', 'id', 'title', 'apaNumber', 'columnGroups', 'columns', 'rows', 'footnotes', 'note'], path);
+      onlyKeys(o, ['type', 'id', 'title', 'apaNumber', 'columnGroups', 'columnGroups2', 'columns', 'rows', 'footnotes', 'note'], path);
       str(o.id, `${path}.id`, 500); str(o.title, `${path}.title`, 2000);
       if (o.apaNumber !== undefined) num(o.apaNumber, `${path}.apaNumber`);
       optStr(o.note, `${path}.note`, 10_000);
@@ -170,6 +170,11 @@ function checkBlock(b: unknown, path: string): void {
         const go = obj(g, `${path}.columnGroups[${k}]`);
         onlyKeys(go, ['label', 'span'], `${path}.columnGroups[${k}]`);
         str(go.label, `${path}.columnGroups[${k}].label`, 1000); num(go.span, `${path}.columnGroups[${k}].span`);
+      });
+      if (o.columnGroups2 !== undefined) arr(o.columnGroups2, `${path}.columnGroups2`, 200).forEach((g, k) => {
+        const go = obj(g, `${path}.columnGroups2[${k}]`);
+        onlyKeys(go, ['label', 'span'], `${path}.columnGroups2[${k}]`);
+        str(go.label, `${path}.columnGroups2[${k}].label`, 1000); num(go.span, `${path}.columnGroups2[${k}].span`);
       });
       const cols = arr(o.columns, `${path}.columns`, 2000);
       const keys = new Set<string>();
@@ -250,6 +255,45 @@ function checkOptions(x: unknown, path: string): void {
   }
 }
 
+const idxKey = /^\d{1,6}$/;
+function strMap(x: unknown, path: string, keyRe: RegExp, max = MAX_EDIT_TEXT): void {
+  const o = obj(x, path);
+  const ks = Object.keys(o);
+  if (ks.length > MAX_EDIT_ENTRIES) fail(path, 'çok fazla düzenleme içeriyor');
+  for (const k of ks) { if (!keyRe.test(k)) fail(path, `geçersiz anahtar "${k.slice(0, 20)}"`); str(o[k], `${path}.${k}`, max); }
+}
+function numMap(x: unknown, path: string, keyRe: RegExp): void {
+  const o = obj(x, path);
+  const ks = Object.keys(o);
+  if (ks.length > MAX_EDIT_ENTRIES) fail(path, 'çok fazla düzenleme içeriyor');
+  for (const k of ks) { if (!keyRe.test(k)) fail(path, `geçersiz anahtar "${k.slice(0, 20)}"`); const v = num(o[k], `${path}.${k}`); if (!Number.isInteger(v) || v < 0 || v > 10) fail(`${path}.${k}`, '0-10 arası tam sayı olmalı'); }
+}
+function idxList(x: unknown, path: string): void {
+  arr(x, path, MAX_EDIT_ENTRIES).forEach((v, i) => { if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 1_000_000) fail(`${path}[${i}]`, 'geçersiz dizin'); });
+}
+/** Tablo düzenlemeleri (OutputItem.edits): anahtar = blok dizini; yalnızca metin/sayı, sınırlı. */
+export function checkEdits(x: unknown, path: string, nBlocks: number): void {
+  const eo = obj(x, path);
+  const bk = Object.keys(eo);
+  if (bk.length > MAX_BLOCKS) fail(path, 'çok fazla tablo düzenlemesi');
+  for (const k of bk) {
+    if (!idxKey.test(k) || Number(k) >= Math.max(nBlocks, 1)) fail(path, `geçersiz blok dizini "${k.slice(0, 20)}"`);
+    const p = `${path}.${k}`;
+    const o = obj(eo[k], p);
+    onlyKeys(o, ['title', 'headers', 'groups', 'cells', 'colDigits', 'rowDigits', 'hiddenRows', 'hiddenCols', 'footnotes', 'pivot'], p);
+    optStr(o.title, `${p}.title`, MAX_EDIT_TEXT);
+    if (o.headers !== undefined) strMap(o.headers, `${p}.headers`, idxKey);
+    if (o.groups !== undefined) strMap(o.groups, `${p}.groups`, /^[12]:\d{1,6}$/);
+    if (o.cells !== undefined) strMap(o.cells, `${p}.cells`, /^\d{1,7},\d{1,6}$/);
+    if (o.colDigits !== undefined) numMap(o.colDigits, `${p}.colDigits`, /^[^\u0000]{1,500}$/);
+    if (o.rowDigits !== undefined) numMap(o.rowDigits, `${p}.rowDigits`, idxKey);
+    if (o.hiddenRows !== undefined) idxList(o.hiddenRows, `${p}.hiddenRows`);
+    if (o.hiddenCols !== undefined) idxList(o.hiddenCols, `${p}.hiddenCols`);
+    if (o.footnotes !== undefined) arr(o.footnotes, `${p}.footnotes`, MAX_EDIT_FOOTNOTES).forEach((f, i) => str(f, `${p}.footnotes[${i}]`, MAX_EDIT_FOOTNOTE_LEN));
+    if (o.pivot !== undefined) bool(o.pivot, `${p}.pivot`);
+  }
+}
+
 /** Ayrıştırılmış JSON'u doğrular; geçerliyse aynı nesneyi ProjectFile olarak döndürür. */
 export function validateProject(x: unknown): ProjectFile {
   walk(x);
@@ -263,12 +307,13 @@ export function validateProject(x: unknown): ProjectFile {
   arr(p.outputs, 'outputs', MAX_OUTPUTS).forEach((it, i) => {
     const path = `outputs[${i}]`;
     const o = obj(it, path);
-    onlyKeys(o, ['id', 'analysisId', 'title', 'opts', 'callCode', 'result', 'createdAt', 'hidden'], path);
+    onlyKeys(o, ['id', 'analysisId', 'title', 'opts', 'callCode', 'result', 'createdAt', 'hidden', 'edits'], path);
     str(o.id, `${path}.id`, 200); str(o.analysisId, `${path}.analysisId`, 200); str(o.title, `${path}.title`, 2000);
     optStr(o.callCode, `${path}.callCode`, MAX_EDITOR); str(o.createdAt, `${path}.createdAt`, 100);
     if (o.hidden !== undefined) bool(o.hidden, `${path}.hidden`);
     if (o.opts !== undefined) checkOptions(o.opts, `${path}.opts`);
     checkResult(o.result, `${path}.result`);
+    if (o.edits !== undefined) checkEdits(o.edits, `${path}.edits`, (o.result as { blocks?: unknown[] } | undefined)?.blocks?.length ?? 0);
   });
   return p as unknown as ProjectFile;
 }

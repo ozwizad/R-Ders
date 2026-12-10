@@ -212,6 +212,8 @@ export interface TextImportOptions { delimiter?: string; header?: boolean; fileN
 export function importDelimitedBytes(bytes: Uint8Array, opts: TextImportOptions = {}): { dataset: Dataset; warnings: string[] } {
   const { text, encoding } = decodeText(bytes);
   const warnings: string[] = [];
+  // İkili dosya (exe, zip, bozuk .xlsx/.sav vb.) metin sanılıp "0 gözlem" diye açılmasın (QA 2026-12-10)
+  if (!encoding.startsWith('UTF-16') && text.slice(0, 8192).includes('\u0000')) throw new ImportError('Bu dosya metin (.csv/.txt) dosyası gibi görünmüyor (ikili içerik). Excel için .xlsx, SPSS için .sav uzantısını kullanın.');
   if (encoding === 'windows-1254') warnings.push('Dosya UTF-8 değil; Türkçe karakterler için Windows-1254 kodlaması varsayıldı.');
   const delimiter = opts.delimiter ?? sniffDelimiter(text);
   const parsed = parseDelimited(text, delimiter);

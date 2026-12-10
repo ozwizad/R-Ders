@@ -32,6 +32,8 @@ export interface TableBlock {
   title: string;
   apaNumber?: number;
   columnGroups?: { label: string; span: number }[];
+  /** İsteğe bağlı İKİNCİ (üstteki) başlık satırı: columnGroups'un ÜSTÜNDE çizilir (iç içe sütun düzeyleri). Açıklıklar toplamı = sütun sayısı. */
+  columnGroups2?: { label: string; span: number }[];
   columns: Column[];
   rows: TableRow[];
   footnotes?: string[];
@@ -177,6 +179,29 @@ export interface OutputItem {
   result: AnalysisResult;
   createdAt: string;             // ISO
   hidden?: boolean;
+  /** Tablo düzenlemeleri (SPSS pivot tablo düzenleyicisi karşılığı): anahtar = result.blocks dizinindeki tablo. Yalnızca görünümü değiştirir; özgün R değerleri result'ta kalır. */
+  edits?: Record<string, TableEdit>;
+}
+
+/** Bir tablo bloğunun elle düzenlemeleri (docs/cikti-gorunumu.md §6). Koordinatlar ÖZGÜN modeldedir (gizleme/yer değiştirme öncesi). */
+export interface TableEdit {
+  title?: string;
+  /** model sütun dizini -> başlık metni */
+  headers?: Record<string, string>;
+  /** "<düzey 1|2>:<sıra>" -> üst başlık metni */
+  groups?: Record<string, string>;
+  /** "<satır>,<sütun>" -> hücre metni (yalnızca görünüm) */
+  cells?: Record<string, string>;
+  /** sütun anahtarı -> ondalık sayısı (0-10) */
+  colDigits?: Record<string, number>;
+  /** satır dizini -> ondalık sayısı (0-10) */
+  rowDigits?: Record<string, number>;
+  hiddenRows?: number[];
+  hiddenCols?: number[];
+  /** tanımlıysa dipnotların TAMAMININ yerini alır */
+  footnotes?: string[];
+  /** satırlar ve sütunlar yer değiştirdi */
+  pivot?: boolean;
 }
 
 export interface ProjectFile {

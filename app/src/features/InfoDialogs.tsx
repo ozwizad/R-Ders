@@ -57,7 +57,9 @@ export function WizardDialog() {
 const SHORTCUTS: [string, string][] = [
   ['Ctrl + O', 'Dosya aç'], ['Ctrl + S', 'Projeyi kaydet (.rders)'], ['Ctrl + Z / Ctrl + Y', 'Veri değişikliğini geri al / yinele'],
   ['Ctrl + Enter', 'Editördeki R kodunu çalıştır (seçili kısım varsa onu)'], ['Ok tuşları, Tab', 'Veri tablosunda gezin'],
-  ['Enter ya da F2', 'Hücreyi düzenle; yazmaya başlamak da düzenler'], ['Delete', 'Hücreyi boşalt / seçili satır-sütunu sil (Düzenle menüsü)'],
+  ['Enter ya da F2', 'Hücreyi düzenle; yazmaya başlamak da düzenler'], ['Delete', 'Seçili hücreleri boşalt (satır/sütun silmek için Düzenle menüsü)'],
+  ['Shift + ok / Shift + tıkla / sürükle', 'Dikdörtgen hücre seçimi'], ['Ctrl + C / X / V', 'Seçimi kopyala / kes / yapıştır (Excel, Google E-Tablolar, LibreOffice ile uyumlu)'],
+  ['Ctrl + D', 'Seçimi aşağı doldur'], ['Ctrl + F / Ctrl + H', 'Bul / Değiştir'], ['Ctrl + G', 'Gözleme git'],
   ['Alt + menü harfi / ok tuşları', 'Menülerde gezin'], ['Esc', 'Diyaloğu kapat'],
 ];
 export function ShortcutsDialog() {

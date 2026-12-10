@@ -92,14 +92,18 @@ async function init(base: string) {
     baseUrl: new URL(`${base}webr/`, self.location.href).href,
     channelType: self.crossOriginIsolated ? ChannelType.SharedArrayBuffer : ChannelType.PostMessage,
   });
+  // R dosyalarını WebR açılışıyla PARALEL indir (önceden: init bittikten sonra tek tek, art arda)
+  const filesP = (async () => {
+    const manifest = (await (await fetch(`${base}r/manifest.json`)).json()) as { files: string[] };
+    return Promise.all(manifest.files.map(async (name) => {
+      const res = await fetch(`${base}r/R/${name}`);
+      if (!res.ok) throw new Error(`R dosyası indirilemedi: ${name}`);
+      return { name, text: await res.text() };
+    }));
+  })();
+  filesP.catch(() => undefined); // init sırasında reddedilirse işlenmemiş red uyarısı çıkmasın; aşağıda await edilir
   await webR.init();
-  const manifest = (await (await fetch(`${base}r/manifest.json`)).json()) as { files: string[] };
-  const files: { name: string; text: string }[] = [];
-  for (const name of manifest.files) {
-    const res = await fetch(`${base}r/R/${name}`);
-    if (!res.ok) throw new Error(`R dosyası indirilemedi: ${name}`);
-    files.push({ name, text: await res.text() });
-  }
+  const files = await filesP;
   core = new RCore(webR as unknown as WebRFull, catalogJson as unknown as Catalog);
   await core.boot(files, (m) => loading(m, 0.95));
   // Y1: tüm meşru indirmeler bitti; ağ + eval kapılarını KAPAT (önce R işçisi, sonra bu işçi). Başarısızsa init başarısız olur.

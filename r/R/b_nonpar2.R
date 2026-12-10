@@ -262,7 +262,7 @@ rders_np_k_independent <- function(data, opts = list()) {
       me[[length(me) + 1]] <- rders_b_df(v = dv, n = N, med = md, chi = chi, df = k - 1, p = p, nlow = sum(E < 5), minE = min(E), cells = length(E))
       code <- c(code, "md <- median(x); tab <- table(g, x > md); chisq.test(tab, correct = FALSE)   # medyan testi")
       apa <- c(apa, sprintf("%s için medyan testi %s, χ²(%d, N = %d) = %s, %s.", dv, if (p < .05) "grupların medyanlarının farklı olduğunu gösterdi" else "grupların medyanları arasında anlamlı fark bulmadı", k - 1, N, rders_fmt(chi), rders_b_pp(p)))
-      interp <- c(interp, sprintf("%s: genel medyan (%s) üstünde ve altında kalan gözlem oranları gruplar arasında %s (p %s).", dv, rders_fmt(md), if (p < .05) "farklı" else "benzer", rders_fmt_p(p)))
+      interp <- c(interp, sprintf("%s: genel medyan (%s) üstünde ve altında kalan gözlem oranları gruplar arasında %s (p %s).", dv, rders_fmt(md), if (is.na(p)) "hesaplanamadı" else if (p < .05) "farklı" else "benzer", rders_fmt_p(p)))
     }
     if ("jt" %in% tests) {
       j <- .np_jt(x, g)
@@ -410,8 +410,8 @@ rders_np_two_related <- function(data, opts = list()) {
           "tab <- table(x1, x2); k <- nrow(tab); d <- (rowSums(tab) - colSums(tab))[-k]",
           "S <- -(tab + t(tab)); diag(S) <- rowSums(tab) + colSums(tab) - 2 * diag(tab); S <- S[-k, -k]",
           "chi <- drop(t(d) %*% solve(S, d)); pchisq(chi, k - 1, lower.tail = FALSE)")
-        apa <- c(apa, sprintf("Marjinal homojenlik testi (Stuart-Maxwell), %s ve %s dağılımlarının %s, χ²(%d) = %s, %s.", a, b, if (p < .05) "farklı olduğunu gösterdi" else "farklı olmadığını gösterdi", kk - 1, rders_fmt(chi), rders_b_pp(p)))
-        interp <- c(interp, sprintf("%s: iki ölçümün kategori dağılımları %s (p %s).", lab, if (p < .05) "farklı" else "benzer", rders_fmt_p(p)))
+        apa <- c(apa, sprintf("Marjinal homojenlik testi (Stuart-Maxwell), %s ve %s dağılımlarının %s, χ²(%d) = %s, %s.", a, b, if (is.na(p)) "hesaplanamadı (kovaryans matrisi tekil)" else if (p < .05) "farklı olduğunu gösterdi" else "farklı olmadığını gösterdi", kk - 1, rders_fmt(chi), rders_b_pp(p)))
+        interp <- c(interp, sprintf("%s: iki ölçümün kategori dağılımları %s (p %s).", lab, if (is.na(p)) "hesaplanamadı" else if (p < .05) "farklı" else "benzer", rders_fmt_p(p)))
       }
     }
   }

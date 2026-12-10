@@ -141,9 +141,11 @@ rders_manova <- function(data, opts = list()) {
     sname <- c("Pillai izi", "Wilks Λ", "Hotelling izi", "Roy en büyük kökü")[skey]
     fx <- names(res)[-1]; apa_parts <- character(); sig <- character()
     for (nm in fx) { tt <- eff[[nm]][skey, ]; pv <- .d_pf(tt$F, tt$df1, tt$df2)
-      apa_parts <- c(apa_parts, sprintf("%s için çok değişkenli etki %s, %s = %s, F(%s, %s) = %s, %s, ηp² = %s", nm, if (pv < .05) "anlamlıdır" else "anlamlı değildir", sname, rders_fmt_nolead(tt$value, 3),
+      if (is.na(pv) || !is.finite(tt$F) || !(tt$df1 >= 1)) {   # eksik hücre / sıra eksikliği: istatistik tanımsız
+        apa_parts <- c(apa_parts, sprintf("%s için çok değişkenli etki hesaplanamadı (hücreler boş ya da gözlem yetersiz)", nm)); next }
+      apa_parts <- c(apa_parts, sprintf("%s için çok değişkenli etki %s, %s = %s, F(%s, %s) = %s, %s, ηp² = %s", nm, if (is.na(pv)) "hesaplanamadı" else if (isTRUE(pv < .05)) "anlamlıdır" else "anlamlı değildir", sname, rders_fmt_nolead(tt$value, 3),
         format(round(tt$df1, 2)), format(round(tt$df2, 2)), rders_fmt(tt$F), .a_p(pv), rders_fmt_nolead(tt$eta, 3)))
-      if (pv < .05) sig <- c(sig, nm) }
+      if (isTRUE(pv < .05)) sig <- c(sig, nm) }
     .a_text(ctx, "apa", sprintf("%d bağımlı değişken (%s) üzerinde MANOVA yapılmıştır. %s.", q, paste(dvs, collapse = ", "), paste(apa_parts, collapse = "; ")))
     .a_text(ctx, "interpretation", paste0(
       "Çok değişkenli testler, gruplar arasında bağımlı değişkenlerin ortak (birleşik) ortalama vektörlerinin farklı olup olmadığını sınar. Dört test genelde aynı sonucu verir; farklılaşırlarsa Pillai izi varsayım ihlallerine en dayanıklı olandır. ",

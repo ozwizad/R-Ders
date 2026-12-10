@@ -54,7 +54,7 @@
 - **Erişilebilirlik:** `<title>/<desc>` korunur; kontrast WCAG AA.
 
 ## 4. Uygulama dışı kalan (bilinçli)
-- SPSS'in pivot editörü (tabloyu sürükleyerek döndürme), TableLook dosyaları (.stt) — kapsam dışı.
+- SPSS'in pivot editörünün katman/sürükle-bırak boyut döndürmesi ve TableLook dosyaları (.stt) — kapsam dışı. (Yerine §6: yer değiştirme düğmesi ve yerinde düzenleme.)
 - SPSS'in eski (v24 öncesi) gri grafik zemini — sade beyaz tercih edildi.
 
 ## 5. Kabul ölçütleri
@@ -62,3 +62,11 @@
 - Açık ve koyu temada WCAG AA kontrast (başlık gölgesi üzerindeki metin dahil).
 - Word/HTML/PDF dışa aktarma seçili stile uyar; Word'de tablolar sayfa genişliğine sığar (gerekirse yazı 9 pt, yatay sayfa önerisi).
 - Mevcut testler (vitest, e2e 74) geçer; e2e tablo sayım kontrolleri "Tümünü göster" ile uyumlu güncellenir.
+
+## 6. Tablo düzenleme ve yer değiştirme (v1.7)
+SPSS Pivot Tablo Düzenleyicisi'nin öğretimde işe yarayan çekirdeği. Hepsi **yalnızca görünümü** değiştirir; R'ın ürettiği özgün sayılar blokta kalır.
+- **Yer değiştir (⇄)**: her tablo bloğunda küçük düğme ("Satırları ve sütunları değiştir"); yalnızca basit tablolarda (grupsuz, birleşik hücresiz, tek etiket sütunlu; etiketsiz boş üst başlık satırı grup sayılır) etkindir. Dışa aktarma (Word/HTML/PDF/CSV/pano) ekrandaki yönü izler.
+- **Düzenle**: düğmeyle ya da tabloya çift tıklayarak düzenleme kipi. Çift tık: başlık, üst başlık, sütun başlığı, hücre metni yerinde değişir (Enter onay, Esc iptal). Hücre/sütun/satır seç: ondalık artır/azalt (özgün değerden yeniden biçimlenir), sütunu/satırı gizle, "Gizlenenleri göster (n)", dipnot ekle/düzenle/sil, "Özgün haline döndür", tablo başına geri al / yinele.
+- **Saklama**: `OutputItem.edits?: Record<blokDizini, TableEdit>` (geriye uyumlu; `engine/types.ts`). `.rders` kaydet/aç ile korunur; `project.ts` katı doğrular (yalnızca bilinen alanlar, metin ≤ 500 karakter, ≤ 5000 giriş, ondalık 0-10, dizinler tam sayı). Metin düz metindir (HTML yok; React metin düğümü, Word'de `TextRun`).
+- **Dürüstlük**: elle değiştirilen hücre/başlık ekranda ✎ işaretiyle ve "Elle düzenlendi" ipucuyla görünür; özgün R değeri `result` içinde durur. Yer değiştirmişken yalnızca başlık, dipnot, yer değiştirme ve sıfırlama etkindir (koordinatlar karışmasın).
+- Kod: `lib/tableEdit.ts` (`buildEditedModel`, saf işlemler `editOps`), ekran `output/ApaTable.tsx` + `output/blocks.tsx`, dışa aktarma `export/docx.ts`, `export/html.tsx`, `lib/clipboard.ts` aynı modeli kullanır.

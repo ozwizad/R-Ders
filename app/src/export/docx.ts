@@ -1,6 +1,7 @@
 import { AlignmentType, BorderStyle, Document, HeadingLevel, ImageRun, Packer, PageOrientation, Paragraph, ShadingType, Table, TableCell, TableLayoutType, TableRow, TextRun, VerticalAlign, WidthType, type FileChild } from 'docx';
 import type { OutputItem, PlotBlock } from '../engine/types';
-import { buildTableModel, splitNote, wordTableLayout, type OutputStyle, type TableModel } from '../lib/apa';
+import { splitNote, wordTableLayout, type OutputStyle, type TableModel } from '../lib/apa';
+import { buildEditedModel } from '../lib/tableEdit';
 import { getState } from '../state/store';
 import { downloadBlob } from '../lib/download';
 import { safeFileName } from '../lib/apa';
@@ -61,10 +62,13 @@ export function tableToDocx(m: TableModel, style: OutputStyle = 'apa'): DocxTabl
     });
   };
   const rows: TableRow[] = [];
-  const hasGroups = !!m.headerGroups;
-  if (m.headerGroups) {
+  const hasGroups = !!m.headerGroups || !!m.headerGroups2;
+  let firstHead = true;
+  for (const groups of [m.headerGroups2, m.headerGroups]) {
+    if (!groups) continue;
     let c = 0;
-    rows.push(new TableRow({ tableHeader: true, children: m.headerGroups.map((g) => { const x = cell(g.label, c, { align: 'center', span: g.span, bottomRule: !!g.label, head: true, top: true }); c += g.span; return x; }) }));
+    const top = firstHead; firstHead = false;
+    rows.push(new TableRow({ tableHeader: true, children: groups.map((g) => { const x = cell(g.label, c, { align: 'center', span: g.span, bottomRule: !!g.label, head: true, top }); c += g.span; return x; }) }));
   }
   rows.push(new TableRow({ tableHeader: true, children: m.headers.map((h, i) => cell(h.label, i, { align: spss && h.align === 'right' ? 'center' : h.align, italics: h.italic && !spss, bottomRule: true, head: true, top: !hasGroups })) }));
   m.rows.forEach((row, ri) => {
@@ -103,10 +107,10 @@ export async function buildDocx(items: OutputItem[], plotPng?: PlotPng, style: O
     const r = it.result;
     if (r.error) { children.push(para([run(`Bu analiz çalıştırılamadı: ${r.error.trMessage || r.error.message}`, { italics: true })])); continue; }
     for (const w of r.warnings ?? []) children.push(para([run(`Uyarı: ${w.message}`, { italics: true, size: 20 })]));
-    for (const b of r.blocks) {
+    for (const [bi, b] of r.blocks.entries()) {
       if (b.type !== 'table') setOrientation(false);
       if (b.type === 'heading') children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 200, after: 100 }, children: [run(b.text, { bold: true, size: 26 })] }));
-      else if (b.type === 'table') { const tb = tableToDocx(buildTableModel(b, ++t), style); setOrientation(tb.landscape); children.push(...tb.children); }
+      else if (b.type === 'table') { const tb = tableToDocx(buildEditedModel(b, ++t, it.edits?.[String(bi)]), style); setOrientation(tb.landscape); children.push(...tb.children); }
       else if (b.type === 'plot') {
         const n = ++f;
         // APA: "Şekil n" + italik başlık Word metni; SPSS: kalın ortalanmış başlık görüntünün içinde

@@ -78,13 +78,15 @@ export function visibleRowCount(totalRows: number, expanded: boolean): number {
   return isLongTable(totalRows) && !expanded ? Math.min(LONG_TABLE_PREVIEW, totalRows) : totalRows;
 }
 
-export interface ModelHeader { label: string; italic: boolean; align: 'left' | 'right' }
-export interface ModelCell { text: string; sup?: string; bold: boolean; align: 'left' | 'right'; /** grup hücresi için satır birleştirme */ rowSpan?: number; skip?: boolean; indent: number }
-export interface ModelRow { cells: ModelCell[] }
+export interface ModelHeader { label: string; italic: boolean; align: 'left' | 'right'; /** elle düzenlendi (tableEdit.ts) */ edited?: boolean }
+export interface ModelCell { text: string; sup?: string; bold: boolean; align: 'left' | 'right'; /** grup hücresi için satır birleştirme */ rowSpan?: number; skip?: boolean; indent: number; /** elle düzenlendi (özgün R değeri farklı) */ edited?: boolean }
+export interface ModelRow { cells: ModelCell[]; /** _group değeri (birleşik grup hücresi yeniden kurulurken) */ group?: string }
 export interface TableModel {
   number?: number;
   title: string;
   headerGroups?: { label: string; span: number }[];
+  /** columnGroups2: headerGroups'un ÜSTÜNDEKİ başlık satırı */
+  headerGroups2?: { label: string; span: number }[];
   headers: ModelHeader[];
   rows: ModelRow[];
   footnotes: string[];
@@ -92,6 +94,17 @@ export interface TableModel {
   hasGroupCol: boolean;
   /** Sol baştaki satır etiketi (stub) sütunu sayısı: gölgeli ve yatay kaydırmada yapışkan (0-2). */
   stubCols: number;
+  /** Başlıkların ÖZGÜN sütun dizinleri / satırların özgün satır dizinleri (düzenleme koordinatları; yer değiştirmede boş). */
+  colIds?: number[];
+  rowIds?: number[];
+  /** Başlık sırasına göre blok sütun anahtarı (grup sütunu için null). */
+  colKeys?: (string | null)[];
+  /** Ekrandaki üst başlıkların özgün dizinleri (düzey 1 = headerGroups, düzey 2 = headerGroups2). */
+  groupIds?: { 1: number[]; 2: number[] };
+  /** Başlık dışı: tablo yer değiştirdi mi? */
+  pivoted?: boolean;
+  /** Başlığı elle düzenlendi */
+  titleEdited?: boolean;
 }
 
 /** _group değerini tekrar eden metin sütunlarını (ör. değişken adı hem grup hücresinde hem
@@ -113,20 +126,20 @@ export function dropRedundantGroupColumns(t: TableBlock): TableBlock {
   });
   if (!drop.size) return t;
   const columns = t.columns.filter((_, i) => !drop.has(i));
-  let columnGroups = t.columnGroups;
-  if (columnGroups?.length) {
+  const shrink = (groups: { label: string; span: number }[] | undefined) => {
+    if (!groups?.length) return groups;
     const out: { label: string; span: number }[] = [];
     let start = 0;
-    for (const g of columnGroups) {
+    for (const g of groups) {
       const span = Math.max(1, Number.isFinite(g.span) ? Math.trunc(g.span) : 1);
       let kept = 0;
       for (let k = start; k < start + span && k < t.columns.length; k++) if (!drop.has(k)) kept++;
       if (kept > 0) out.push({ label: g.label, span: kept });
       start += span;
     }
-    columnGroups = out;
-  }
-  return { ...t, columns, columnGroups };
+    return out;
+  };
+  return { ...t, columns, columnGroups: shrink(t.columnGroups), columnGroups2: shrink(t.columnGroups2) };
 }
 
 /** Baştaki metin (sola dayalı) sütunlar stub sayılır; en çok 2, en az bir veri sütunu kalır. */
@@ -168,7 +181,7 @@ export function buildTableModel(t0: TableBlock, number?: number): TableModel {
       return { text: f.text, sup: f.sup, bold, align: c.type === 'text' ? 'left' : 'right', indent: ci === 0 ? indent : 0 };
     });
     if (hasGroup) cells.unshift({ text: '', bold: false, align: 'left', indent: 0 });
-    return { cells };
+    return { cells, group: r._group !== undefined && r._group !== '' ? String(r._group) : undefined };
   });
   if (hasGroup) {
     let i = 0;
@@ -186,27 +199,33 @@ export function buildTableModel(t0: TableBlock, number?: number): TableModel {
     footnotes: t.footnotes ?? [], note: t.note, hasGroupCol: hasGroup,
     stubCols: stubColumnCount(headers, hasGroup),
   };
-  if (t.columnGroups?.length) {
+  const clampGroups = (src: { label: string; span: number }[]) => {
     // span: en az 1, toplam sütun sayısını (başlık sayısını) aşmaz
     let left = headers.length - (hasGroup ? 1 : 0);
     const groups: { label: string; span: number }[] = [];
-    for (const g of t.columnGroups) {
+    for (const g of src) {
       if (left <= 0) break;
       const span = Math.min(left, Math.max(1, Number.isFinite(g.span) ? Math.trunc(g.span) : 1));
       groups.push({ label: String(g.label ?? ''), span }); left -= span;
     }
     if (left > 0) groups.push({ label: '', span: left });
-    model.headerGroups = hasGroup ? [{ label: '', span: 1 }, ...groups] : groups;
-  }
+    return hasGroup ? [{ label: '', span: 1 }, ...groups] : groups;
+  };
+  if (t.columnGroups?.length) model.headerGroups = clampGroups(t.columnGroups);
+  if (t.columnGroups2?.length) model.headerGroups2 = clampGroups(t.columnGroups2);
+  model.colKeys = [...(hasGroup ? [null] : []), ...t.columns.map((c) => c.key)];
+  model.colIds = headers.map((_, i) => i);
+  model.rowIds = t.rows.map((_, i) => i);
   return model;
 }
 
 /** Tek bir satır = [grup], hücre metinleri; CSV ve düz metin için. */
 export function modelMatrix(m: TableModel): string[][] {
   const out: string[][] = [];
-  if (m.headerGroups) {
+  for (const groups of [m.headerGroups2, m.headerGroups]) {
+    if (!groups) continue;
     const row: string[] = [];
-    for (const g of m.headerGroups) { row.push(g.label); for (let i = 1; i < g.span; i++) row.push(''); }
+    for (const g of groups) { row.push(g.label); for (let i = 1; i < g.span; i++) row.push(''); }
     out.push(row);
   }
   out.push(m.headers.map((h) => h.label));

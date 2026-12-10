@@ -53,6 +53,11 @@ rders_b_numeric <- function(x, name, allow_ordered = TRUE) {
   if (is.numeric(x)) return(as.numeric(x))
   if (is.logical(x)) return(as.numeric(x))
   if (allow_ordered && is.ordered(x)) return(as.numeric(as.integer(x)))
+  # Sayı kodlu kategorik (ör. .csv'den Nominal gelen Likert 1-5): SPSS gibi sayısal kodlarıyla kullan
+  if (is.factor(x)) {
+    lv <- suppressWarnings(as.numeric(levels(x)))
+    if (length(lv) && !anyNA(lv)) return(lv[as.integer(x)])
+  }
   rders_stop("NON_NUMERIC",
     sprintf("'%s' değişkeni sayısal değil. Bu analiz sayısal (Scale) ya da sıralı (Ordinal) değişken gerektirir.", name),
     fix = "Değişken Görünümü'nde bu değişkenin Ölçü sütununu 'Ölçek' yapın (yalnızca sayı içeriyorsa); metin ise analizde kategorik bir değişken kullanın.",

@@ -52,6 +52,7 @@ Tek kod tabanından **web** (sıfır kurulum) ve **Windows .exe** (kurulumsuz/ta
 - **K24:** Veri WebR'a kod metniyle değil yapılandırılmış nesneyle aktarılır; değişken adları üretilen koda yalnızca kaçışlanmış dizgi olarak girer (R kod enjeksiyonu yok).
 - **K25 Güvenlik:** CSP (script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'), dangerouslySetInnerHTML yok, dış ağ isteği yok, dosya boyutu sınırları, ayrıştırıcılar bozuk dosyaya dayanıklı, `npm audit` temiz, Tauri izinleri en az (shell yok). Dönüşüm ifadeleri (Değişken hesapla/Filtre) `eval` olmadan kendi ayrıştırıcımızla.
 - **K26 Göz dostu arayüz:** kırık beyaz zemin (saf beyaz değil), yumuşak koyu tema (saf siyah değil), WCAG AA kontrast, yazı boyutu ayarı, ilk açılışta karşılama ekranı ve "Hangi testi seçmeliyim?" sihirbazı.
+- **K27 (2026-12-10):** Veri Görünümü'nde Excel/Sheets yapıştırma (TSV), dikdörtgen seçim, Bul/Değiştir, Git; Özel Tablolar CTABLES çekirdeğine genişletildi (iç içe/alt alta, harfli testler, `columnGroups2`); çıktı tabloları düzenlenebilir (`OutputItem.edits`) ve pivot düğmeli. Ayrıntı: docs/json-sozlesmesi.md, docs/cikti-gorunumu.md §6.
 - **Kapsam:** "SPSS'teki her şey" değil; istatistik lisans müfredatındaki SPSS Analiz menüsü (katalogdaki 32 analiz/grafik) + Dönüştür/Veri menüsünün temel işlemleri.
 
 ### v1.1 kararları (2026-12-04, "ders materyalini sadeleştir")

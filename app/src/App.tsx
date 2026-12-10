@@ -38,6 +38,9 @@ const LessonListDialog = lazy(() => import('./features/LessonDialogs').then((m) 
 const LessonEditorDialog = lazy(() => import('./features/LessonEditor').then((m) => ({ default: m.LessonEditorDialog })));
 const LessonPrintDialog = lazy(() => import('./features/LessonPrint').then((m) => ({ default: m.LessonPrintDialog })));
 const LessonPanel = lazy(() => import('./features/LessonPanel').then((m) => ({ default: m.LessonPanel })));
+const GotoCaseDialog = lazy(() => import('./features/GridDialogs').then((m) => ({ default: m.GotoCaseDialog })));
+const GotoVarDialog = lazy(() => import('./features/GridDialogs').then((m) => ({ default: m.GotoVarDialog })));
+const FindBar = lazy(() => import('./features/GridDialogs').then((m) => ({ default: m.FindBar })));
 const VariableView = lazy(() => import('./features/VariableView').then((m) => ({ default: m.VariableView })));
 const DataGrid = lazy(() => import('./features/DataGrid').then((m) => ({ default: m.DataGrid })));
 const CodePanel = lazy(() => import('./features/CodePanel').then((m) => ({ default: m.CodePanel })));
@@ -79,6 +82,8 @@ function DialogsInner() {
     case 'defprops': return <DefPropsDialog />;
     case 'rank': return <RankDialog />;
     case 'binning': return <BinningDialog />;
+    case 'gotocase': return <GotoCaseDialog />;
+    case 'gotovar': return <GotoVarDialog />;
     case 'valuelabels': return <ValueLabelsDialog col={d.col} key={d.col} />;
     case 'missing': return <MissingDialog col={d.col} key={d.col} />;
     default: return null;
@@ -90,6 +95,7 @@ function DataPanel() {
   const tab = useStore((s) => s.dataTab);
   const labels = useStore((s) => s.showLabels);
   const hasLesson = useStore((s) => !!s.lesson);
+  const findOpen = useStore((s) => s.dialog?.kind === 'find');
   const filterIdx = ds.variables.findIndex((v) => v.name === FILTER_VAR);
   const kept = filterIdx >= 0 ? ds.rows.filter((r) => r[filterIdx] !== 0).length : null;
   const tabBtn = (id: 'data' | 'vars' | 'lesson', label: string) => (
@@ -116,7 +122,7 @@ function DataPanel() {
           {ds.splitBy && <span data-testid="split-status">Bölünmüş: <b>{ds.splitBy.vars.join(', ')}</b> ({ds.splitBy.mode === 'compare' ? 'grupları karşılaştır' : 'çıktıyı gruplara göre düzenle'}) <button className="text-accent underline" onClick={() => doSplit(null)}>Kaldır</button></span>}
         </div>
       )}
-      <div className="min-h-0 flex-1" role="tabpanel"><Suspense fallback={<Loading />}>{tab === 'lesson' && hasLesson ? <LessonPanel /> : tab === 'vars' ? <VariableView /> : <DataGrid />}</Suspense></div>
+      <div className="relative min-h-0 flex-1" role="tabpanel"><Suspense fallback={<Loading />}>{tab === 'lesson' && hasLesson ? <LessonPanel /> : tab === 'vars' ? <VariableView /> : <DataGrid />}{findOpen && tab === 'data' && <FindBar />}</Suspense></div>
     </section>
   );
 }

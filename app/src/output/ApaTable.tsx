@@ -1,8 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { isLongTable, LONG_TABLE_PREVIEW, splitNote, visibleRowCount, type OutputStyle, type TableModel } from '../lib/apa';
 
+export type EditSel = { kind: 'cell'; r: number; c: number } | { kind: 'col'; c: number } | { kind: 'row'; r: number } | null;
+export type EditTarget = { kind: 'title' } | { kind: 'header'; c: number } | { kind: 'group'; level: 1 | 2; i: number } | { kind: 'cell'; r: number; c: number };
+/** Düzenleme kipi (TableBlockView sağlar). Koordinatlar EKRANDAKİ (gizlemeden sonraki) modeldedir. */
+export interface TableEditorProps {
+  sel: EditSel;
+  onSelect: (s: EditSel) => void;
+  onCommit: (t: EditTarget, text: string) => void;
+}
+
+function InlineInput({ value, label, onDone, className }: { value: string; label: string; onDone: (text: string | null) => void; className?: string }) {
+  const [v, setV] = useState(value);
+  const done = useRef(false);
+  const finish = (t: string | null) => { if (done.current) return; done.current = true; onDone(t); };
+  return (
+    <input autoFocus aria-label={label} value={v} maxLength={500} className={`tbl-inline ${className ?? ''}`} onFocus={(e) => e.target.select()}
+      onChange={(e) => setV(e.target.value)} onBlur={() => finish(v)} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); finish(v); } else if (e.key === 'Escape') { e.preventDefault(); finish(null); } }} />
+  );
+}
+
 interface Props {
   model: TableModel;
+  /** Yerinde düzenleme kipi (yalnızca ekran). */
+  editor?: TableEditorProps;
   /** 'spss' (varsayılan) ya da 'apa'. */
   style?: OutputStyle;
   captionId?: string;
@@ -12,8 +34,14 @@ interface Props {
   pTip?: boolean;
 }
 
+function EditedMark() { return <span className="tbl-mark" role="img" aria-label="elle düzenlendi">✎</span>; }
+
 /** Çıktı tablosu (SPSS ya da APA stili). Ekranda ve statik HTML dışa aktarmada aynı bileşen. */
-export function ApaTable({ model, style = 'spss', captionId, interactive = false, pTip = false }: Props) {
+export function ApaTable({ model, style = 'spss', captionId, interactive = false, pTip = false, editor }: Props) {
+  const [ed, setEd] = useState<EditTarget | null>(null);
+  const canEditCells = !!editor && !model.pivoted;
+  const same = (a: EditTarget | null, b: EditTarget) => !!a && JSON.stringify(a) === JSON.stringify(b);
+  const finishEdit = (t: EditTarget, text: string | null) => { setEd(null); if (text !== null) editor?.onCommit(t, text); };
   const total = model.rows.length;
   const long = interactive && isLongTable(total);
   const [expanded, setExpanded] = useState(false);
@@ -51,38 +79,64 @@ export function ApaTable({ model, style = 'spss', captionId, interactive = false
   const grpCls = (gi: number) => (gi === 0 && model.stubCols > 0 ? 'stub-1' : gi === 1 && model.stubCols > 1 && model.headerGroups?.[0].span === 1 ? 'stub-2' : '');
 
   return (
-    <div className={`tbl-wrap tbl-${style}`} data-style={style} data-total-rows={total} data-expanded={expanded ? 'true' : 'false'}>
+    <div className={`tbl-wrap tbl-${style}`} data-style={style} data-editing={editor ? "true" : undefined} data-total-rows={total} data-expanded={expanded ? 'true' : 'false'}>
       <div className="tbl-box">
-        <div id={captionId} className="tbl-cap">
-          {style === 'apa' ? (
+        <div id={captionId} className="tbl-cap" onDoubleClick={editor ? () => setEd({ kind: 'title' }) : undefined} title={editor ? 'Başlığı düzenlemek için çift tıklayın' : undefined}>
+          {editor && same(ed, { kind: 'title' }) ? <InlineInput value={model.title} label="Tablo başlığı" onDone={(t) => finishEdit({ kind: 'title' }, t)} /> : style === 'apa' ? (
             <>
               {model.number !== undefined && <div style={{ fontWeight: 'bold' }}>Tablo {model.number}</div>}
-              <div style={{ fontStyle: 'italic' }}>{model.title}</div>
+              <div style={{ fontStyle: 'italic' }}>{model.title}{model.titleEdited && interactive && <EditedMark />}</div>
             </>
-          ) : <div>{model.title}</div>}
+          ) : <div>{model.title}{model.titleEdited && interactive && <EditedMark />}</div>}
         </div>
         {interactive && flags.overflow && !flags.hintGone && <div className="tbl-hint" role="note">yana kaydırın →</div>}
         <div ref={frame} className="tbl-frame" data-more-right={flags.moreRight} data-scrolled={flags.scrolled}>
           <div ref={scroller} className="tbl-scroll" tabIndex={interactive && flags.overflow ? 0 : undefined} role={interactive && flags.overflow ? 'region' : undefined} aria-label={interactive && flags.overflow ? `${model.title} (yatay kaydırılabilir tablo)` : undefined}>
             <table className="apa-table" data-total-rows={total}>
               <thead>
-                {model.headerGroups && (
-                  <tr>{model.headerGroups.map((g, i) => <th key={i} colSpan={g.span} scope="colgroup" className={`grp ${g.label ? 'has-label' : ''} ${grpCls(i)}`}>{g.label}</th>)}</tr>
-                )}
+                {([[model.headerGroups2, 2], [model.headerGroups, 1]] as const).map(([groups, level]) => groups && (
+                  <tr key={level}>{groups.map((g, i) => {
+                    const t: EditTarget = { kind: 'group', level, i };
+                    const editable = canEditCells && !(model.hasGroupCol && i === 0 && !g.label);
+                    return (
+                      <th key={i} colSpan={g.span} scope="colgroup" className={`grp ${g.label ? 'has-label' : ''} ${grpCls(i)}`} onDoubleClick={editable ? () => setEd(t) : undefined}>
+                        {editable && same(ed, t) ? <InlineInput value={g.label} label="Üst başlık" onDone={(x) => finishEdit(t, x)} /> : g.label}
+                      </th>
+                    );
+                  })}</tr>
+                ))}
                 <tr>
-                  {model.headers.map((h, i) => <th key={i} scope="col" className={`${h.align === 'left' ? 'txt' : 'num'} ${stubCls(i)}`} style={{ fontStyle: h.italic && style === 'apa' ? 'italic' : 'normal' }}>{h.label}</th>)}
+                  {model.headers.map((h, i) => {
+                    const t: EditTarget = { kind: 'header', c: i };
+                    const selected = editor?.sel?.kind === 'col' && editor.sel.c === i;
+                    return (
+                      <th key={i} scope="col" className={`${h.align === 'left' ? 'txt' : 'num'} ${stubCls(i)} ${selected ? 'tbl-sel' : ''}`} style={{ fontStyle: h.italic && style === 'apa' ? 'italic' : 'normal' }}
+                        onClick={canEditCells ? () => editor!.onSelect({ kind: 'col', c: i }) : undefined} onDoubleClick={canEditCells && !(model.hasGroupCol && i === 0) ? () => setEd(t) : undefined}>
+                        {canEditCells && same(ed, t) ? <InlineInput value={h.label} label="Sütun başlığı" onDone={(x) => finishEdit(t, x)} /> : h.label}{h.edited && interactive && <EditedMark />}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
                 {model.rows.map((r, ri) => (
                   <tr key={ri} className={long && ri >= LONG_TABLE_PREVIEW ? 'row-extra' : undefined}>
-                    {r.cells.map((c, ci) => c.skip ? null : (
-                      <td key={ci} rowSpan={c.rowSpan}
-                        className={`${c.align === 'left' ? 'txt' : 'num'} ${c.rowSpan ? 'grpcell' : ''} ${stubCls(ci)} ${ri + (c.rowSpan ?? 1) >= visible ? 'edge-b' : ''}`}
-                        style={{ fontWeight: c.bold ? 'bold' : undefined, paddingLeft: c.indent ? `${0.6 + c.indent * 1.1}rem` : undefined }}>
-                        {c.text}{c.sup && <sup>{c.sup}</sup>}
-                      </td>
-                    ))}
+                    {r.cells.map((c, ci) => {
+                      if (c.skip) return null;
+                      const t: EditTarget = { kind: 'cell', r: ri, c: ci };
+                      const sl = editor?.sel;
+                      const selected = !!sl && ((sl.kind === 'cell' && sl.r === ri && sl.c === ci) || (sl.kind === 'row' && sl.r === ri) || (sl.kind === 'col' && sl.c === ci));
+                      return (
+                        <td key={ci} rowSpan={c.rowSpan} data-edited={c.edited ? 'true' : undefined}
+                          title={c.edited && interactive ? 'Elle düzenlendi: gösterilen metin R\'ın özgün değerinden farklı olabilir' : undefined}
+                          className={`${c.align === 'left' ? 'txt' : 'num'} ${c.rowSpan ? 'grpcell' : ''} ${stubCls(ci)} ${ri + (c.rowSpan ?? 1) >= visible ? 'edge-b' : ''} ${selected ? 'tbl-sel' : ''}`}
+                          style={{ fontWeight: c.bold ? 'bold' : undefined, paddingLeft: c.indent ? `${0.6 + c.indent * 1.1}rem` : undefined }}
+                          onClick={canEditCells ? () => editor!.onSelect(ci === 0 && model.hasGroupCol ? { kind: 'row', r: ri } : { kind: 'cell', r: ri, c: ci }) : undefined}
+                          onDoubleClick={canEditCells ? () => setEd(t) : undefined}>
+                          {canEditCells && same(ed, t) ? <InlineInput value={c.text} label="Hücre metni" className={c.align === 'right' ? 'text-right' : ''} onDone={(x) => finishEdit(t, x)} /> : <>{c.text}{c.sup && <sup>{c.sup}</sup>}{c.edited && interactive && <EditedMark />}</>}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>

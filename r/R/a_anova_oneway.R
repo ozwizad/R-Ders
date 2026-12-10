@@ -91,6 +91,10 @@ rders_anova_oneway <- function(data, opts = list()) {
       ctr <- .a_parse_contrasts(ctr_txt, k, ctx)
       for (m in ph) {
         if (m == "dunnett" && k < 2) next
+        # ptukey/qtukey en az 2 serbestlik derecesi ister (sd = 1'de NaN üretir): Tukey ve S-N-K atlanır
+        if (m %in% c("tukey", "snk") && o$dfw < 2) {
+          .a_warn(ctx, "TOO_FEW_OBS", sprintf("'%s': grup içi serbestlik derecesi %d; Tukey/S-N-K için en az 2 gerekir, atlandı.", v, as.integer(o$dfw))); next
+        }
         if (m == "snk") { .a_subsets_table(ctx, paste0("aw_subsets_snk_", v), .a_subsets("snk", lev, o$m, o$n, o$msw, o$dfw), fv, v, o$msw); next }
         cidx <- if (dun_ctl == "last") k else 1L
         p_ <- .a_posthoc(m, lev, o$m, o$n, o$msw, o$dfw, o$v, control = cidx)

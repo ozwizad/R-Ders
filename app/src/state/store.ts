@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { asOutputStyle, type OutputStyle } from '../lib/apa';
 import type { AnalysisOptions, Dataset, EngineStatus, LessonPack, OutputItem } from '../engine/types';
 
-export type Sel = { kind: 'cell'; row: number; col: number } | { kind: 'row'; row: number } | { kind: 'col'; col: number } | null;
+/** cell: (row, col) = etkin hücre (bağ noktası); endRow/endCol varsa dikdörtgen seçimin karşı köşesi. */
+export type Sel = { kind: 'cell'; row: number; col: number; endRow?: number; endCol?: number } | { kind: 'row'; row: number } | { kind: 'col'; col: number } | null;
 export type DialogState =
   | { kind: 'analysis'; id: string; init?: AnalysisOptions }
   | { kind: 'chartbuilder' }
@@ -12,6 +13,7 @@ export type DialogState =
   | { kind: 'valuelabels'; col: number } | { kind: 'missing'; col: number }
   | { kind: 'weight' } | { kind: 'split' } | { kind: 'restructure' } | { kind: 'aggregate' } | { kind: 'transpose' } | { kind: 'duplicates' }
   | { kind: 'defprops' } | { kind: 'tableentry' } | { kind: 'rank' } | { kind: 'binning' }
+  | { kind: 'find'; replace: boolean } | { kind: 'gotocase' } | { kind: 'gotovar' }
   | null;
 export interface Toast { id: number; text: string; tone: 'info' | 'ok' | 'warn' | 'error'; /** aynı ileti tekrarlandığında sayaç */ count?: number }
 export interface DialogMemory { slots: Record<string, string[]>; opts: AnalysisOptions }

@@ -1,4 +1,4 @@
-import type { AnalysisOptions, AnalysisResult, CellValue, Dataset, LessonItem, LessonPack, OutputItem, ProjectFile, RError, Variable } from '../engine/types';
+import type { AnalysisOptions, AnalysisResult, CellValue, Dataset, LessonItem, LessonPack, OutputItem, ProjectFile, RError, TableEdit, Variable } from '../engine/types';
 import type { REngine } from '../engine/REngine';
 import { dataApi, FILTER_VAR, generateRunCode, makeEngine, type RecodeRule, type SortKey } from '../lib/ext';
 import { downloadBlob } from '../lib/download';
@@ -366,6 +366,51 @@ export function moveOutput(id: string, dir: -1 | 1) {
   });
 }
 export function clearOutputs() { setState({ outputs: [] }); }
+
+// ---- Tablo düzenleme (SPSS pivot tablo düzenleyicisi karşılığı): her tablo için ayrı geri al / yinele geçmişi ----
+const tableHist = new Map<string, { past: (TableEdit | undefined)[]; future: (TableEdit | undefined)[] }>();
+const histKey = (itemId: string, blockIndex: number) => `${itemId}:${blockIndex}`;
+function writeTableEdit(itemId: string, blockIndex: number, next: TableEdit | undefined) {
+  setState((s) => ({
+    dirty: true,
+    outputs: s.outputs.map((o) => {
+      if (o.id !== itemId) return o;
+      const edits = { ...(o.edits ?? {}) };
+      if (next) edits[String(blockIndex)] = next; else delete edits[String(blockIndex)];
+      const { edits: _old, ...rest } = o; void _old;
+      return Object.keys(edits).length ? { ...rest, edits } : rest;
+    }),
+  }));
+}
+export function getTableEdit(itemId: string, blockIndex: number): TableEdit | undefined {
+  return getState().outputs.find((o) => o.id === itemId)?.edits?.[String(blockIndex)];
+}
+/** Tek geri alınabilir düzenleme adımı; next undefined = tüm düzenlemeler kaldırıldı (Özgün haline döndür). */
+export function setTableEdit(itemId: string, blockIndex: number, next: TableEdit | undefined) {
+  const cur = getTableEdit(itemId, blockIndex);
+  if (JSON.stringify(cur) === JSON.stringify(next)) return;
+  const k = histKey(itemId, blockIndex);
+  const h = tableHist.get(k) ?? { past: [], future: [] };
+  h.past = [...h.past.slice(-49), cur]; h.future = [];
+  tableHist.set(k, h);
+  writeTableEdit(itemId, blockIndex, next);
+}
+export function tableEditHistory(itemId: string, blockIndex: number) {
+  const h = tableHist.get(histKey(itemId, blockIndex));
+  return { canUndo: !!h?.past.length, canRedo: !!h?.future.length };
+}
+export function undoTableEdit(itemId: string, blockIndex: number) {
+  const h = tableHist.get(histKey(itemId, blockIndex)); if (!h?.past.length) return;
+  const cur = getTableEdit(itemId, blockIndex);
+  const prev = h.past[h.past.length - 1]; h.past = h.past.slice(0, -1); h.future = [...h.future, cur];
+  writeTableEdit(itemId, blockIndex, prev);
+}
+export function redoTableEdit(itemId: string, blockIndex: number) {
+  const h = tableHist.get(histKey(itemId, blockIndex)); if (!h?.future.length) return;
+  const cur = getTableEdit(itemId, blockIndex);
+  const nxt = h.future[h.future.length - 1]; h.future = h.future.slice(0, -1); h.past = [...h.past, cur];
+  writeTableEdit(itemId, blockIndex, nxt);
+}
 
 // ---------- Ayarlar ----------
 export function setTheme(t: 'system' | 'light' | 'dark') { setState({ theme: t }); lsSet('rders-theme-pref', t); applyTheme(); }

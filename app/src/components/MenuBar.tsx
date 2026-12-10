@@ -1,6 +1,8 @@
 import * as Menubar from '@radix-ui/react-menubar';
+import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { useStore } from '../state/store';
+import { getState, useStore } from '../state/store';
+import { clearSelectionCells } from '../state/gridActions';
 import { addCase, addVariable, catalog, deleteSelection, exportData, newDataset, openDialog, openSample, redo, saveProject, undo, doFilter } from '../state/actions';
 import { exportOutput } from '../export';
 import { FILTER_VAR } from '../lib/ext';
@@ -17,13 +19,25 @@ function Item({ children, onSelect, disabled, shortcut }: { children: ReactNode;
     </Menubar.Item>
   );
 }
+/** Dar ekran (telefon): alt menü ana menünün üzerine biner; yoksa sola taşıp ekran dışında kalıyordu (QA 2026-12-10). */
+const NARROW = '(max-width: 640px)';
+export function useNarrow(): boolean {
+  return useSyncExternalStore(
+    (cb) => { const m = window.matchMedia(NARROW); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); },
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+}
+export const NARROW_SUB_STYLE = { marginLeft: 'calc(var(--radix-menubar-trigger-width) * -1 + 1.5rem)' } as const;
+
 function Sub({ label, children, disabled }: { label: string; children: ReactNode; disabled?: boolean }) {
+  const narrow = useNarrow();
   return (
     <Menubar.Sub>
       <Menubar.SubTrigger disabled={disabled} className={itemCls}>
         <span className="flex-1">{label}</span><IconChevron />
       </Menubar.SubTrigger>
-      <Menubar.Portal><Menubar.SubContent className={content} alignOffset={-4}>{children}</Menubar.SubContent></Menubar.Portal>
+      <Menubar.Portal><Menubar.SubContent className={content} alignOffset={-4} avoidCollisions={!narrow} style={narrow ? NARROW_SUB_STYLE : undefined}>{children}</Menubar.SubContent></Menubar.Portal>
     </Menubar.Sub>
   );
 }
@@ -80,7 +94,12 @@ export function MenuBar() {
         <Sep />
         <Item disabled={!has} onSelect={() => addVariable()}>Değişken ekle</Item>
         <Item disabled={!has} onSelect={() => addCase()}>Gözlem ekle</Item>
-        <Item disabled={!has} onSelect={deleteSelection} shortcut="Del">Sil (seçili satır/sütun)</Item>
+        <Item disabled={!has} onSelect={() => (getState().sel?.kind === 'cell' ? clearSelectionCells() : deleteSelection())} shortcut="Del">Sil (hücreleri boşalt / seçili satır-sütun)</Item>
+        <Sep />
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'find', replace: false })} shortcut="Ctrl+F">Bul…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'find', replace: true })} shortcut="Ctrl+H">Değiştir…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'gotocase' })} shortcut="Ctrl+G">Gözleme git…</Item>
+        <Item disabled={!has} onSelect={() => openDialog({ kind: 'gotovar' })}>Değişkene git…</Item>
       </>)}
       {menu('Veri', <>
         <Item disabled={!has} onSelect={() => openDialog({ kind: 'sort' })}>Gözlemleri sırala…</Item>

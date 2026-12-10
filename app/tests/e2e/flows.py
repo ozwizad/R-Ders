@@ -986,3 +986,311 @@ def f_veri_diger_diyaloglar(pw):
         pr.append(f'devrik boyutu {g}')
     s.errors and pr.append(str(s.errors)[:300]); s.close()
     return pr
+
+
+# ---------------------------------------------------------------- Veri Görünümü: yapıştır, seçim, bul/değiştir, git
+PASTE_JS = """([text]) => { const g = document.querySelector('[role=grid]'); const dt = new DataTransfer(); dt.setData('text/plain', text);
+  g.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true})); return true; }"""
+COPY_JS = """() => { const g = document.querySelector('[role=grid]'); const dt = new DataTransfer();
+  g.dispatchEvent(new ClipboardEvent('copy', {clipboardData: dt, bubbles: true, cancelable: true})); return dt.getData('text/plain'); }"""
+
+
+def cell(s, r, c):
+    return s.page.locator(f'[role=gridcell][data-r="{r}"][data-c="{c}"]')
+
+
+def cell_text(s, r, c):
+    return cell(s, r, c).inner_text().strip()
+
+
+def n_selected(s):
+    return s.page.locator('[role=gridcell].bg-sel').count()
+
+
+@flow
+def f_veri_excel_yapistir_secim(pw):
+    s = Session(pw).goto(); pr = []
+    s.page.get_by_role('button', name='Boş veri ile başla').click(); s.page.wait_for_selector('[role=grid]')
+    cell(s, 0, 0).click()
+    # Excel: sekmeli, tırnaklı (içinde sekme ve satır sonu), virgül ondalık, \r\n
+    s.page.evaluate(PASTE_JS, ['Ayşe\t3,5\t"x\ty"\r\n"Ali\nVeli"\t4\t\r\nİpek\t1.234,5\tz\r\n'])
+    time.sleep(0.4)
+    if cell_text(s, 0, 0) != 'Ayşe' or cell_text(s, 0, 1) != '3.50' or cell_text(s, 2, 1) != '1234.50':
+        pr.append(f'yapıştırılan değerler: {cell_text(s, 0, 0)!r} {cell_text(s, 0, 1)!r} {cell_text(s, 2, 1)!r}')
+    if 'Veli' not in cell(s, 1, 0).inner_text():
+        pr.append('tırnaklı çok satırlı hücre yok')
+    # genişletme: 20 gözlem / 5 değişkenin dışına yapıştırma gözlem ve değişken ekler
+    cell(s, 18, 4).click()
+    s.page.evaluate(PASTE_JS, ['1\ta\tb\n2\tc\td\n3\te\tf\n4\tg\th\n'])
+    time.sleep(0.4)
+    g = grid_info(s)
+    if g != {'cols': 7, 'rows': 22}:
+        pr.append(f'genişleme sonrası boyut {g}')
+    # tek geri al adımı
+    s.page.locator('[role=grid]').focus(); s.page.keyboard.press('Control+z'); time.sleep(0.3)
+    g = grid_info(s)
+    if g != {'cols': 5, 'rows': 20}:
+        pr.append(f'geri al sonrası boyut {g}')
+    # kopyala: dikdörtgen seçim (Shift+tık), TSV
+    cell(s, 0, 0).click(); cell(s, 2, 1).click(modifiers=['Shift'])
+    if n_selected(s) != 6:
+        pr.append(f'Shift+tık seçili hücre {n_selected(s)}')
+    tsv = s.page.evaluate(COPY_JS)
+    if tsv != 'Ayşe\t3,5\n"Ali\nVeli"\t4\nİpek\t1234,5':
+        pr.append(f'kopya TSV: {tsv!r}')
+    # Shift+ok genişletir; sürükle seçer
+    cell(s, 5, 2).click(); s.page.keyboard.press('Shift+ArrowDown'); s.page.keyboard.press('Shift+ArrowRight')
+    if n_selected(s) != 4:
+        pr.append(f'Shift+ok seçili {n_selected(s)}')
+    s.page.evaluate("() => { document.querySelector('[role=grid]').scrollLeft = 0 }"); time.sleep(0.1)
+    a = cell(s, 6, 0).bounding_box(); b = cell(s, 8, 1).bounding_box()
+    s.page.mouse.move(a['x'] + 5, a['y'] + 5); s.page.mouse.down(); s.page.mouse.move(b['x'] + 5, b['y'] + 5, steps=6); s.page.mouse.up(); time.sleep(0.3)
+    if n_selected(s) != 6:
+        pr.append(f'sürükle seçili {n_selected(s)}')
+    # sayı yapıştır, Delete temizler, Ctrl+D doldurur
+    cell(s, 10, 1).click(); cell(s, 13, 1).click(modifiers=['Shift'])
+    s.page.evaluate(PASTE_JS, ['7'])  # tek değer seçili aralığı doldurur
+    time.sleep(0.3)
+    if [cell_text(s, r, 1) for r in range(10, 14)] != ['7.00'] * 4:
+        pr.append(f'tek değerle doldurma {[cell_text(s, r, 1) for r in range(10, 14)]}')
+    s.page.keyboard.press('Delete'); time.sleep(0.2)
+    if [cell_text(s, r, 1) for r in range(10, 14)] != ['.'] * 4:
+        pr.append('Delete aralığı temizlemedi')
+    cell(s, 10, 3).click(); s.page.evaluate(PASTE_JS, ['9,25']); time.sleep(0.2)
+    cell(s, 10, 3).click(); cell(s, 12, 3).click(modifiers=['Shift']); s.page.keyboard.press('Control+d'); time.sleep(0.2)
+    if [cell_text(s, r, 3) for r in range(10, 13)] != ['9.25'] * 3:
+        pr.append(f'Ctrl+D {[cell_text(s, r, 3) for r in range(10, 13)]}')
+    # F2 ile düzenle, Esc iptal, Enter/Tab gezinme bozulmadı
+    cell(s, 15, 1).click(); s.page.keyboard.press('F2'); s.page.keyboard.type('88'); s.page.keyboard.press('Escape'); time.sleep(0.1)
+    if cell_text(s, 15, 1) == '88.00':
+        pr.append('Esc düzenlemeyi iptal etmedi')
+    s.page.keyboard.press('F2'); s.page.keyboard.type('55,5'); s.page.keyboard.press('Tab'); time.sleep(0.1)
+    if cell_text(s, 15, 1) != '55.50':
+        pr.append(f'Tab ile onay {cell_text(s, 15, 1)!r}')
+    s.shot('flow-veri-yapistir.png')
+    s.errors and pr.append(str(s.errors)); s.close()
+    return pr
+
+
+@flow
+def f_veri_bul_degistir_git(pw):
+    s = Session(pw).goto().sample(wait=False); pr = []
+    s.page.wait_for_selector('[role=grid]')
+    ds_bolum = s.page.evaluate("() => Array.from(document.querySelectorAll('[role=gridcell]')).length")
+    s.page.locator('[role=grid]').focus(); cell(s, 0, 0).click()
+    s.page.keyboard.press('Control+f')
+    fb = s.page.get_by_test_id('findbar'); fb.wait_for()
+    fb.get_by_test_id('find-input').fill('matematik')
+    fb.get_by_test_id('find-next').click(); time.sleep(0.2)
+    st = fb.get_by_test_id('find-status').inner_text()
+    if not re.match(r'1 / \d+ eşleşme', st):
+        pr.append(f'bul durumu {st!r}')
+    n = int(re.match(r'1 / (\d+)', st).group(1)) if re.match(r'1 / (\d+)', st) else 0
+    fb.get_by_test_id('find-next').click(); time.sleep(0.1)
+    if not fb.get_by_test_id('find-status').inner_text().startswith('2 /'):
+        pr.append('sonraki eşleşme ilerlemedi')
+    fb.get_by_label('Tam eşleşme').check(); fb.get_by_test_id('find-input').fill('mat'); fb.get_by_test_id('find-next').click(); time.sleep(0.1)
+    if 'Eşleşme yok' not in fb.get_by_test_id('find-status').inner_text():
+        pr.append('tam eşleşme "mat" için eşleşme bulmamalıydı')
+    fb.get_by_label('Tam eşleşme').uncheck()
+    # Değiştir… (Ctrl+H) tümünü değiştir; tek geri al
+    s.page.keyboard.press('Escape')
+    s.page.locator('[role=grid]').focus(); s.page.keyboard.press('Control+h')
+    fb = s.page.get_by_test_id('findbar'); fb.get_by_test_id('replace-input').wait_for()
+    fb.get_by_test_id('find-input').fill('Matematik'); fb.get_by_test_id('replace-input').fill('Mat.')
+    fb.get_by_label('Büyük/küçük harf').check()
+    fb.get_by_test_id('replace-all').click(); time.sleep(0.5)
+    txt = s.page.locator('[role=grid]').inner_text()
+    if 'Mat.' not in txt or 'Matematik' in txt:
+        pr.append('tümünü değiştir uygulanmadı')
+    s.page.keyboard.press('Escape')
+    s.page.locator('[role=grid]').focus(); s.page.keyboard.press('Control+z'); time.sleep(0.3)
+    if 'Matematik' not in s.page.locator('[role=grid]').inner_text():
+        pr.append('değiştirme geri alınamadı')
+    # Düzenle > Gözleme git
+    s.menu('Düzenle', 'Gözleme git…')
+    s.page.get_by_test_id('goto-input').fill('60'); s.page.get_by_test_id('goto-input').press('Enter'); time.sleep(0.4)
+    if s.page.locator('[role=gridcell][data-r="59"]').count() == 0:
+        pr.append('60. gözleme gidilemedi (satır görünür değil)')
+    s.menu('Düzenle', 'Değişkene git…')
+    s.page.get_by_test_id('goto-input').fill('final'); s.page.get_by_test_id('goto-input').press('Enter'); time.sleep(0.4)
+    act = s.page.locator('[role=gridcell].outline').first
+    if act.count() == 0 or act.get_attribute('data-r') != '59':
+        pr.append('değişkene git etkin hücreyi bozdu')
+    s.menu('Düzenle', 'Gözleme git…')
+    s.page.get_by_test_id('goto-input').fill('9999'); s.page.get_by_test_id('goto-input').press('Enter')
+    if s.page.get_by_role('alert').count() == 0:
+        pr.append('geçersiz gözlem numarası için hata iletisi yok')
+    s.page.keyboard.press('Escape')
+    s.errors and pr.append(str(s.errors)); s.close()
+    return pr
+
+
+@flow
+def f_veri_mobil_dokunmatik(pw):
+    s = Session(pw, width=390, height=800).goto(); pr = []
+    s.page.get_by_role('button', name='Boş veri ile başla').click(); s.page.wait_for_selector('[role=grid]', state='attached')
+    ctx2 = s.browser.new_context(viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True, locale='tr-TR')
+    pg = ctx2.new_page(); pg.goto(URL + '/')
+    pg.get_by_role('button', name='Boş veri ile başla').click()
+    try:
+        pg.get_by_role('tab', name=re.compile('Veri', re.I)).first.click(timeout=3000)
+    except Exception:
+        pass
+    pg.wait_for_selector('[role=grid]', state='visible', timeout=15000)
+    c = pg.locator('[role=gridcell][data-r="0"][data-c="0"]'); c.tap(); time.sleep(0.2)
+    c.tap(); time.sleep(0.3)   # ikinci dokunuş düzenlemeyi açar
+    inp = pg.locator('[role=gridcell][data-r="0"][data-c="0"] input')
+    if inp.count() == 0:
+        pr.append('dokunmatik: ikinci dokunuş düzenlemeyi açmadı')
+    else:
+        inp.fill('42,5'); inp.press('Enter'); time.sleep(0.3)
+        if pg.locator('[role=gridcell][data-r="0"][data-c="0"]').inner_text().strip() != '42.50':
+            pr.append('dokunmatik düzenleme değeri yazmadı')
+    pg.screenshot(path=str(SHOTS / 'flow-veri-mobil-390.png'))
+    ctx2.close(); s.close()
+    return pr
+
+
+# ---------------------------------------------------------------- Özel Tablolar (iç içe, harfli test) ve tablo düzenleme
+@flow
+def f_ozel_tablo_ic_ice_harfli_test(pw):
+    s = Session(pw).goto().sample(); pr = []
+    aid = 'custom_tables'
+    dlg = s.open_analysis(aid)
+    s.assign(dlg, aid, {'rows': ['bolum', 'cinsiyet'], 'col': ['gecti', 'memnuniyet']})
+    s.expand_all(dlg)
+    for lbl in ['Sütun oranlarını karşılaştır (z testi, harfli)', 'Ara toplamlar (iç içe düzeylerde)']:
+        dlg.get_by_role('checkbox', name=lbl, exact=True).set_checked(True)
+    n = s.outputs().count(); s.ok(dlg); s.wait_new_output(n)
+    it = s.outputs().last
+    txt = it.inner_text()
+    heads = it.locator('table.apa-table thead tr').count()
+    if heads < 3:
+        pr.append(f'üst başlık satırı sayısı {heads} (iki üst satır + etiket satırı bekleniyordu)')
+    if 'gecti = ' not in txt or 'Toplam' not in txt:
+        pr.append('iç içe sütun başlıkları / toplam yok')
+    if not re.search(r'\([A-Z]\)', txt):
+        pr.append('sütun harfleri (A) yok')
+    if 'Hücredeki harf' not in txt:
+        pr.append('harf açıklama dipnotu yok')
+    if it.get_by_role('button', name=re.compile('Yer değiştir')).is_enabled():
+        pr.append('gruplu tabloda yer değiştirme etkin olmamalı')
+    pj = s.project_json()
+    t = [b for b in pj['outputs'][-1]['result']['blocks'] if b['type'] == 'table'][0]
+    if not t.get('columnGroups2') or sum(g['span'] for g in t['columnGroups2']) != len(t['columns']):
+        pr.append('columnGroups2 sözleşmesi bozuk')
+    # alt alta (stacking): ikinci çıktı
+    dlg = s.open_analysis(aid)   # diyalog önceki seçimleri (satır/sütun, testler) hatırlar
+    s.expand_all(dlg)
+    dlg.get_by_role('radio', name=re.compile('Alt alta')).check()
+    n = s.outputs().count(); s.ok(dlg); s.wait_new_output(n)
+    t2 = s.outputs().last.inner_text()
+    if 'bolum' not in t2 or 'cinsiyet' not in t2 or 'Matematik' not in t2:
+        pr.append('alt alta tabloda bloklar yok')
+    s.shot('flow-ozel-tablo.png')
+    s.errors and pr.append(str(s.errors)); s.close()
+    return pr
+
+
+@flow
+def f_tablo_duzenle_kaydet_ac_word(pw):
+    s = Session(pw).goto().sample(); pr = []
+    dlg = s.open_analysis('descriptives'); s.assign(dlg, 'descriptives', {'vars': ['final_notu', 'onceki_not']}); n = s.outputs().count(); s.ok(dlg); s.wait_new_output(n)
+    fig = s.outputs().last.locator('figure.output-block').filter(has=s.page.locator('table.apa-table')).first
+    fig.hover()
+    fig.get_by_role('button', name='Düzenle', exact=True).click()
+    tb = fig.get_by_role('toolbar')
+    tb.wait_for()
+    # başlık: çift tık -> yaz -> Enter
+    fig.locator('.tbl-cap').dblclick()
+    inp = fig.locator('.tbl-cap input'); inp.fill('Betimsel ÇĞ elle'); inp.press('Enter')
+    # hücre: ilk veri hücresi
+    first_td = fig.locator('table.apa-table tbody tr').first.locator('td').nth(1)
+    orig = first_td.inner_text()
+    first_td.click(); first_td.dblclick()
+    ci = fig.locator('table.apa-table tbody td input'); ci.fill('ELLE-99'); ci.press('Enter')
+    if fig.locator('table.apa-table td[data-edited="true"]').count() != 1 or fig.locator('.tbl-mark').count() < 2:
+        pr.append('elle düzenlendi işareti görünmüyor')
+    # ondalık artır / azalt: ikinci veri sütununu seç
+    hdr = fig.locator('table.apa-table thead tr').last.locator('th').nth(2)
+    hdr.click(); before = fig.locator('table.apa-table tbody tr').first.locator('td').nth(2).inner_text()
+    tb.get_by_role('button', name='Sütun ondalık +').click(); time.sleep(0.2)
+    after = fig.locator('table.apa-table tbody tr').first.locator('td').nth(2).inner_text()
+    if len(after.split('.')[-1]) != len(before.split('.')[-1]) + 1:
+        pr.append(f'ondalık artırma {before!r} -> {after!r}')
+    # sütun gizle / göster
+    ncols = fig.locator('table.apa-table thead tr').last.locator('th').count()
+    tb.get_by_role('button', name='Sütunu gizle').click(); time.sleep(0.2)
+    if fig.locator('table.apa-table thead tr').last.locator('th').count() != ncols - 1:
+        pr.append('sütun gizlenmedi')
+    tb.get_by_role('button', name=re.compile('Gizlenenleri göster')).click(); time.sleep(0.2)
+    if fig.locator('table.apa-table thead tr').last.locator('th').count() != ncols:
+        pr.append('gizlenen sütun geri gelmedi')
+    # dipnot ekle
+    fig.get_by_label('Yeni dipnot').fill('z. Elle eklenen dipnot'); fig.get_by_role('button', name='Dipnot ekle').click(); time.sleep(0.2)
+    # geri al: dipnot gider, yinele: geri gelir
+    tb.get_by_role('button', name='Tablo düzenlemesini geri al').click(); time.sleep(0.2)
+    if 'Elle eklenen dipnot' in fig.inner_text():
+        pr.append('geri al dipnotu kaldırmadı')
+    tb.get_by_role('button', name='Tablo düzenlemesini yinele').click(); time.sleep(0.2)
+    if 'Elle eklenen dipnot' not in fig.inner_text():
+        pr.append('yinele dipnotu geri getirmedi')
+    # yer değiştir (basit tabloysa)
+    piv = fig.get_by_role('button', name=re.compile('Yer değiştir'))
+    pivoted_ok = piv.is_enabled()
+    if pivoted_ok:
+        h0 = fig.locator('table.apa-table thead th').all_inner_texts()
+        piv.click(); time.sleep(0.3)
+        h1 = fig.locator('table.apa-table thead th').all_inner_texts()
+        if h0 == h1 or 'final_notu' not in h1:
+            pr.append(f'yer değiştirme başlıkları değiştirmedi {h0} -> {h1}')
+    else:
+        pr.append('betimsel tabloda yer değiştirme etkin olmalıydı')
+    tb.get_by_role('button', name='Bitti').click()
+    # proje kaydet -> edits
+    pj = s.project_json()
+    ed = pj['outputs'][-1].get('edits')
+    if not ed:
+        pr.append('proje dosyasında edits yok')
+    else:
+        e = list(ed.values())[0]
+        if e.get('title') != 'Betimsel ÇĞ elle' or 'ELLE-99' not in json.dumps(e, ensure_ascii=False):
+            pr.append(f'edits içeriği: {e}')
+        # özgün değer result içinde bozulmadı
+        blk = [b for b in pj['outputs'][-1]['result']['blocks'] if b['type'] == 'table'][0]
+        if 'ELLE' in json.dumps(blk, ensure_ascii=False):
+            pr.append('özgün tablo verisi değişmiş')
+    with s.page.expect_download() as d:
+        s.menu('Dosya', 'Kaydet (.rders)')
+    path = SHOTS / 'duzenli-tablo.rders'; d.value.save_as(path)
+    s.close()
+    # yeniden aç
+    s2 = Session(pw).goto(); load_file(s2, path); s2.outputs().first.wait_for(); time.sleep(0.5)
+    txt = s2.outputs().first.inner_text()
+    if 'Betimsel ÇĞ elle' not in txt or 'ELLE-99' not in txt or 'Elle eklenen dipnot' not in txt:
+        pr.append('yeniden açılan projede düzenlemeler görünmüyor')
+    if s2.outputs().first.locator('table.apa-table td[data-edited="true"]').count() != 1:
+        pr.append('yeniden açılan projede düzenlendi işareti yok')
+    # Word dışa aktar
+    with s2.page.expect_download() as d:
+        s2.page.get_by_role('button', name='Word (.docx)').click()
+    f = SHOTS / 'duzenli.docx'; d.value.save_as(f)
+    import docx
+    doc = docx.Document(str(f))
+    cells = ' '.join(c.text for t in doc.tables for r in t.rows for c in r.cells)
+    body = ' '.join(p.text for p in doc.paragraphs)
+    if 'ELLE-99' not in cells or 'Elle eklenen dipnot' not in body:
+        pr.append('Word çıktısı düzenlenmiş hali kullanmıyor')
+    first_row = [c.text for c in doc.tables[0].rows[0].cells]
+    if 'final_notu' not in first_row:
+        pr.append(f'Word çıktısı ekrandaki (yer değiştirmiş) yönü izlemiyor: {first_row}')
+    # Özgün haline döndür
+    fig = s2.outputs().first.locator('figure.output-block').filter(has=s2.page.locator('table.apa-table')).first
+    fig.hover(); fig.get_by_role('button', name='Düzenle', exact=True).click()
+    fig.get_by_role('button', name='Özgün haline döndür').click(); time.sleep(0.3)
+    if 'ELLE-99' in s2.outputs().first.inner_text():
+        pr.append('Özgün haline döndür çalışmadı')
+    s2.shot('flow-tablo-duzenle.png')
+    s2.errors and pr.append(str(s2.errors)); s2.close()
+    return pr

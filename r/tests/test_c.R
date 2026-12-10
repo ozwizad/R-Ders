@@ -408,10 +408,83 @@ check(code_runs(o2, ex) && code_runs(o, ex), "üretilen kod çalışıyor")
 o3 <- run("custom_tables", ex, list(rows = "bolum", stats = c("n", "mean"), summary = "final_notu", totals = FALSE))
 check(is.null(o3$error) && length(blk(o3, "custom_table")$rows) == 3 && near(blk(o3, "custom_table")$rows[[2]]$c1_mean, mean(ex$final_notu[ex$bolum == bl[2]])), "sütun değişkeni yok, toplam satırı yok")
 check(is_err(run("custom_tables", ex, list(rows = "bolum", stats = "mean")), "BAD_OPTION"), "ortalama için özet değişkeni gerekir")
-check(is_err(run("custom_tables", ex, list(rows = c("bolum", "cinsiyet", "gecti"))), NULL), "3 satır katmanı reddedilir")
+check(is_err(run("custom_tables", ex, list(rows = c("bolum", "cinsiyet", "gecti", "memnuniyet"))), NULL), "4 iç içe satır düzeyi reddedilir")
 ex_na <- ex; ex_na$bolum[1:3] <- NA
 o4 <- run("custom_tables", ex_na, list(rows = "bolum", col = "cinsiyet"))
 check(is.null(o4$error) && o4$warnings[[1]]$code == "NA_REMOVED" && near(tail(blk(o4, "custom_table")$rows, 1)[[1]]$t_n, 97), "eksik değerli satırlar çıkarılır ve uyarılır")
+
+
+# ---- v0.4: 3 düzey iç içe, alt alta, katman, ara toplam, karşılaştırma testleri ----
+set.seed(11)
+sy <- data.frame(g = factor(sample(c("a", "b", "c"), 600, TRUE)), h = factor(sample(c("u", "v"), 600, TRUE)), k = factor(sample(c("p", "q", "r"), 600, TRUE)),
+                 sc = factor(sample(c("e", "f"), 600, TRUE)), stringsAsFactors = FALSE)
+sy$y <- factor(ifelse(runif(600) < c(a = .25, b = .5, c = .75)[as.character(sy$g)], "evet", "hayir"))
+sy$x <- rnorm(600, c(a = 10, b = 12, c = 15)[as.character(sy$g)], 3); sy$x[sample(600, 20)] <- NA
+rowsOf <- function(tb) tb$rows
+find_row <- function(tb, ...) { q <- list(...); for (r in tb$rows) if (all(vapply(names(q), function(n) identical(r[[n]], q[[n]]), TRUE))) return(r); NULL }
+cv <- function(r, key) { v <- r[[key]]; if (is.list(v)) v$v else v }
+cf <- function(r, key) { v <- r[[key]]; if (is.list(v)) v$flag else "" }
+# 3 düzey iç içe satır × 2 düzey iç içe sütun
+o5 <- run("custom_tables", sy, list(rows = c("g", "h", "k"), col = c("sc", "y"), stats = c("n", "row_pct", "col_pct", "total_pct")))
+t5 <- blk(o5, "custom_table"); x5 <- table(sy$g, sy$h, sy$k, sy$sc, sy$y)
+r5 <- find_row(t5, `_group` = "b", g2 = "v", label = "p")
+check(std_ok(o5) && !is.null(r5), "3 düzey iç içe satırlar (g2 sütunu, grup başında)")
+# sütunlar: (e,evet)=c? yaprak sırası: sc düzeyi × y düzeyi
+cl_ok <- TRUE
+for (a in 1:2) for (b in 1:2) { j <- (a - 1) * 2 + b; n <- x5["b", "v", "p", a, b]
+  cl_ok <- cl_ok && near(r5[[paste0("c", j, "_n")]], n) && near(r5[[paste0("c", j, "_total_pct")]], 100 * n / 600) &&
+    near(r5[[paste0("c", j, "_col_pct")]], 100 * n / sum(x5["b", "v", , a, b])) && near(r5[[paste0("c", j, "_row_pct")]], 100 * n / sum(x5["b", "v", "p", a, ])) }
+check(cl_ok, "3×2 iç içe: Sayı, Satır % (en iç sütun düzeyi), Sütun % (en iç satır düzeyi), Tablo %")
+check(!is.null(t5$columnGroups2) && sum(vapply(t5$columnGroups2, function(g) g$span, 0)) == length(t5$columns) &&
+      sum(vapply(t5$columnGroups, function(g) g$span, 0)) == length(t5$columns) && length(t5$columnGroups2) == 4, "columnGroups2: iki sıra üst başlık, açıklıklar sütun sayısıyla uyumlu")
+check(code_runs(o5, sy), "iç içe kod çalışıyor")
+# alt alta
+o6 <- run("custom_tables", sy, list(rows = c("g", "h"), col = "y", rowmode = "stacked", stats = c("n", "col_pct")))
+t6 <- blk(o6, "custom_table")
+check(length(t6$rows) == 4 + 3 && identical(t6$rows[[1]][["_group"]], "g") && identical(t6$rows[[5]][["_group"]], "h") && near(t6$rows[[5]]$c1_n, sum(sy$h == "u" & sy$y == "evet")) &&
+      near(t6$rows[[6]]$c1_col_pct, 100 * sum(sy$h == "v" & sy$y == "evet") / sum(sy$y == "evet")), "alt alta (stacking): her değişken ayrı blok, kendi sütun %")
+check(code_runs(o6, sy), "alt alta kod çalışıyor")
+check(is_err(run("custom_tables", sy, list(rows = c("g", "h"), layer = "k", rowmode = "stacked")), NULL), "alt alta + katman reddedilir")
+# ölçek istatistikleri ve eksik değer
+o7 <- run("custom_tables", sy, list(rows = "g", col = "h", summary = "x", stats = c("mean", "median", "sd", "min", "max", "sv_n", "sum")))
+t7 <- blk(o7, "custom_table"); s7 <- sy[sy$g == "b" & sy$h == "v" & !is.na(sy$x), ]; r7 <- find_row(t7, label = "b")
+check(near(r7$c2_mean, mean(s7$x)) && near(r7$c2_median, median(s7$x)) && near(r7$c2_sd, sd(s7$x)) && near(r7$c2_min, min(s7$x)) && near(r7$c2_max, max(s7$x)) && near(r7$c2_sv_n, nrow(s7)) && near(r7$c2_sum, sum(s7$x)), "Ortalama/Ortanca/SS/Min/Maks/Geçerli N/Toplam = base R")
+check(near(r7$t_sv_n, sum(!is.na(sy$x[sy$g == "b"]))) && code_runs(o7, sy), "ölçek özetinde eksikler dışlanır; toplam sütunu; kod çalışır")
+# katman % ve tablo %
+o8 <- run("custom_tables", sy, list(rows = "g", col = "y", layer = "k", stats = c("n", "layer_pct", "total_pct")))
+t8 <- blk(o8, "custom_table"); r8 <- find_row(t8, `_group` = "q", label = "b"); x8 <- table(sy$k, sy$g, sy$y)
+check(near(r8$c1_layer_pct, 100 * x8["q", "b", "evet"] / sum(x8["q", , ])) && near(r8$c1_total_pct, 100 * x8["q", "b", "evet"] / 600), "Katman % = hücre / katman toplamı; Tablo % = hücre / tablo")
+check(code_runs(o8, sy), "katman kodu çalışıyor")
+# ara toplamlar
+o9 <- run("custom_tables", sy, list(rows = c("g", "h"), col = "y", subtotals = TRUE, stats = "n"))
+t9 <- blk(o9, "custom_table"); sub <- find_row(t9, `_group` = "a", label = "Toplam")
+check(length(t9$rows) == 3 * 3 + 1 && near(sub$c1_n, sum(sy$g == "a" & sy$y == "evet")) && isTRUE(sub[["_bold"]]), "ara toplam satırları (üst kategori başına) + genel toplam")
+# sütun oranı z testi: prop.test ile birebir
+o10 <- run("custom_tables", sy, list(rows = "g", col = "y", stats = c("n", "col_pct"), test_props = TRUE, adjust = "none"))
+t10 <- blk(o10, "custom_table"); ok10 <- TRUE; any_flag <- FALSE
+tb10 <- table(sy$g, sy$y)
+for (gi in c("a", "b", "c")) { r <- find_row(t10, label = gi); x <- tb10[gi, ]
+  pt <- stats::prop.test(x, colSums(tb10), correct = FALSE)$p.value; p1 <- x[1] / sum(tb10[, 1]); p2 <- x[2] / sum(tb10[, 2])
+  exp1 <- if (pt < .05 && p1 > p2) "B" else ""; exp2 <- if (pt < .05 && p2 > p1) "A" else ""
+  ok10 <- ok10 && identical(cf(r, "c1_col_pct"), exp1) && identical(cf(r, "c2_col_pct"), exp2); any_flag <- any_flag || nzchar(exp1) || nzchar(exp2) }
+check(ok10 && any_flag, "sütun oranı testi: harfler prop.test (z, birleşik) ile birebir")
+check(any(grepl("(A)", vapply(t10$columnGroups, function(g) g$label, ""), fixed = TRUE)), "sütun başlığında SPSS harfi (A)")
+# Bonferroni: 3 sütunlu karşılaştırma; α/3
+o11 <- run("custom_tables", sy, list(rows = "y", col = "g", stats = "col_pct", test_props = TRUE, adjust = "bonferroni"))
+t11 <- blk(o11, "custom_table"); r11 <- find_row(t11, label = "evet"); tb11 <- table(sy$y, sy$g)
+exp_flags <- vapply(1:3, function(i) { out <- ""; for (j in setdiff(1:3, i)) { pt <- stats::prop.test(tb11["evet", c(i, j)], colSums(tb11)[c(i, j)], correct = FALSE)$p.value
+  if (pt < .05 / 3 && tb11["evet", i] / sum(tb11[, i]) > tb11["evet", j] / sum(tb11[, j])) out <- paste0(out, c("A", "B", "C")[j]) }; out }, "")
+check(identical(vapply(1:3, function(i) cf(r11, paste0("c", i, "_col_pct")), ""), exp_flags) && any(nzchar(exp_flags)), "Bonferroni düzeltmeli çoklu sütun oranı testi")
+# sütun ortalaması t testi (eşit varyans)
+o12 <- run("custom_tables", sy, list(rows = "h", col = "g", summary = "x", stats = c("n", "mean"), test_means = TRUE, adjust = "none", totals = FALSE))
+t12 <- blk(o12, "custom_table"); r12 <- find_row(t12, label = "u"); ok12 <- TRUE; any12 <- FALSE
+for (i in 1:3) { out <- ""; for (j in setdiff(1:3, i)) { a <- sy$x[sy$h == "u" & sy$g == c("a", "b", "c")[i]]; b <- sy$x[sy$h == "u" & sy$g == c("a", "b", "c")[j]]; a <- a[!is.na(a)]; b <- b[!is.na(b)]
+  if (stats::t.test(a, b, var.equal = TRUE)$p.value < .05 && mean(a) > mean(b)) out <- paste0(out, c("A", "B", "C")[j]) }
+  ok12 <- ok12 && identical(cf(r12, paste0("c", i, "_mean")), out); any12 <- any12 || nzchar(out) }
+check(ok12 && any12, "sütun ortalaması testi: harfler t.test(var.equal = TRUE) ile birebir")
+check(code_runs(o10, sy) && code_runs(o11, sy) && code_runs(o12, sy), "test kodları çalışıyor")
+check(is_err(run("custom_tables", sy, list(rows = "g", stats = "n", test_props = TRUE, test_means = TRUE)), NULL) || length(run("custom_tables", sy, list(rows = "g", stats = "n", test_props = TRUE))$warnings) >= 1, "sütun yokken test uyarısı")
+check(is_err(run("custom_tables", sy, list(rows = "g", col = "y", summary = "x", stats = "n", test_means = TRUE)), "BAD_OPTION"), "ortalama testi için Ortalama istatistiği gerekir")
 
 # ===================================================================================
 cat("\n[genel]\n")

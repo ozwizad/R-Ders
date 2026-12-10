@@ -41,3 +41,18 @@ describe('dışa aktarma stili', () => {
     }
   });
 });
+
+describe('tablo düzenlemeleri dışa aktarmada', () => {
+  const bi = (showcase as unknown as AnalysisResult).blocks.findIndex((b) => b.type === 'table');
+  const edited: OutputItem = { ...item, edits: { [String(bi)]: { title: 'ELLE_BASLIK_ÇĞ', cells: { '0,0': 'ELLE_HUCRE' }, footnotes: ['z. ELLE_DIPNOT'] } } };
+  it('HTML ve docx düzenlenmiş görünümü kullanır; özgün sonuç bozulmaz', async () => {
+    const html = await renderReport([edited], 'spss');
+    expect(html).toContain('ELLE_BASLIK_ÇĞ'); expect(html).toContain('ELLE_HUCRE'); expect(html).toContain('z. ELLE_DIPNOT');
+    expect((await renderReport([item], 'spss'))).not.toContain('ELLE_BASLIK');
+    const { unzipSync, strFromU8 } = await import('fflate');
+    const files = unzipSync(await Packer.toBuffer(await buildDocx([edited])));
+    const xml = strFromU8(files['word/document.xml']);
+    expect(xml).toContain('ELLE_HUCRE'); expect(xml).toContain('ELLE_DIPNOT');
+    expect(strFromU8(unzipSync(await Packer.toBuffer(await buildDocx([item])))['word/document.xml'])).not.toContain('ELLE_HUCRE');
+  });
+});

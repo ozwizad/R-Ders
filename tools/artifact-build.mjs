@@ -20,6 +20,6 @@ for (const p of walk(out)) {
 const idx = join(out, 'index.html');
 let html = readFileSync(idx, 'utf8');
 html = html.replace('<title>R-Ders</title>', '<title>R-Ders</title>\n<meta name="claude:search" content="R-Ders, SPSS benzeri menülerle çalışan, arka planda R kullanan Türkçe istatistik öğretim aracı. Veri açılır, analiz menüden seçilir, sonuçlar SPSS düzeninde tablo ve grafik olarak çıkar. Hazır ders paketleri adım adım soru çözdürür.">');
-html = html.replace('<head>', '<head>\n<script>' + SHIM + '</script>');
+html = html.replace('<head>', '<head>\n<meta name="rders:no-sw" content="1">\n<script>' + SHIM + '</script>'); // sw.js bu pakette yok: kayıt denemesi 404 konsol hatası üretmesin
 writeFileSync(idx, html);
 console.log('ok', walk(out).length, 'dosya');

@@ -85,5 +85,15 @@ check(is.null(lq$error) && grepl("OR = [0-9.]+e-|OR = 0\\.000[0-9]+", lq_t), "lo
 check(!grepl("%100|OR = 0\\.00[^0-9]", lq_t) && grepl("0\\.001 katının altına|katına düşer", lq_t), "logreg çok küçük OR: '%100 düşüş' yok")
 check(rders_fmt_sig(-0.0318) == "-0.0318" && rders_fmt_sig(3.1e-4) == "0.000310" && rders_fmt_sig(3.1e-6) == "3.10e-06" && rders_fmt_sig(123.456) == "123" && rders_fmt_sig(1.5) == "1.50", "rders_fmt_sig biçimleri")
 
+# ---- QA 2026-12-10: çok küçük n / boş hücre dayanıklılığı ----
+cat("\n[QA-1210 küçük n]\n")
+dq3 <- data.frame(y = c(62.6, 57, 39.8), g = factor(c("a", "a", "b")))
+q1 <- run("anova_oneway", dq3, list(dv = "y", factor = "g", posthoc = c("tukey", "snk", "dunnett", "bonferroni"), effect = TRUE))
+check(is.null(q1$error) && any(vapply(q1$warnings, function(w) w$code == "TOO_FEW_OBS", TRUE)), "oneway sd=1: Tukey/S-N-K atlanır (uyarı), Dunnett kritik değeri çökmez")
+dm <- data.frame(a = factor(c("x", "y", "x")), b = factor(c("x", "y", "y")))
+q2 <- run("np_two_related", dm, list(pairs = c("a", "b"), tests = c("mcnemar", "mh")))
+check(is.null(q2$error) || !grepl("koşulda", q2$error$trMessage), "np_two_related: tekil kovaryansta Stuart-Maxwell NA koşulu çökmez")
+
 cat(sprintf("\nSonuç: %d geçti, %d kaldı\n", pass, fail))
 quit(status = if (fail) 1 else 0)
+

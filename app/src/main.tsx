@@ -21,7 +21,7 @@ createRoot(document.getElementById('root')!).render(
 
 // K10: WebR varlıkları için service worker (public/sw.js veri/motor ajanının sorumluluğunda).
 // Masaüstünde (Tauri) tüm varlıklar zaten uygulama paketinde; service worker gereksiz ve özel protokolde riskli.
-if ('serviceWorker' in navigator && import.meta.env.PROD && !isTauri()) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isTauri() && !document.querySelector('meta[name="rders:no-sw"]')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
   });

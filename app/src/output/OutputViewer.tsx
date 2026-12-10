@@ -79,13 +79,13 @@ function Outline({ items, trees }: { items: OutputItem[]; trees: Node[][] }) {
   );
 }
 
-function renderBlock(b: Block, anchor: string, num: number, tip: string | null) {
-  return <ErrorBoundary key={anchor} label="Bu çıktı bloğu gösterilemedi.">{renderBlockInner(b, anchor, num, tip === anchor)}</ErrorBoundary>;
+function renderBlock(b: Block, anchor: string, num: number, tip: string | null, itemId: string, bi: number) {
+  return <ErrorBoundary key={anchor} label="Bu çıktı bloğu gösterilemedi.">{renderBlockInner(b, anchor, num, tip === anchor, itemId, bi)}</ErrorBoundary>;
 }
-function renderBlockInner(b: Block, anchor: string, num: number, tip: boolean) {
+function renderBlockInner(b: Block, anchor: string, num: number, tip: boolean, itemId: string, bi: number) {
   switch (b.type) {
     case 'heading': return <h3 id={anchor} key={anchor} className="output-block m-0 mt-3 px-3 text-base font-semibold">{b.text}</h3>;
-    case 'table': return <TableBlockView key={anchor} block={b} number={num} anchor={anchor} pTip={tip} />;
+    case 'table': return <TableBlockView key={anchor} block={b} number={num} anchor={anchor} pTip={tip} itemId={itemId} blockIndex={bi} />;
     case 'plot': return <PlotBlockView key={anchor} block={b} number={num} anchor={anchor} />;
     case 'text': return <div id={anchor} key={anchor} className="px-3"><TextBlockView block={b} /></div>;
     case 'assumptions': return <div id={anchor} key={anchor} className="px-3"><AssumptionsView block={b} /></div>;
@@ -116,7 +116,7 @@ function ItemView({ it, index, nums, tip }: { it: OutputItem; index: number; num
       {r.warnings?.length ? (
         <ul className="m-0 mx-3 list-none rounded-md border border-warn bg-warnsoft px-3 py-2 text-sm" aria-label="Uyarılar">{r.warnings.map((w, i) => <li key={i} className="flex gap-2"><span aria-hidden>⚠</span><span>{w.message}</span></li>)}</ul>
       ) : null}
-      {r.error ? <div className="px-3"><ErrorCard error={r.error} /></div> : r.blocks.map((b, i) => (b.type === 'heading' && i === 0 && b.text === it.title ? null : renderBlock(b, `blk-${it.id}-${i}`, nums.get(`blk-${it.id}-${i}`) ?? 0, tip)))}
+      {r.error ? <div className="px-3"><ErrorCard error={r.error} /></div> : r.blocks.map((b, i) => (b.type === 'heading' && i === 0 && b.text === it.title ? null : renderBlock(b, `blk-${it.id}-${i}`, nums.get(`blk-${it.id}-${i}`) ?? 0, tip, it.id, i)))}
     </section>
   );
 }

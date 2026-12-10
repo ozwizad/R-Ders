@@ -8,6 +8,7 @@ from lib import *
 from checks import check_item
 from analyses import SPEC
 import flows
+import flows_qa  # noqa: F401  (QA regresyon akışları)
 
 RESULTS = []
 RESULTS_INFO = {}

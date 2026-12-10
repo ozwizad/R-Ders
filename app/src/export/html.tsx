@@ -1,6 +1,8 @@
 import { createElement as h } from 'react';
 import type { Block, OutputItem } from '../engine/types';
-import { buildTableModel, formatNumber, formatP, safeFileName } from '../lib/apa';
+import { formatNumber, formatP, safeFileName } from '../lib/apa';
+import { buildEditedModel } from '../lib/tableEdit';
+import type { TableEdit } from '../engine/types';
 import { downloadBlob } from '../lib/download';
 import { ApaTable } from '../output/ApaTable';
 import { PAL_LIGHT, PlotSvg } from '../output/plots';
@@ -36,10 +38,10 @@ pre{background:#F3F0E9;padding:8px;border-radius:4px;overflow:auto;font-size:.8r
 ul.as{list-style:none;padding:0}ul.as li{padding:3px 0}.err{border:1px solid #A3302A;background:#F5E2DF;border-radius:6px;padding:8px 12px}
 @media print{section.item{break-after:page}.apa-table{font-size:9pt}.tbl-spss .apa-table th,.tbl-spss .apa-table td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
 
-function BlockView({ b, t, f, style }: { b: Block; t: () => number; f: () => number; style: OutputStyle }) {
+function BlockView({ b, t, f, style, edit }: { b: Block; t: () => number; f: () => number; style: OutputStyle; edit?: TableEdit }) {
   switch (b.type) {
     case 'heading': return h('h3', null, b.text);
-    case 'table': return h(ApaTable, { model: buildTableModel(b, t()), style });
+    case 'table': return h(ApaTable, { model: buildEditedModel(b, t(), edit), style });
     case 'plot': { const n = f(); return style === 'apa'
       ? h('div', { className: 'fig' }, h('div', { className: 'apa-wrap cap' }, h('b', null, `Şekil ${n}`), h('i', null, b.title)), h(PlotSvg, { block: b, pal: PAL_LIGHT, number: n, titleMode: 'none' }))
       : h('div', { className: 'fig' }, h(PlotSvg, { block: b, pal: PAL_LIGHT, number: n, titleMode: 'spss' })); }
@@ -66,7 +68,7 @@ export function Report({ items, date, style = 'spss' }: { items: OutputItem[]; d
         h('h2', null, `${i + 1}. ${it.title}`),
         it.result.warnings?.map((w, k) => h('p', { key: `w${k}`, style: { color: '#8A5300' } }, `⚠ ${w.message}`)),
         it.result.error ? h('div', { className: 'err' }, it.result.error.trMessage || it.result.error.message, it.result.error.fix ? h('div', null, 'Nasıl düzeltilir: ', h('code', null, it.result.error.fix)) : null)
-          : it.result.blocks.map((b, k) => h(BlockView, { key: k, b, t: nt, f: nf, style })),
+          : it.result.blocks.map((b, k) => h(BlockView, { key: k, b, t: nt, f: nf, style, edit: it.edits?.[String(k)] })),
         (it.callCode || it.result.code) ? h('details', null, h('summary', null, 'Bu çıktıyı üreten kod'), it.callCode ? h('pre', null, it.callCode) : null, it.result.code ? h('pre', null, it.result.code) : null) : null,
       )))));
 }

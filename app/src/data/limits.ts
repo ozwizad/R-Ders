@@ -38,3 +38,12 @@ export const MAX_CAT_LEN = 100;           // kategori adı uzunluğu
 export const MAX_FREQ = 1e9;              // tek hücre frekansı
 export const MAX_INDEX_VALUES = 500;      // Yeniden Yapılandır (uzun -> geniş): farklı indeks değeri
 export const MAX_WEIGHT_N = 5_000_000;    // ağırlıklı toplam gözlem (R tarafında .RDERS_WEIGHT_MAX ile aynı)
+
+// ---- Tablo düzenleme (çıktı pivot tablo düzenleyicisi) ve Veri Görünümü yapıştırma sınırları (K25) ----
+export const MAX_EDIT_ENTRIES = 5_000;     // bir tablodaki düzenlenmiş hücre/başlık/gizleme sayısı
+export const MAX_EDIT_TEXT = 500;          // düzenlenmiş hücre/başlık metni uzunluğu
+export const MAX_EDIT_FOOTNOTES = 30;      // elle yazılmış dipnot sayısı
+export const MAX_EDIT_FOOTNOTE_LEN = 2_000;
+export const PASTE_CONFIRM_CELLS = 100_000; // bundan büyük yapıştırmada onay istenir
+export const MAX_PASTE_BYTES = 20 * 1024 * 1024; // panodan en çok 20 MB metin işlenir
+export const MAX_FIND_RESULTS = 200_000;    // Bul: en çok bu kadar eşleşme izlenir
