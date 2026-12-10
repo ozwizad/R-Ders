@@ -153,6 +153,12 @@ jobs:
           netstat -ano | Select-String 'LISTENING' | Select-String '127.0.0.1' | Select-Object -First 15 | Write-Host
           Get-ChildItem Env: | Where-Object { $_.Name -match 'WEBVIEW2' } | Format-Table | Out-String | Write-Host
           Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2; StartTime=(Get-Date).AddMinutes(-3)} -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Message | Out-String | Write-Host
+          # Tek örnek: çalışırken ikinci başlatma hemen çıkmalı (dosya birinciye iletilir)
+          '{"format":"x"}' | Out-File "$env:RUNNER_TEMP\ikinci.rders" -Encoding utf8
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $p2 = Start-Process "$dst\R-Ders.exe" -ArgumentList "`"$env:RUNNER_TEMP\ikinci.rders`"" -PassThru
+          $done = $p2.WaitForExit(20000)
+          Write-Host "İkinci örnek çıktı mı: $done (süre $($sw.Elapsed.TotalSeconds) sn); kod: $(if ($done) { $p2.ExitCode })"
           Get-Process | Where-Object { $_.Name -match 'R-Ders|rders|msedgewebview2' } | Stop-Process -Force -ErrorAction SilentlyContinue
           Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER, Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
 
