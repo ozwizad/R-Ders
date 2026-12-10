@@ -37,27 +37,6 @@ fn file_from_args(args: &[String]) -> Option<PathBuf> {
         .find(|p| is_openable(p) && p.is_file())
 }
 
-fn percent_decode(s: &str) -> String {
-    fn hex(c: u8) -> Option<u8> {
-        (c as char).to_digit(16).map(|d| d as u8)
-    }
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'%' && i + 2 < b.len() {
-            if let (Some(h), Some(l)) = (hex(b[i + 1]), hex(b[i + 2])) {
-                out.push(h * 16 + l);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(b[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 /// Dosya adından yol ayırıcıları ve Windows'ta yasak karakterleri temizler.
 fn clean_name(name: &str) -> String {
     let base = name.rsplit(['/', '\\']).next().unwrap_or("");
@@ -69,21 +48,33 @@ fn clean_name(name: &str) -> String {
     if cleaned.is_empty() { "dosya".to_string() } else { cleaned }
 }
 
-/// Gövde: ham bayt; başlık `x-rders-name`: yüzde-kodlanmış dosya adı.
+/// Gövde: `[4 bayt BE ad uzunluğu][ad (UTF-8)][dosya baytları]`. Ad gövdeye gömülüdür çünkü IPC özel protokolü
+/// (fetch) başarısız olup `postMessage` yedeğine düşerse başlıklar güvenilir taşınmaz ve gövde ham bayt yerine
+/// JSON sayı dizisi olarak gelir (WebView2'de gözlendi); her iki biçim de kabul edilir.
 /// Dönüş: yazılan yol, iptalde None. RDERS_TEST_SAVE_DIR doluysa iletişim kutusu atlanır (yalnızca CI testi).
+fn split_payload(body: &InvokeBody) -> Result<(String, Vec<u8>), String> {
+    let bytes: Vec<u8> = match body {
+        InvokeBody::Raw(v) => v.clone(),
+        InvokeBody::Json(serde_json::Value::Array(a)) => a
+            .iter()
+            .map(|x| x.as_u64().filter(|n| *n < 256).map(|n| n as u8).ok_or_else(|| "geçersiz bayt".to_string()))
+            .collect::<Result<Vec<u8>, String>>()?,
+        _ => return Err("Kaydedilecek veri bayt dizisi olarak gelmedi.".into()),
+    };
+    if bytes.len() < 4 {
+        return Err("Kaydedilecek veri çok kısa.".into());
+    }
+    let n = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
+    if n == 0 || n > 1024 || bytes.len() < 4 + n {
+        return Err("Geçersiz dosya adı alanı.".into());
+    }
+    let name = String::from_utf8_lossy(&bytes[4..4 + n]).into_owned();
+    Ok((clean_name(&name), bytes[4 + n..].to_vec()))
+}
+
 #[tauri::command]
 async fn save_file(app: AppHandle, request: Request<'_>) -> Result<Option<String>, String> {
-    let InvokeBody::Raw(data) = request.body() else {
-        return Err("Kaydedilecek veri ham bayt olarak gelmedi.".into());
-    };
-    let name = request
-        .headers()
-        .get("x-rders-name")
-        .and_then(|v| v.to_str().ok())
-        .map(percent_decode)
-        .map(|n| clean_name(&n))
-        .unwrap_or_else(|| "dosya".into());
-    let data = data.clone();
+    let (name, data) = split_payload(request.body())?;
 
     if let Some(dir) = std::env::var_os("RDERS_TEST_SAVE_DIR").filter(|d| !d.is_empty()) {
         let dir = PathBuf::from(dir);

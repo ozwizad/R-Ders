@@ -210,8 +210,14 @@ class Run:
             res = self.wd.js_async("""
               const done = arguments[arguments.length - 1];
               (async () => {
-                try { const r = await window.__TAURI_INTERNALS__.invoke('save_file', new Uint8Array([65, 66, 67]), {headers: {'x-rders-name': 'tani.txt'}}); done({ok: r}); }
-                catch (e) { done({hata: String((e && e.message) || e)}); }
+                const out = {};
+                const nm = new TextEncoder().encode('tani.txt');
+                const body = new Uint8Array(4 + nm.length + 3); new DataView(body.buffer).setUint32(0, nm.length); body.set(nm, 4); body.set([65, 66, 67], 4 + nm.length);
+                try { out.ipcUrl = window.__TAURI_INTERNALS__.convertFileSrc('save_file', 'ipc'); } catch (e) { out.ipcUrl = 'hata ' + e; }
+                try { const r = await fetch(out.ipcUrl, {method: 'POST', body: new Uint8Array([1, 2]), headers: {'Content-Type': 'application/octet-stream'}}); out.fetch = r.status + ' ' + (await r.text()).slice(0, 80); }
+                catch (e) { out.fetch = 'fetch hata: ' + e; }
+                try { out.invoke = await window.__TAURI_INTERNALS__.invoke('save_file', body); } catch (e) { out.invoke = 'hata: ' + String((e && e.message) || e); }
+                done(out);
               })();""")
             print(f'[{self.label}]   TANI invoke(save_file): {res}', flush=True)
         except Exception as e:  # noqa

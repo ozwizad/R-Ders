@@ -8,10 +8,16 @@ export function isTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
-/** "Kaydet" iletişim kutusu ile dosyayı yazar. Dönüş: yazılan yol; kullanıcı iptal ettiyse null. */
+/** "Kaydet" iletişim kutusu ile dosyayı yazar. Dönüş: yazılan yol; kullanıcı iptal ettiyse null.
+ *  Gövde: [4 bayt BE ad uzunluğu][ad UTF-8][dosya baytları] (bkz. main.rs split_payload). */
 export async function tauriSave(blob: Blob, fileName: string): Promise<string | null> {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  return invoke<string | null>('save_file', bytes, { headers: { 'x-rders-name': encodeURIComponent(fileName) } });
+  const name = new TextEncoder().encode(fileName);
+  const data = new Uint8Array(await blob.arrayBuffer());
+  const body = new Uint8Array(4 + name.length + data.length);
+  new DataView(body.buffer).setUint32(0, name.length);
+  body.set(name, 4);
+  body.set(data, 4 + name.length);
+  return invoke<string | null>('save_file', body);
 }
 
 /** Sistem yazdırma / PDF iletişim kutusu; başarısız olursa window.print(). */
