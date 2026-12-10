@@ -297,7 +297,7 @@ const base = () => ((import.meta as unknown as { env?: { BASE_URL?: string } }).
 /** Aynı origin'den (connect-src 'self') hazır paket listesi. Bulunamazsa/bozuksa boş liste. */
 export async function fetchLessonIndex(): Promise<LessonIndexEntry[]> {
   try {
-    const r = await fetch(`${base()}dersler/index.json`, { credentials: 'omit', cache: 'no-cache' });
+    const r = await fetch(`${base()}dersler/index.json`, { cache: 'no-cache' });
     if (!r.ok) return [];
     return parseLessonIndex(await r.json());
   } catch { return []; }
@@ -306,7 +306,7 @@ export async function fetchLessonIndex(): Promise<LessonIndexEntry[]> {
 export async function fetchLessonPack(file: string): Promise<LessonLoad> {
   if (!FILE_RE.test(file) || file.includes('..')) throw new LessonError('Geçersiz ders paketi dosya adı.');
   let r: Response;
-  try { r = await fetch(`${base()}dersler/${file}`, { credentials: 'omit' }); } catch { throw new LessonError('Ders paketi indirilemedi.'); }
+  try { r = await fetch(`${base()}dersler/${file}`, {}); } catch { throw new LessonError('Ders paketi indirilemedi.'); }
   if (!r.ok) throw new LessonError('Ders paketi bulunamadı.');
   return loadLesson(await r.blob());
 }

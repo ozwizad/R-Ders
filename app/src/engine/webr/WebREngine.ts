@@ -6,7 +6,9 @@ import type { WorkerRequest, WorkerResponse, WorkerValue } from './protocol';
 type Pending = { resolve: (v: WorkerValue) => void; reject: (e: Error) => void };
 type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
 
-const BASE = (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL;
+const BASE_RAW = (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL;
+// Göreli taban ('./') ile derlenince worker kendi klasörüne göre çözmesin: sayfanın adresine göre mutlak yap
+const BASE = typeof location !== 'undefined' ? new URL(BASE_RAW, location.href).href : BASE_RAW;
 
 class CancelledError extends Error {}
 

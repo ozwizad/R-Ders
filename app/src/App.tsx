@@ -132,6 +132,17 @@ export default function App() {
   const outputStyle = useStore((s) => s.outputStyle);
   const wrap = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
+  // Dar ekran (telefon): paneller yan yana değil, alttaki sekme çubuğuyla tek tek gösterilir
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches);
+  const [mobTab, setMobTab] = useState<'data' | 'code' | 'out'>('data');
+  const nOut = useStore((st) => st.outputs.length);
+  const lastOut = useRef(nOut);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 760px)');
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener('change', on); return () => mq.removeEventListener('change', on);
+  }, []);
+  useEffect(() => { if (nOut > lastOut.current && narrow) setMobTab('out'); lastOut.current = nOut; }, [nOut, narrow]);
 
   useEffect(() => { applyTheme(); }, [theme, font]);
   useEffect(() => {
@@ -194,6 +205,20 @@ export default function App() {
       <main ref={wrap} className="app-panels flex min-h-0 flex-1">
         {!ds ? (
           <div className="min-w-0 flex-1"><Welcome /></div>
+        ) : narrow ? (
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1">
+              {mobTab === 'data' && <DataPanel />}
+              {mobTab === 'code' && <Suspense fallback={<Loading />}><CodePanel /></Suspense>}
+              {mobTab === 'out' && <Suspense fallback={<Loading />}><OutputViewer /></Suspense>}
+            </div>
+            <nav className="mob-tabs flex border-t border-line bg-panel" aria-label="Paneller">
+              {([['data', dataTab === 'lesson' ? 'Ders / Veri' : 'Veri'], ['code', 'R kodu'], ['out', nOut ? `Çıktı (${nOut})` : 'Çıktı']] as const).map(([k, label]) => (
+                <button key={k} type="button" aria-pressed={mobTab === k} onClick={() => setMobTab(k)}
+                  className={`min-h-11 flex-1 text-sm ${mobTab === k ? 'border-t-2 border-accent font-semibold text-accent' : 'text-muted'}`}>{label}</button>
+              ))}
+            </nav>
+          </div>
         ) : (
           <>
             <div style={{ width: `${dataTab === 'vars' ? Math.max(sizes.left, 62) : sizes.left}%` }} className="min-w-0 shrink-0"><DataPanel /></div>
