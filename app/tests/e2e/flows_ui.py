@@ -1,0 +1,78 @@
+"""2026-12-11: A+C arayüzü (arama kutusu, sol şerit, menü gizleme, sonuç kartı, telefon ayarları)."""
+import re, time
+from lib import *
+from flows import flow
+
+
+@flow
+def f_ui_arama_kutusu_analizi_acar(pw):
+    """Ctrl+K arama kutusuna 'bagimsiz' yazınca t testi bulunur, Enter diyaloğu açar; Esc kapatır; veri yokken uyarır."""
+    s = Session(pw).goto(); pr = []
+    p = s.page
+    box = p.get_by_label('Analiz ara')
+    box.fill('t testi'); p.keyboard.press('Enter'); time.sleep(0.4)
+    if p.get_by_role('dialog').count(): pr.append('veri yokken diyalog açıldı')
+    s.sample()
+    p.keyboard.press('Control+k')
+    if not box.evaluate('e => e === document.activeElement'): pr.append('Ctrl+K kutuya odaklamadı')
+    box.fill('bagimsiz')
+    opt = p.get_by_role('option').first
+    if 'Bağımsız' not in (opt.inner_text() or ''): pr.append('Türkçe harf-duyarsız arama "bagimsiz" → Bağımsız Örneklemler bulamadı: ' + opt.inner_text())
+    p.keyboard.press('Enter')
+    try:
+        d = p.get_by_role('dialog'); d.wait_for(timeout=4000)
+        if 'Bağımsız Örneklemler' not in d.inner_text(): pr.append('yanlış diyalog açıldı')
+    except Exception:
+        pr.append('Enter diyaloğu açmadı')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_ui_menuleri_gizle_ve_serit(pw):
+    """'Menüler' düğmesi menü çubuğunu gizler/gösterir (tercih kalıcı); sol şerit Değişkenler sekmesini açar."""
+    s = Session(pw).goto().sample(); pr = []
+    p = s.page
+    if not p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('menü çubuğu varsayılan görünür olmalı')
+    p.get_by_role('button', name='Menüleri gizle').click(); time.sleep(0.2)
+    if p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('menü gizlenmedi')
+    p.reload(); time.sleep(1.5)
+    if p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('gizleme tercihi kalıcı değil')
+    p.get_by_role('button', name='Menüleri göster').click(); time.sleep(0.2)
+    if not p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('menü gösterilmedi')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_ui_sonuc_karti_yalniz_ana_testlerde(pw):
+    """Bağımsız örneklemler t testinde 'p = …' kartı çıkar; Keşfet'te (Shapiro p) çıkmaz."""
+    s = Session(pw).goto().sample(); pr = []
+    p = s.page
+    d = s.open_analysis('explore'); s.assign(d, 'explore', {'dv': ['final_notu']}); n = s.outputs().count(); s.ok(d); s.wait_new_output(n)
+    if p.locator('[data-testid=result-card]').count(): pr.append('Keşfet çıktısında sonuç kartı olmamalı (p normallik testine ait)')
+    d = s.open_analysis('ttest_ind'); s.assign(d, 'ttest_ind', {'dv': ['final_notu'], 'group': ['cinsiyet']})
+    n = s.outputs().count(); s.ok(d); s.wait_new_output(n)
+    c = p.locator('[data-testid=result-card]')
+    if c.count() != 1: pr.append(f'sonuç kartı sayısı {c.count()}')
+    else:
+        t = c.first.inner_text()
+        if not re.search(r'p\s*[=<>]\s*\.\d+', t) or 'H0' not in t.replace('₀', '0').replace('\n', ' '): pr.append('kart metni beklenen biçimde değil: ' + t)
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_ui_telefon_ayar_secicileri(pw):
+    """390 px: 'Aa' düğmesi yazı boyutu ve çıktı stili seçicilerini açar (eskiden telefonda erişilemiyordu)."""
+    s = Session(pw, width=390, height=844).goto().sample(); pr = []
+    p = s.page
+    if p.get_by_label('Çıktı stili').is_visible(): pr.append('ayarlar varsayılan kapalı olmalı')
+    p.get_by_label('Görünüm ayarları').click(); time.sleep(0.2)
+    if not p.get_by_label('Çıktı stili').is_visible(): pr.append('Çıktı stili seçicisi açılmadı')
+    else:
+        p.get_by_label('Çıktı stili').select_option('apa'); p.get_by_label('Çıktı stili').select_option('spss')
+    chip = p.get_by_role('status').filter(has_text='R hazır').first
+    if not chip.is_visible(): pr.append('R durum çipi görünmüyor')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr

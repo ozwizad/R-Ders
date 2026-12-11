@@ -9,6 +9,7 @@ from checks import check_item
 from analyses import SPEC
 import flows
 import flows_qa  # noqa: F401  (QA regresyon akışları)
+import flows_ui  # noqa: F401  (A+C arayüz akışları)
 
 RESULTS = []
 RESULTS_INFO = {}

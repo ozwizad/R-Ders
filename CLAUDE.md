@@ -1,6 +1,6 @@
 # R-Ders — SPSS tarzı, R motorlu istatistik öğretim aracı
 
-> **Durum (2026-12-05): v1.5 tamam — ROADMAP Faz A–D uygulandı (docs/ROADMAP.md).** v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
+> **Durum (2026-12-11): v1.8 — A+C arayüzü (K33).** v1.7: veri düzenleme, SPSS özel tablolar, tablo düzenleyici, masaüstü doğrulama. v1.5: ROADMAP Faz A–D (docs/ROADMAP.md). v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
 
 > Çalışma adı: **R-Ders** (değiştirilebilir). Bu dosya projenin "beyni": her ajan/oturum işe başlamadan önce okur.
 
@@ -53,6 +53,7 @@ Tek kod tabanından **web** (sıfır kurulum) ve **Windows .exe** (kurulumsuz/ta
 - **K25 Güvenlik:** CSP (script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'), dangerouslySetInnerHTML yok, dış ağ isteği yok, dosya boyutu sınırları, ayrıştırıcılar bozuk dosyaya dayanıklı, `npm audit` temiz, Tauri izinleri en az (shell yok). Dönüşüm ifadeleri (Değişken hesapla/Filtre) `eval` olmadan kendi ayrıştırıcımızla.
 - **K26 Göz dostu arayüz:** kırık beyaz zemin (saf beyaz değil), yumuşak koyu tema (saf siyah değil), WCAG AA kontrast, yazı boyutu ayarı, ilk açılışta karşılama ekranı ve "Hangi testi seçmeliyim?" sihirbazı.
 - **K27 (2026-12-10):** Veri Görünümü'nde Excel/Sheets yapıştırma (TSV), dikdörtgen seçim, Bul/Değiştir, Git; Özel Tablolar CTABLES çekirdeğine genişletildi (iç içe/alt alta, harfli testler, `columnGroups2`); çıktı tabloları düzenlenebilir (`OutputItem.edits`) ve pivot düğmeli. Ayrıntı: docs/json-sozlesmesi.md, docs/cikti-gorunumu.md §6.
+- **K33 (2026-12-11) Arayüz yenilemesi "A + C":** kullanıcı üç taslaktan (A sade çalışma alanı, B defter, C tanıdık SPSS) A'yı seçti, C'nin ciddiyetini istedi. Uygulama: koyu lacivert üst çubuk (R-Ders, **Analiz ara** kutusu Ctrl+K, "Menüler" düğmesi) + altında SPSS menü çubuğu (gizlenebilir, tercih kalıcı), sol ikon şeridi (Veri/Değişkenler/Ders/R kodu/Çıktı), alt durum çubuğu (R durumu, gözlem × değişken, ağırlık/bölme), ders sorusu kart düzeninde (H₀/H₁/α kutuları, adım kartları, yapılan adımda ✓), çıktı kartı üstünde **sonuç özeti** ("p = .093 · α = .05 düzeyinde anlamlı değil · H₀ reddedilemez"). Özet APA cümlesindeki TEK p'den okunur ve yalnızca ana hipotez testi olan analizlerde (`P_CARD_ANALYSES`, 54 analizin APA cümleleri WebR'da incelenerek seçildi) gösterilir; Keşfet (Shapiro p), Bartlett, ARIMA artık testi hariç: "anlamlı" yazmak yanıltır. **K26 revizyonu:** zemin hâlâ kırık beyaz ama serin tonlu (#F2F4F8 / panel #FBFCFE), vurgu #2F5DA8; yazı tipi **IBM Plex Sans** (SIL OFL, yerel woff2, yalnızca latin + latin-ext, 6 dosya ≈ 120 KB; dış istek yok). Telefonda "Aa" düğmesi yazı boyutu/çıktı stili seçicilerini açar (QA B9 kapandı). Büyük harfli başlıklar kaldırıldı.
 - **Kapsam:** "SPSS'teki her şey" değil; istatistik lisans müfredatındaki SPSS Analiz menüsü (katalogdaki 32 analiz/grafik) + Dönüştür/Veri menüsünün temel işlemleri.
 
 ### v1.1 kararları (2026-12-04, "ders materyalini sadeleştir")

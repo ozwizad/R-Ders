@@ -8,6 +8,7 @@ import { copyText } from '../lib/clipboard';
 import { clearOutputs, moveOutput, removeOutput, toast, toggleOutputHidden } from '../state/actions';
 import { setState, useStore } from '../state/store';
 import { hasTinyP } from '../lib/apa';
+import { P_CARD_ANALYSES, summarizeP } from '../lib/resultSummary';
 import { AssumptionsView, ErrorCard, PlotBlockView, TableBlockView, TextBlockView } from './blocks';
 
 interface Node { key: string; label: string; anchor: string; kind: string; level: number }
@@ -93,6 +94,21 @@ function renderBlockInner(b: Block, anchor: string, num: number, tip: boolean, i
   }
 }
 
+/** Çıktı kartının üstünde tek satırlık sonuç: APA cümlesindeki tek p değeri ve α'ya göre karar. */
+function ResultCard({ it }: { it: OutputItem }) {
+  const alpha = useStore((s) => (s.lesson && s.lessonItem ? s.lesson.pack.items.find((i) => i.id === s.lessonItem)?.alpha : undefined));
+  const a = typeof alpha === 'number' && alpha > 0 && alpha < 1 ? alpha : 0.05;
+  const sum = useMemo(() => (P_CARD_ANALYSES.has(it.analysisId) ? summarizeP(it.result.blocks, a) : null), [it.analysisId, it.result.blocks, a]);
+  if (!sum || it.result.error) return null;
+  const aTxt = String(sum.alpha).replace(/^0/, '');
+  return (
+    <div className="result-card mx-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 rounded-lg border border-line border-l-4 border-l-accent bg-accentsoft px-4 py-2.5" role="note" aria-label="Sonuç özeti" data-testid="result-card">
+      <span className="text-2xl font-semibold tnum">{sum.pText}</span>
+      <span className="text-sm">α = {aTxt} düzeyinde <b className="font-semibold">{sum.reject ? 'anlamlı' : 'anlamlı değil'}</b> · H<sub>0</sub> {sum.reject ? 'reddedilir' : 'reddedilemez'}</span>
+    </div>
+  );
+}
+
 function ItemView({ it, index, nums, tip }: { it: OutputItem; index: number; nums: Map<string, number>; tip: string | null }) {
   const time = new Date(it.createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   if (it.hidden) {
@@ -106,6 +122,7 @@ function ItemView({ it, index, nums, tip }: { it: OutputItem; index: number; num
         <time className="text-xs text-muted tnum" dateTime={it.createdAt}>{time}</time>
         <span className="item-actions flex"><Button variant="ghost" aria-label="Çıktıyı sil" title="Sil" onClick={() => removeOutput(it.id)}><IconTrash /></Button></span>
       </header>
+      <ResultCard it={it} />
       {(it.callCode || r.code) && (
         <details className="code-disclosure px-3 text-sm">
           <summary className="cursor-pointer select-none text-accent">Bu çıktıyı üreten kod</summary>

@@ -3,7 +3,8 @@ import { MenuBar, openFilePicker } from './components/MenuBar';
 import { Splitter } from './components/Splitter';
 import { StatusChip } from './components/StatusChip';
 import { Toasts } from './components/Toasts';
-import { IconCode, IconMoon, IconSun } from './components/Icons';
+import { IconCode, IconMenuLines, IconMoon, IconSun, RailCode, RailData, RailLesson, RailOutput, RailVars } from './components/Icons';
+import { AnalysisSearch } from './components/AnalysisSearch';
 import { Button } from './components/Button';
 import { Welcome } from './features/Welcome';
 import { FILTER_VAR } from './lib/ext';
@@ -127,6 +128,46 @@ function DataPanel() {
   );
 }
 
+const railBtn = 'flex w-full flex-col items-center gap-1 rounded-lg px-1 py-2 text-[0.75rem] leading-tight text-muted hover:bg-panel2 hover:text-fg aria-pressed:bg-accentsoft aria-pressed:font-semibold aria-pressed:text-accent';
+
+/** Sol şerit (geniş ekran): Veri / Değişkenler / Ders / R kodu / Çıktı kısayolları. Sekmelerle aynı durumu değiştirir. */
+function Rail() {
+  const tab = useStore((s) => s.dataTab);
+  const showCode = useStore((s) => s.showCode);
+  const hasLesson = useStore((s) => !!s.lesson);
+  const nOut = useStore((s) => s.outputs.length);
+  const goOutput = () => { const el = document.querySelector<HTMLElement>('.panel-output'); if (el) { el.setAttribute('tabindex', '-1'); el.focus(); } };
+  return (
+    <nav className="app-rail flex w-[4.5rem] shrink-0 flex-col items-stretch gap-1 border-r border-line bg-panel p-1.5" aria-label="Bölümler">
+      <button type="button" className={railBtn} aria-pressed={tab === 'data'} onClick={() => setState({ dataTab: 'data' })}><RailData />Veri</button>
+      <button type="button" className={railBtn} aria-pressed={tab === 'vars'} onClick={() => setState({ dataTab: 'vars' })}><RailVars />Değişkenler</button>
+      {hasLesson && <button type="button" className={railBtn} aria-pressed={tab === 'lesson'} onClick={() => setState({ dataTab: 'lesson' })}><RailLesson />Ders</button>}
+      <button type="button" className={railBtn} aria-pressed={showCode} onClick={() => setShowCode(!showCode)}><RailCode />R kodu</button>
+      <button type="button" className={railBtn} onClick={goOutput}><RailOutput />Çıktı{nOut ? ` (${nOut})` : ''}</button>
+    </nav>
+  );
+}
+
+/** Alt durum çubuğu (geniş ekran): R durumu, veri özeti, filtre/ağırlık/bölme. */
+function StatusBar() {
+  const ds = useStore((s) => s.dataset);
+  const lesson = useStore((s) => s.lesson);
+  const nVars = ds ? ds.variables.filter((v) => v.name !== FILTER_VAR).length : 0;
+  return (
+    <footer className="app-statusbar flex items-center gap-4 border-t border-line bg-panel px-3 py-1 text-xs text-muted">
+      <StatusChip />
+      {ds && <span className="tnum" title={ds.sourceFile ?? ds.name}>{ds.rows.length} gözlem × {nVars} değişken</span>}
+      {ds?.weightVar && <span>Ağırlık: {ds.weightVar}</span>}
+      {ds?.splitBy && <span>Bölünmüş: {ds.splitBy.vars.join(', ')}</span>}
+      <span className="flex-1" />
+      {lesson && <span className="truncate">Ders: {lesson.pack.title}</span>}
+    </footer>
+  );
+}
+
+const chromeBtn = 'inline-flex items-center justify-center gap-1.5 rounded-md border border-chromemuted/40 bg-transparent px-3 py-1.5 text-sm leading-tight text-chromefg hover:bg-chromesoft aria-pressed:bg-chromesoft';
+const chromeSelect = 'rounded-md border border-chromemuted/40 bg-chromesoft px-1.5 py-1 text-sm text-chromefg';
+
 export default function App() {
   const ds = useStore((s) => s.dataset);
   const showCode = useStore((s) => s.showCode);
@@ -137,6 +178,10 @@ export default function App() {
   const dirty = useStore((s) => s.dirty);
   const savedAt = useStore((s) => s.savedAt);
   const outputStyle = useStore((s) => s.outputStyle);
+  const lessonTitle = useStore((s) => s.lesson?.pack.title);
+  const [menuOpen, setMenuOpen] = useState(() => { try { return localStorage.getItem('rders-menubar') !== '0'; } catch { return true; } });
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const toggleMenu = () => { const v = !menuOpen; setMenuOpen(v); try { localStorage.setItem('rders-menubar', v ? '1' : '0'); } catch { /* */ } };
   const wrap = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   // Dar ekran (telefon): paneller yan yana değil, alttaki sekme çubuğuyla tek tek gösterilir
@@ -194,21 +239,33 @@ export default function App() {
 
   return (
     <div className="app-shell flex h-full flex-col bg-bg text-fg">
-      <header className="app-menubar flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-panel px-3 py-1">
-        <span className="mr-1 text-base font-semibold text-accent">R-Ders</span>
-        <MenuBar />
-        <div className="flex-1" />
-        <Button variant={showCode ? 'secondary' : 'ghost'} aria-pressed={showCode} title="R kodu panelini göster/gizle" onClick={() => setShowCode(!showCode)}><IconCode />{showCode ? 'Kodu gizle' : 'Kodu göster'}</Button>
-        <label className="flex items-center gap-1 text-xs text-muted">Yazı
-          <select aria-label="Yazı boyutu" value={font} onChange={(e) => setFont(e.target.value as 'small' | 'medium' | 'large')} className="rounded border border-line bg-panel px-1 py-1 text-sm text-fg">
-            <option value="small">Küçük</option><option value="medium">Orta</option><option value="large">Büyük</option></select></label>
-        <label className="flex items-center gap-1 text-xs text-muted">Çıktı stili
-          <select aria-label="Çıktı stili" value={outputStyle} onChange={(e) => setOutputStyle(e.target.value === 'apa' ? 'apa' : 'spss')} className="rounded border border-line bg-panel px-1 py-1 text-sm text-fg">
-            <option value="spss">SPSS</option><option value="apa">APA</option></select></label>
-        <button type="button" aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} title={dark ? 'Açık tema' : 'Koyu tema'} onClick={() => setTheme(dark ? 'light' : 'dark')}
-          className="grid h-8 w-8 place-items-center rounded-md border border-line bg-panel hover:bg-panel2">{dark ? <IconSun /> : <IconMoon />}</button>
-        {savedAt !== null && !dirty && <span className="text-xs text-muted" role="status" data-testid="saved-chip">Kaydedildi ✓</span>}
-        <StatusChip />
+      <header className="app-chrome">
+        <div className="app-titlebar flex flex-wrap items-center gap-x-3 gap-y-2 bg-chrome px-3 py-2 text-chromefg">
+          <span className="text-lg font-semibold tracking-tight">R-Ders</span>
+          {!narrow && <span className="hidden max-w-[16rem] truncate text-sm text-chromemuted lg:inline" title={lessonTitle ?? ds?.sourceFile ?? ds?.name}>{lessonTitle ?? ds?.sourceFile ?? ds?.name ?? ''}</span>}
+          <div className={`flex min-w-0 items-center ${narrow ? 'order-last w-full' : 'flex-1'}`}><AnalysisSearch /></div>
+          {narrow && <span className="flex-1" />}
+          <button type="button" className={chromeBtn} aria-pressed={menuOpen} aria-label={menuOpen ? 'Menüleri gizle' : 'Menüleri göster'} title="Menü çubuğunu göster/gizle" onClick={toggleMenu}><IconMenuLines />{!narrow && 'Menüler'}</button>
+          {narrow && <button type="button" className={chromeBtn} aria-pressed={settingsOpen} aria-label="Görünüm ayarları" title="Görünüm ayarları" onClick={() => setSettingsOpen((v) => !v)}><span className="font-semibold" aria-hidden="true">Aa</span></button>}
+          <div className={`chrome-controls items-center gap-2 ${narrow ? (settingsOpen ? 'flex w-full flex-wrap' : 'hidden') : 'flex'}`}>
+            {!narrow && <button type="button" className={chromeBtn} aria-pressed={showCode} title="R kodu panelini göster/gizle" onClick={() => setShowCode(!showCode)}><IconCode />{showCode ? 'Kodu gizle' : 'Kodu göster'}</button>}
+            <label className="flex items-center gap-1 text-xs text-chromemuted">Yazı
+              <select aria-label="Yazı boyutu" value={font} onChange={(e) => setFont(e.target.value as 'small' | 'medium' | 'large')} className={chromeSelect}>
+                <option value="small">Küçük</option><option value="medium">Orta</option><option value="large">Büyük</option></select></label>
+            <label className="flex items-center gap-1 text-xs text-chromemuted">Çıktı stili
+              <select aria-label="Çıktı stili" value={outputStyle} onChange={(e) => setOutputStyle(e.target.value === 'apa' ? 'apa' : 'spss')} className={chromeSelect}>
+                <option value="spss">SPSS</option><option value="apa">APA</option></select></label>
+          </div>
+          <button type="button" aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} title={dark ? 'Açık tema' : 'Koyu tema'} onClick={() => setTheme(dark ? 'light' : 'dark')}
+            className="grid h-8 w-8 place-items-center rounded-md border border-chromemuted/40 text-chromefg hover:bg-chromesoft">{dark ? <IconSun /> : <IconMoon />}</button>
+          {savedAt !== null && !dirty && <span className="text-xs text-chromemuted" role="status" data-testid="saved-chip">Kaydedildi ✓</span>}
+          {narrow && <StatusChip compact />}
+        </div>
+        {menuOpen && (
+          <div className="app-menubar flex items-center gap-x-3 border-b border-line bg-panel px-2 py-0.5">
+            <MenuBar />
+          </div>
+        )}
       </header>
       <main ref={wrap} className="app-panels flex min-h-0 flex-1">
         {!ds ? (
@@ -229,6 +286,7 @@ export default function App() {
           </div>
         ) : (
           <>
+            <Rail />
             <div style={{ width: `${dataTab === 'vars' ? Math.max(sizes.left, 62) : sizes.left}%` }} className="min-w-0 shrink-0"><DataPanel /></div>
             <Splitter label="Veri ve sonraki panel arası boyut" onDelta={dragSplit('left')} />
             {showCode && (<><div style={{ width: `${sizes.mid}%` }} className="min-w-0 shrink-0"><Suspense fallback={<Loading />}><CodePanel /></Suspense></div><Splitter label="Kod ve çıktı paneli arası boyut" onDelta={dragSplit('mid')} /></>)}
@@ -236,6 +294,7 @@ export default function App() {
           </>
         )}
       </main>
+      {!narrow && <StatusBar />}
       <input id="rders-file-input" type="file" hidden accept=".csv,.tsv,.txt,.xlsx,.sav,.rders" aria-label="Dosya seç"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void openFile(f); }} />
       <Dialogs />

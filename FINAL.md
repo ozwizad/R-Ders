@@ -139,3 +139,20 @@ Ayrıntı: `docs/cikti-gorunumu.md`.
 - **Bildirimler:** tekilleştirildi, sağ alta taşındı; "Kaydedildi ✓" üst çubukta.
 - **Doğrulama:** R testleri (11 dosya) hatasız, vitest 385, WebR duman 54/54, ders paketleri hatasız, e2e 74/74.
 - **Kalan:** iç içe iki düzeyli sütun başlıkları (SPSS'te "t Testi > Farkın %95 GA") henüz tek düzey; bazı Türkçe terimler ("Ranj", "Standardize Edilmemiş") SPSS Türkçe arayüzüyle birebir doğrulanmadı.
+
+---
+
+## v1.7 (2026-12-10) — veri düzenleme, özel tablolar, masaüstü doğrulama
+- **Veri Görünümü:** Excel/Sheets yapıştırma (TSV), dikdörtgen seçim, Bul/Değiştir, Gözleme/Değişkene git, aşağı doldur.
+- **Özel Tablolar (CTABLES çekirdeği):** iç içe/alt alta satır-sütun (1–3 düzey), Sayı/%/ortalama vb., toplamlar, z/t sütun testi (harfli), `columnGroups2`.
+- **Çıktı tabloları düzenlenebilir:** çift tıkla başlık/etiket/hücre düzenle, ondalık, satır/sütun gizle, dipnot, pivot, sıfırla ("elle düzenlendi" işareti).
+- **Masaüstü:** WebView2'de iç içe Worker yaması, Rust `save_file`, tek örnek, `.rders` dosya ilişkisi; Windows CI'da tauri-driver e2e (taşınabilir zip + NSIS kurulum). Eski .exe'de R motoru Windows'ta açılmıyordu; düzeldi (2–4 sn).
+- **QA düzeltmeleri:** Likert (sayı kodlu faktör) güvenirlik, telefonda alt menü taşması, ikili csv algılama, sw.js 404, R kenar durumları.
+
+## v1.8 (2026-12-11) — arayüz yenilemesi "A + C" (K33)
+- **Üst çubuk:** koyu lacivert; R-Ders · ders/veri adı · **Analiz ara** (Ctrl+K, Türkçe harf-duyarsız, ok tuşları/Enter, "Hangi testi seçmeliyim?" sihirbazı son satırda) · Menüler · Kodu göster · Yazı · Çıktı stili · tema.
+- **Menü çubuğu** SPSS'teki gibi ikinci satırda; "Menüler" düğmesiyle gizlenir, tercih kalıcı.
+- **Sol şerit** (geniş ekran) ve **alt durum çubuğu**; ders sorusu kart düzeninde, yapılan adımlarda ✓.
+- **Sonuç özeti kartı** (yalnızca ana hipotez testlerinde; bkz. K33) ve yazı tipi IBM Plex Sans (yerel).
+- **Telefon:** "Aa" düğmesi ayar seçicilerini açar; durum çipi kompakt.
+- **Doğrulama:** tsc temiz, vitest 444, e2e (4 yeni arayüz akışı dahil), önceki R/WebR duman testleri etkilenmedi (R koduna dokunulmadı).

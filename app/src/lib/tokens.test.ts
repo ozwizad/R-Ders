@@ -19,6 +19,7 @@ describe('tema belirteçleri', () => {
         [t.accent, t.bg], [t.accent, t.panel], [t.accent, t.accentSoft], [t.accentFg, t.accent],
         [t.ok, t.panel], [t.ok, t.okSoft], [t.warn, t.panel], [t.warn, t.warnSoft], [t.danger, t.panel], [t.danger, t.dangerSoft],
         [t.fg, t.sel], [t.fg, t.rowAlt], [t.muted, t.rowAlt],
+        [t.chromeFg, t.chrome], [t.chromeFg, t.chromeSoft], [t.chromeMuted, t.chromeSoft], [t.chromeMuted, t.chrome],
       ];
       for (const [a, b] of pairs) expect(contrast(a, b), `${a} / ${b}`).toBeGreaterThanOrEqual(4.5);
     });

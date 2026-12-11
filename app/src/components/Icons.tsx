@@ -41,3 +41,12 @@ export const IconCopy = () => I(<><rect x="9" y="9" width="11" height="11" rx="2
 export const IconDownload = () => I(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />, 14);
 export const IconCode = () => I(<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />, 15);
 export const IconTable = () => I(<><rect x="3" y="4" width="18" height="16" rx="1" /><path d="M3 10h18M9 4v16" /></>, 15);
+
+const big = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+export const IconSearch = () => <svg {...base}><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg>;
+export const IconMenuLines = () => <svg {...base}><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" /></svg>;
+export const RailData = () => <svg {...big}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></svg>;
+export const RailVars = () => <svg {...big}><path d="M4 6h16M4 12h16M4 18h10" /></svg>;
+export const RailLesson = () => <svg {...big}><path d="M4 5h11a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4z" /><path d="M8 9h7M8 13h5" /></svg>;
+export const RailOutput = () => <svg {...big}><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>;
+export const RailCode = () => <svg {...big}><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg>;

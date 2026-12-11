@@ -71,18 +71,18 @@ function ItemList() {
         {groups.map(([section, list]) => (
           <section key={section || '_'} aria-label={section || 'Sorular'}>
             {!onlyUngrouped && (collapsible && !query
-              ? <h3 className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              ? <h3 className="m-0 mb-1 text-sm font-semibold text-muted">
                   <button type="button" aria-expanded={isOpen(section)} data-lesson-section={section} onClick={() => setToggled((t) => ({ ...t, [section]: !isOpen(section) }))}
-                    className="flex w-full items-start gap-1.5 break-words text-left uppercase">
+                    className="flex w-full items-start gap-1.5 break-words text-left">
                     <span aria-hidden="true">{isOpen(section) ? '▾' : '▸'}</span><span className="min-w-0 flex-1">{section || 'Diğer'}</span><span className="font-normal normal-case tnum">{list.length}</span>
                   </button>
                 </h3>
-              : <h3 className="m-0 mb-1 break-words text-xs font-semibold uppercase tracking-wide text-muted">{section || 'Diğer'}</h3>)}
+              : <h3 className="m-0 mb-1 break-words text-sm font-semibold text-muted">{section || 'Diğer'}</h3>)}
             {isOpen(section) && <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {list.map((it) => (
                 <li key={it.id}>
                   <button type="button" onClick={() => selectLessonItem(it.id)} data-lesson-item={it.id}
-                    className="flex w-full items-start gap-2 rounded-md border border-line bg-panel px-2.5 py-2 text-left text-sm hover:border-accent hover:bg-accentsoft">
+                    className="flex w-full items-start gap-2 rounded-lg border border-line bg-panel px-3 py-2.5 text-left text-base hover:border-accent hover:bg-accentsoft">
                     <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center ${done[it.id] ? 'text-ok' : 'text-transparent'}`} role="img" aria-label={done[it.id] ? 'Tamamlandı' : 'Henüz yapılmadı'}>{done[it.id] ? <IconCheck /> : null}</span>
                     <span className="min-w-0 flex-1 break-words">{it.title}</span>
                     {it.kind === 'ornek' && <span className="shrink-0 rounded border border-line px-1.5 text-xs text-muted">Örnek</span>}
@@ -99,6 +99,7 @@ function ItemList() {
 
 function StepRow({ step, index }: { step: LessonStep; index: number }) {
   const ds = useStore((s) => s.dataset);
+  const outputs = useStore((s) => s.outputs);
   const a = step.action;
   const missing = useMemo(() => {
     if (!a) return [] as string[];
@@ -109,15 +110,20 @@ function StepRow({ step, index }: { step: LessonStep; index: number }) {
     return out;
   }, [a, ds]);
   const title = a ? catalog.analyses[a.analysis]?.title : undefined;
+  // Adım "yapıldı": bu analiz çıktıda hatasız çalışmış (öğrenci kendi seçenekleriyle de çalıştırmış olabilir; yalnızca ipucu)
+  const ran = !!a && outputs.some((o) => o.analysisId === a.analysis && !o.result.error);
   return (
-    <li className="pl-1">
-      <span className="block break-words whitespace-pre-line">{step.text}</span>
-      {a && title && (
-        <span className="mt-1.5 flex flex-wrap items-center gap-2">
-          <Button variant="primary" disabled={!ds || missing.length > 0} onClick={() => lessonAction(a.analysis, a.opts)} aria-label={`${index + 1}. adım: ${a.label ?? 'Diyaloğu aç'} (${title})`}>{a.label ?? 'Diyaloğu aç'}</Button>
-          {missing.length > 0 && <span className="flex items-start gap-1 text-xs text-warn" role="status"><IconWarn /><span>Veride bulunmayan değişken: {missing.slice(0, 5).join(', ')}</span></span>}
-        </span>
-      )}
+    <li className={`flex gap-3 rounded-xl border bg-panel p-3 ${ran ? 'border-ok' : 'border-line'}`} data-step-done={ran ? 'true' : 'false'}>
+      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-semibold ${ran ? 'bg-ok text-accentfg' : 'bg-accentsoft text-accent'}`} aria-hidden="true">{ran ? '✓' : index + 1}</span>
+      <div className="min-w-0 flex-1">
+        <span className="block break-words whitespace-pre-line leading-relaxed">{ran && <span className="sr-only">Yapıldı. </span>}{step.text}</span>
+        {a && title && (
+          <span className="mt-2 flex flex-wrap items-center gap-2">
+            <Button variant="primary" disabled={!ds || missing.length > 0} onClick={() => lessonAction(a.analysis, a.opts)} aria-label={`${index + 1}. adım: ${a.label ?? 'Diyaloğu aç'} (${title})`}>{a.label ?? 'Diyaloğu aç'}</Button>
+            {missing.length > 0 && <span className="flex items-start gap-1 text-xs text-warn" role="status"><IconWarn /><span>Veride bulunmayan değişken: {missing.slice(0, 5).join(', ')}</span></span>}
+          </span>
+        )}
+      </div>
     </li>
   );
 }
@@ -209,33 +215,33 @@ function ItemView({ item, index, total }: { item: LessonItem; index: number; tot
     return () => window.removeEventListener('keydown', on);
   }, [index, items]);
   return (
-    <article className="flex flex-col gap-3 p-3" aria-labelledby="lesson-item-title">
+    <article className="flex flex-col gap-4 p-4" aria-labelledby="lesson-item-title">
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={() => selectLessonItem(null)}><IconArrowLeft />Sorular</Button>
         <span className="flex-1" />
         <span className="text-xs text-muted tnum">{index + 1} / {total}</span>
       </div>
       <header>
-        {item.section && <p className="m-0 text-xs text-muted break-words">{item.section}</p>}
-        <h2 id="lesson-item-title" className="m-0 break-words text-lg font-semibold leading-snug">{item.title}</h2>
+        {item.section && <p className="m-0 mb-1 break-words text-sm text-muted">{item.section}</p>}
+        <h2 id="lesson-item-title" className="m-0 break-words text-2xl font-semibold leading-tight">{item.title}</h2>
         {dsInfo && <p className="m-0 mt-0.5 break-words text-xs text-muted">Veri: {dsInfo.sourceFile ?? dsInfo.name} · {dsInfo.rows.length} gözlem</p>}
       </header>
-      <div className="flex flex-col gap-2 text-sm"><Paragraphs text={item.text} /></div>
+      <div className="flex flex-col gap-2 text-[1.0625rem] leading-relaxed"><Paragraphs text={item.text} /></div>
 
       {(item.hypotheses || item.alpha !== undefined) && (
-        <section aria-label="Hipotezler" className="rounded-md border border-line bg-accentsoft p-2.5 text-sm">
+        <section aria-label="Hipotezler" className="grid gap-2 text-base" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(7.5rem, 1fr))' }}>
           {item.hypotheses && <>
-            <p className="m-0 break-words"><b className="font-semibold">H<sub>0</sub>:</b> {item.hypotheses.h0}</p>
-            <p className="m-0 mt-1 break-words"><b className="font-semibold">H<sub>1</sub>:</b> {item.hypotheses.h1}</p>
+            <div className="min-w-0 rounded-lg border border-line bg-panel px-3 py-2"><div className="text-xs text-muted">H<sub>0</sub></div><div className="break-words">{item.hypotheses.h0}</div></div>
+            <div className="min-w-0 rounded-lg border border-line bg-panel px-3 py-2"><div className="text-xs text-muted">H<sub>1</sub></div><div className="break-words">{item.hypotheses.h1}</div></div>
           </>}
-          {item.alpha !== undefined && <p className="m-0 mt-1 tnum"><b className="font-semibold">α</b> = {String(item.alpha).replace('.', ',')}</p>}
+          {item.alpha !== undefined && <div className="min-w-0 rounded-lg border border-line bg-panel px-3 py-2"><div className="text-xs text-muted">α</div><div className="tnum">{String(item.alpha).replace('.', ',')}</div></div>}
         </section>
       )}
 
       {item.steps.length > 0 && (
         <section aria-label="Adımlar">
-          <h3 className="m-0 mb-1.5 text-sm font-semibold">Adımlar</h3>
-          <ol className="m-0 list-decimal space-y-2.5 pl-6 text-sm marker:font-semibold marker:text-muted">
+          <h3 className="m-0 mb-2 text-base font-semibold">Adımlar</h3>
+          <ol className="m-0 flex list-none flex-col gap-2.5 p-0 text-base">
             {item.steps.map((st, i) => <StepRow key={i} step={st} index={i} />)}
           </ol>
         </section>
