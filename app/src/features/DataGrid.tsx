@@ -138,6 +138,7 @@ export function DataGrid() {
       if (k === 'h') { e.preventDefault(); openDialog({ kind: 'find', replace: true }); return; }
       if (k === 'g') { e.preventDefault(); openDialog({ kind: 'gotocase' }); return; }
       if (k === 'd') { e.preventDefault(); fillSelectionDown(); return; }
+      if (k === ' ') { e.preventDefault(); setState({ sel: { kind: 'col', col: a.col } }); return; } // Ctrl+Boşluk: sütunu seç (Excel/SPSS)
       if (k === 'a') { e.preventDefault(); setState({ sel: { kind: 'cell', row: 0, col: 0, endRow: ds.rows.length - 1, endCol: ds.variables.length - 1 } }); return; }
       return; // Ctrl+C/X/V tarayıcının kopyala/kes/yapıştır olaylarıyla (onCopy/onCut/onPaste) işlenir
     }
@@ -154,7 +155,10 @@ export function DataGrid() {
       case 'ArrowUp': return mv(-1, 0);
       case 'ArrowLeft': return mv(0, -1);
       case 'ArrowRight': return mv(0, 1);
-      case 'Tab': return mv(0, e.shiftKey ? -1 : 1);
+      case 'Tab':
+        // Son/ilk sütunda Tab odağı tablodan çıkarır (klavye tuzağı olmasın, WCAG 2.1.2)
+        if (e.shiftKey ? a.col === 0 : a.col === ds.variables.length - 1) return;
+        return mv(0, e.shiftKey ? -1 : 1);
       case 'PageDown': return mv(15, 0);
       case 'PageUp': return mv(-15, 0);
       case 'Home': return mv(0, -(e.shiftKey ? cur.col : a.col));
@@ -226,7 +230,7 @@ export function DataGrid() {
         <div role="row" className="sticky top-0 z-[2] flex bg-panel2" style={{ height: rowH + 4 }}>
           <div className="sticky left-0 z-[3] shrink-0 border-b border-r border-line bg-panel2" style={{ width: ROW_NUM_W }} />
           {ds.variables.map((v, c) => (
-            <button key={c} role="columnheader" aria-sort="none" title={`${v.label || v.name}`} onClick={() => setState({ sel: { kind: 'col', col: c } })}
+            <button key={c} role="columnheader" tabIndex={-1} aria-sort="none" title={`${v.label || v.name}`} onClick={() => setState({ sel: { kind: 'col', col: c } })}
               className={`flex shrink-0 items-center gap-1.5 overflow-hidden border-b border-r border-line px-2 text-left font-medium ${sel?.kind === 'col' && sel.col === c ? 'bg-sel' : rng && c >= rng.c1 && c <= rng.c2 && sel?.kind === 'cell' ? 'bg-sel/60' : 'hover:bg-sel/60'}`}
               style={{ width: widths[c] }}>
               <MeasureIcon measure={v.measure} type={v.type} />

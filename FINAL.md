@@ -156,3 +156,8 @@ Ayrıntı: `docs/cikti-gorunumu.md`.
 - **Sonuç özeti kartı** (yalnızca ana hipotez testlerinde; bkz. K33) ve yazı tipi IBM Plex Sans (yerel).
 - **Telefon:** "Aa" düğmesi ayar seçicilerini açar; durum çipi kompakt.
 - **Doğrulama:** tsc temiz, vitest 444, e2e (4 yeni arayüz akışı dahil), önceki R/WebR duman testleri etkilenmedi (R koduna dokunulmadı).
+
+## v1.8.0 (2026-12-11 öğleden sonra) — sürümleme ve klavye
+- Sürüm numarası her yerde 1.8.0 (package.json, tauri.conf.json, Cargo.toml); .exe artık doğru sürümü taşır.
+- **Klavye (QA B7/B8 kapandı):** veri tablosunda sütun başlıkları tek tek Tab durağı değil; son/ilk sütunda Tab odağı tablodan çıkarır (klavye tuzağı yok); Ctrl+Boşluk etkin sütunu seçer. Diyalog Escape/Kapat ile kapanınca odak sayfa gövdesine düşmez, açıldığı yere (menü başlığı, arama kutusu, tablo) döner.
+- **Doğrulama:** tsc temiz, vitest 418 geçti / 26 atlandı (444). Windows derlemesi + WebView2 e2e GitHub Actions'ta.

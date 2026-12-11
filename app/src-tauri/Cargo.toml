@@ -1,6 +1,6 @@
 [package]
 name = "rders"
-version = "1.6.0"
+version = "1.8.0"
 description = "R-Ders: Türkçe, R motorlu istatistik öğretim aracı"
 edition = "2021"
 

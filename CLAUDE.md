@@ -1,6 +1,6 @@
 # R-Ders — SPSS tarzı, R motorlu istatistik öğretim aracı
 
-> **Durum (2026-12-11): v1.8 — A+C arayüzü (K33).** v1.7: veri düzenleme, SPSS özel tablolar, tablo düzenleyici, masaüstü doğrulama. v1.5: ROADMAP Faz A–D (docs/ROADMAP.md). v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
+> **Durum (2026-12-11): v1.8.0 — A+C arayüzü (K33), klavye düzeltmeleri (QA B7/B8), sürüm 1.8.0.** v1.7: veri düzenleme, SPSS özel tablolar, tablo düzenleyici, masaüstü doğrulama. v1.5: ROADMAP Faz A–D (docs/ROADMAP.md). v1.0 tamam. Ayrıntı ve doğrulama: FINAL.md. Klasör yapısında `shared/` (katalog) ve `docs/` (sözleşme, güvenlik, denetim, masaüstü) var.
 
 > Çalışma adı: **R-Ders** (değiştirilebilir). Bu dosya projenin "beyni": her ajan/oturum işe başlamadan önce okur.
 

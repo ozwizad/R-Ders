@@ -1,5 +1,21 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import type { ReactNode } from 'react';
+
+// Diyalog kapanınca odak BODY'ye düşmesin (QA B8): menüden açılan diyalogda tetikleyici menü öğesi artık yok,
+// bu yüzden menü/diyalog dışında en son odaklanan öğeyi (ör. "Analiz" menü başlığı, arama kutusu, veri tablosu) hatırlarız.
+let lastStable: HTMLElement | null = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t && t !== document.body && !t.closest('[role="menu"],[role="dialog"],[role="listbox"]')) lastStable = t;
+  }, true);
+}
+function restoreFocus(e: Event) {
+  const el = lastStable;
+  if (el && el.isConnected) { e.preventDefault(); el.focus({ preventScroll: true }); return; }
+  const fallback = document.querySelector<HTMLElement>('[role="menubar"] [role="menuitem"], [role="grid"]');
+  if (fallback) { e.preventDefault(); fallback.focus({ preventScroll: true }); }
+}
 import { IconClose } from './Icons';
 
 export function Modal({ open, onClose, title, description, children, footer, width = 560, tall }: {
@@ -10,6 +26,7 @@ export function Modal({ open, onClose, title, description, children, footer, wid
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35 fade-in" />
         <Dialog.Content
+          onCloseAutoFocus={restoreFocus}
           aria-describedby={description ? undefined : undefined}
           className="fade-in fixed left-1/2 top-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-line bg-panel text-fg shadow-sm"
           style={{ width: `min(${width}px, 96vw)`, maxHeight: '94vh', height: tall ? 'min(760px, 94vh)' : undefined }}
