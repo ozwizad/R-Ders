@@ -1,0 +1,11 @@
+{
+ "id": "T1",
+ "goal": "Make `node scripts/smoke-webr.mjs` work on Windows (it currently crashes). The file is in its ORIGINAL state again; ignore any earlier attempts. ROOT CAUSE found by the lead: node_modules/webr/dist/webr-worker.js (and webr.mjs) contain this script loader for Node: `Tt=async e=>{await import((await import(\"path\")).default.resolve(e))}`. On Windows path.resolve(e) returns 'C:\\\\...\\\\R.js', and ESM import() of a drive-letter path throws 'Only URLs with a scheme in: file, data, and node are supported ... Received protocol c:'. The Worker constructor itself works fine with the plain-path baseUrl. FIX to implement in smoke-webr.mjs: always (not only when --webr is given) copy the webr dist directory (the --webr dir if given, else join(root,'node_modules/webr/dist')) into a fresh temp dir with cpSync (this already exists for --webr), then in the temp copy rewrite the files webr-worker.js and webr.mjs (read as utf8, `split(A).join(B)`) replacing the exact text `import((await import(\"path\")).default.resolve(e))` with `import((await import(\"url\")).pathToFileURL((await import(\"path\")).default.resolve(e)).href)`; write them back; then use the temp dir + '/' as baseUrl exactly as the existing code does (plain path, trailing slash — do NOT use file:// for baseUrl). Keep webr.mjs for the main import (webrUrl) pointing at the ORIGINAL node_modules file as now. Works unchanged on POSIX (file URL import is valid there). Add readFileSync/writeFileSync to the imports if missing (readFileSync is imported already; add writeFileSync). Update the explanatory comment in Turkish briefly.",
+ "files": [
+  "app/scripts/smoke-webr.mjs"
+ ],
+ "context": [],
+ "verify": "cd app && node scripts/smoke-webr.mjs > ../.orchestra/logs/smoke.txt 2>&1; code=$?; tail -12 ../.orchestra/logs/smoke.txt; exit $code",
+ "out_of_scope": "Do not touch src/ or other scripts in this task.",
+ "rules": "Paths are relative to the repo root (R-Ders). Output ONLY the JSON object."
+}

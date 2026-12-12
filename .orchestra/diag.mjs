@@ -1,0 +1,12 @@
+import { pathToFileURL } from 'node:url';
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import os from 'node:os';
+const dirs = readdirSync(os.tmpdir()).filter(d=>d.startsWith('rders-webr-')).map(d=>join(os.tmpdir(),d)).sort((a,b)=>statSync(b).mtimeMs-statSync(a).mtimeMs);
+const d = dirs[0]; console.log('dir', d);
+const { WebR } = await import(pathToFileURL(join(d,'webr.mjs')).href);
+const w = new WebR({ interactive:false, baseUrl: d + '/' });
+(async()=>{ for(;;){ const m = await w.read(); console.log('MSG', m.type, JSON.stringify(m.data).slice(0,300)); } })();
+await w.init(); console.log('INIT OK');
+const r = await w.evalRString('paste("hi", 1+1)'); console.log(r);
+process.exit(0);

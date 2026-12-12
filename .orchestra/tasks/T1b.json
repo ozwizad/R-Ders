@@ -1,0 +1,11 @@
+{
+ "id": "T1b",
+ "goal": "Continue the fix of app/scripts/smoke-webr.mjs (current content shown; it already has the loader-patch edits). NEW finding by the lead: on this Windows machine fs.cpSync(src, dst, {recursive:true}) kills the Node process silently with exit code 127 (no error; reproduced even on tiny dirs; project path contains non-ASCII 'ö'). Plain fs.copyFileSync works. FIX: replace the cpSync call with a small hand-written recursive copy function `copyDir(src, dst)` using readdirSync(src,{withFileTypes:true}), mkdirSync(dst,{recursive:true}) and copyFileSync (skip nothing; recurse into directories). Add mkdirSync and copyFileSync to the node:fs import and remove cpSync from it if no longer used. Nothing else changes.",
+ "files": [
+  "app/scripts/smoke-webr.mjs"
+ ],
+ "context": [],
+ "verify": "cd app && node scripts/smoke-webr.mjs > ../.orchestra/logs/smoke.txt 2>&1; code=$?; tail -12 ../.orchestra/logs/smoke.txt; exit $code",
+ "out_of_scope": "Do not touch src/ or other scripts in this task.",
+ "rules": "Paths are relative to the repo root (R-Ders). Output ONLY the JSON object."
+}
