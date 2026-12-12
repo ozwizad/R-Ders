@@ -19,7 +19,7 @@ MAX_ROUNDS = 3
 SYSTEM = """You are a senior engineer working on R-Ders (React+TypeScript+Vite app with a WebR engine and base-R analysis scripts; UI text in Turkish, identifiers in English).
 You cannot run code. You receive complete file contents and a goal. Reply with ONLY valid JSON, no markdown fences:
 {"edits":[{"path":"rel/path","old":"EXACT text copied from the file, unique in it","new":"replacement"}],
- "new_files":[{"path":"rel/path","content":"full content"}],
+ "new_files":[{"path":"rel/path","content":"full content"}],  (new_files may also fully rewrite a small editable file, <150 lines)
  "notes":"max 3 short lines: what you changed, what you are unsure about"}
 Rules: 'old' must match the file byte-for-byte (including indentation) and occur exactly once; keep it short but unique (3-8 lines). Make the smallest change that meets the goal. Never touch files not listed as editable. Do not rewrite whole files. Keep Turkish UI strings intact. If the goal cannot be met with the given files, return empty edits and explain in notes."""
 
@@ -94,7 +94,7 @@ def apply(t, data):
         wr(p, s.replace(old, new, 1))
         touched.add(p)
     for nf in data.get("new_files", []):
-        if not t.get("new_files_allowed"):
+        if not t.get("new_files_allowed") and nf.get("path") not in allowed:
             errs.append(f"yeni dosya izni yok: {nf.get('path')}")
             continue
         wr(nf["path"], nf["content"])
@@ -130,10 +130,18 @@ def main():
             feedback = f"Önceki yanıt kullanılamadı: {err}. Yalnızca geçerli JSON gönder."
             continue
         notes = str(data.get("notes", ""))[:300]
+        pre = {p: (rd(p) if (ROOT / p).exists() else None) for p in set(t["files"]) | {n.get("path") for n in data.get("new_files", [])}}
         errs, touched = apply(t, data)
+        if errs:  # atomik: hiçbir şey yazılmasın
+            for p, c in pre.items():
+                if c is None:
+                    if (ROOT / p).exists(): (ROOT / p).unlink()
+                else:
+                    wr(p, c)
+            touched = set()
         all_touched |= touched
         if errs:
-            feedback = "Şu düzenlemeler uygulanamadı (dosya DEĞİŞMEDİ, sadece uygulananlar yazıldı):\n" + "\n".join(errs)
+            feedback = "Şu düzenlemeler uygulanamadı; HİÇBİR değişiklik yazılmadı, dosyalar özgün halinde:\n" + "\n".join(errs) + "\nİpucu: tek satırlık, çok kısa ve benzersiz 'old' parçaları seç; küçük (<150 satır) dosyaları new_files ile TAM içerik olarak yeniden yazabilirsin."
             continue
         if not touched:
             if feedback.startswith("Doğrulama"):

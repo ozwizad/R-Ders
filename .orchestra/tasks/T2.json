@@ -1,0 +1,14 @@
+{
+ "id": "T2",
+ "goal": "Both app/scripts/smoke-webr.mjs and app/scripts/run-lessons.mjs start WebR in Node. smoke-webr.mjs has a Windows-safe startup (copies node_modules/webr/dist into a temp dir with a hand-written copyDir, patches the loader text in webr-worker.js and webr.mjs, uses the temp dir as baseUrl). run-lessons.mjs still uses the broken plain `new WebR({ interactive: false })` and crashes on Windows. TASK: (1) create NEW file app/scripts/webr-node.mjs exporting `async function startWebR(root, webrDirOpt = null)` that does exactly the Windows-safe startup currently inlined in smoke-webr.mjs (temp copy, loader patch, import of the patched temp webr.mjs via pathToFileURL, `new WebR({interactive:false, baseUrl: tmp + '/'})`, `await webR.init()`) and returns the initialized webR instance; keep the Turkish comments. (2) Edit smoke-webr.mjs to import and use startWebR (keep timing variables tBoot working and the --webr option) and delete the now-duplicated inline code, including imports that become unused. (3) Edit run-lessons.mjs to use startWebR(root) instead of its direct WebR import/constructor. Behavior of both scripts must otherwise be unchanged.",
+ "files": [
+  "app/scripts/smoke-webr.mjs",
+  "app/scripts/run-lessons.mjs",
+  "app/scripts/webr-node.mjs"
+ ],
+ "context": [],
+ "new_files_allowed": true,
+ "verify": "cd app && node scripts/smoke-webr.mjs > ../.orchestra/logs/smoke.txt 2>&1; c1=$?; tail -3 ../.orchestra/logs/smoke.txt; node scripts/run-lessons.mjs public/dersler/ist377-uygulama-1.rders > ../.orchestra/logs/lessons1.txt 2>&1; c2=$?; tail -3 ../.orchestra/logs/lessons1.txt; [ $c1 -eq 0 ] && [ $c2 -eq 0 ]",
+ "out_of_scope": "No changes under src/ or r/. Do not change any other script.",
+ "rules": "Paths relative to repo root (R-Ders). Output only the JSON. The new file must be listed in new_files with its full content (webr-node.mjs is allowed as a new file; path app/scripts/webr-node.mjs)."
+}

@@ -1,35 +1,15 @@
 // WebR'ı Node içinde GERÇEKTEN başlatır, ../r/R/*.R dosyalarını yükler, örnek CSV'yi üretimle AYNI aktarım koduyla
 // (src/engine/webr/transfer.ts + core.ts) R'a verir ve R işlevi bulunan her katalog analizini çalıştırır.
 // Kullanım: node scripts/smoke-webr.mjs [--webr public/webr] [--only id1,id2] [--csv yol]
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-// Not: webr-worker.js bir 'type: module' paketin içinde .js olarak ESM sayılır ve Node'da require hatası verir;
-// ayrıca Node yükleyicisi import(path.resolve(e)) kullanır; Windows'ta bu 'c:' şeması hatası verir.
-// Bu yüzden dist her zaman geçici bir klasöre kopyalanır ve bu iki dosyadaki yükleyici
-// pathToFileURL(...).href kullanacak şekilde düzeltilir (üretimde tarayıcı bu sorunları yaşamaz).
-const srcDir = opt('--webr') ? resolve(opt('--webr')) : join(root, 'node_modules/webr/dist');
-const webrDir = mkdtempSync(join(tmpdir(), 'rders-webr-'));
-// fs.cpSync bu Windows makinesinde sessizce çöküyor (exit 127); elle özyinelemeli kopyalama yapılır.
-function copyDir(src, dst) {
-  mkdirSync(dst, { recursive: true });
-  for (const entry of readdirSync(src, { withFileTypes: true })) {
-    const s = join(src, entry.name);
-    const d = join(dst, entry.name);
-    if (entry.isDirectory()) copyDir(s, d);
-    else copyFileSync(s, d);
-  }
-}
-copyDir(srcDir, webrDir);
-const LOADER = 'import((await import("path")).default.resolve(e))';
-const LOADER_FIX = 'import((await import("url")).pathToFileURL((await import("path")).default.resolve(e)).href)';
-for (const f of ['webr-worker.js', 'webr.mjs']) { const p = join(webrDir, f); writeFileSync(p, readFileSync(p, 'utf8').split(LOADER).join(LOADER_FIX)); }
-// (kopyalama + yükleyici düzeltmesi yukarıda yapıldı)
+// Not: WebR'ın Windows'ta çalışması için gereken geçici kopyalama + yükleyici düzeltmesi
+// scripts/webr-node.mjs içindeki startWebR() tarafından yapılır.
 const only = opt('--only')?.split(',') ?? null;
 const csvPath = opt('--csv') ?? join(root, '..', 'r', 'inst', 'sample', 'ornek-veri.csv');
 
@@ -38,10 +18,8 @@ const { importDelimitedBytes } = await import(pathToFileURL(join(root, 'src/data
 const catalog = JSON.parse(readFileSync(join(root, '..', 'shared', 'katalog.json'), 'utf8'));
 
 const t0 = performance.now();
-const webrUrl = pathToFileURL(join(root, 'node_modules/webr/dist/webr.mjs')).href;
-const { WebR } = await import(webrUrl);
-const webR = new WebR({ interactive: false, ...(webrDir ? { baseUrl: webrDir + '/' } : {}) });
-await webR.init();
+const { startWebR } = await import(pathToFileURL(join(root, 'scripts/webr-node.mjs')).href);
+const webR = await startWebR(root, opt('--webr'));
 const tBoot = performance.now() - t0;
 
 const rDir = join(root, '..', 'r', 'R');
