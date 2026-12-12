@@ -108,6 +108,7 @@ rders/
 ```
 
 ## Ajan çalışma kuralları
+- Alt ajan görevleri (GLM/DeepSeek/Codex) ve denetim listesi: `docs/AJAN-GOREVLERI.md`. Claude beyindir: görev verir, çıktıyı denetler, birleştirir.
 - Kararları (K1–K14) değiştirmek için önce bu dosyada gerekçeli güncelleme.
 - Her yeni analiz: R fonksiyonu + JSON şeması + kod üreteci şablonu + test, dördü birlikte.
 - UI metni Türkçe; kod/tanımlayıcılar İngilizce.
