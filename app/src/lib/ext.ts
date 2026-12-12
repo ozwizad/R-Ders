@@ -17,7 +17,7 @@ export type RecodeRule =
   | { kind: 'else'; to: number | string | null | 'copy' };
 
 export interface DataApi {
-  importFile(file: File): Promise<{ dataset: Dataset; warnings: string[] }>;
+  importFile(file: File, opts?: { sheet?: string }): Promise<{ dataset: Dataset; warnings: string[]; sheets?: string[]; sheet?: string }>;
   exportCsv(ds: Dataset, opts?: { labels?: boolean; semicolon?: boolean }): Blob;
   saveProject(p: ProjectFile): Blob;
   loadProject(file: File): Promise<ProjectFile>;
@@ -50,7 +50,7 @@ function mapRule(r: RecodeRule): real.RecodeRule {
 }
 
 export const dataApi: DataApi = {
-  importFile: (f) => real.importFile(f),
+  importFile: (f, o) => real.importFile(f, o),
   exportCsv: (ds, o) => real.exportCsv(ds, o),
   saveProject: (p) => real.saveProject(p),
   loadProject: (f) => real.loadProject(f),

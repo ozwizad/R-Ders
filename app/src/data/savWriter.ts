@@ -76,7 +76,8 @@ export function encodeSav(ds: Dataset, opts: SavWriteOptions = {}): { bytes: Uin
   o.i32(2);
   o.i32(total);
   o.i32(0);
-  o.i32(0);
+  const wIdx = ds.weightVar ? vars.findIndex((v) => v.name === ds.weightVar && v.type === 'numeric') : -1;
+  o.i32(wIdx >= 0 ? startSlot[wIdx] + 1 : 0); // ağırlık değişkeninin 1 tabanlı yuva sırası
   o.i32(ds.rows.length);
   o.f64(100);
   o.fixed(date, 9);

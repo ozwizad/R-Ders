@@ -17,6 +17,7 @@ const ChartBuilderDialog = lazy(() => import('./features/ChartBuilder').then((m)
 const AnalysisDialog = lazy(() => import('./features/AnalysisDialog').then((m) => ({ default: m.AnalysisDialog })));
 const WizardDialog = lazy(() => import('./features/InfoDialogs').then((m) => ({ default: m.WizardDialog })));
 const ShortcutsDialog = lazy(() => import('./features/InfoDialogs').then((m) => ({ default: m.ShortcutsDialog })));
+const SheetDialog = lazy(() => import('./features/InfoDialogs').then((m) => ({ default: m.SheetDialog })));
 const AboutDialog = lazy(() => import('./features/InfoDialogs').then((m) => ({ default: m.AboutDialog })));
 const ComputeDialog = lazy(() => import('./features/TransformDialogs').then((m) => ({ default: m.ComputeDialog })));
 const RecodeDialog = lazy(() => import('./features/TransformDialogs').then((m) => ({ default: m.RecodeDialog })));
@@ -59,6 +60,7 @@ function DialogsInner() {
     case 'wizard': return <WizardDialog />;
     case 'shortcuts': return <ShortcutsDialog />;
     case 'about': return <AboutDialog />;
+    case 'sheet': return <SheetDialog />;
     case 'lessonlist': return <LessonListDialog />;
     case 'lessoneditor': return <LessonEditorDialog />;
     case 'tableentry': return <TableEntryDialog />;

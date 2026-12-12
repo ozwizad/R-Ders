@@ -588,8 +588,16 @@ export function importSavBytes(bytes: Uint8Array, opts: { fileName?: string } = 
     }
     warnings.push(`"${variables[col].name}" tarih değişkeni metin (YYYY-AA-GG) olarak aktarıldı.`);
   }
-  if (weightIndex > 0) warnings.push('Dosyada ağırlık değişkeni tanımlı; ağırlıklandırma desteklenmiyor ve yok sayıldı.');
+  let weightVar: string | undefined;
+  if (weightIndex > 0) {
+    const wdv = slotVar[weightIndex - 1];
+    const wi = wdv ? visible.indexOf(wdv) : -1;
+    if (wi >= 0 && variables[wi]?.type === 'numeric') {
+      weightVar = variables[wi].name;
+      warnings.push(`Dosyada tanımlı ağırlık değişkeni "${weightVar}" ağırlık olarak ayarlandı (Veri > Olguları Ağırlıklandır'dan kapatılabilir).`);
+    } else warnings.push('Dosyada ağırlık değişkeni tanımlı ama sayısal bir sütuna denk gelmedi; yok sayıldı.');
+  }
   if (encoding && !/^utf-?8$/i.test(encoding)) warnings.push(`Dosya kodlaması: ${encoding}.`);
   const base = (opts.fileName ?? 'veri').replace(/\.[^.]+$/, '');
-  return { dataset: { name: base, sourceFile: opts.fileName, variables, rows }, warnings };
+  return { dataset: { name: base, sourceFile: opts.fileName, variables, rows, ...(weightVar ? { weightVar } : {}) }, warnings };
 }

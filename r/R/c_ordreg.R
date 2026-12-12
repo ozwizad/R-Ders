@@ -114,7 +114,7 @@
   for (v in factors) {
     fx <- d[[v]]; fx <- if (is.factor(fx)) droplevels(factor(fx, ordered = FALSE)) else factor(fx)
     L <- levels(fx)
-    if (length(L) < 2) rders_stop("UNKNOWN", sprintf("Faktör '%s' için yalnızca tek düzey var; en az 2 düzey gerekir.", v), message = "factor needs 2 levels")
+    if (length(L) < 2) rders_stop("NOT_TWO_LEVELS", sprintf("Faktör '%s' için yalnızca tek düzey var; en az 2 düzey gerekir.", v), message = "factor needs 2 levels")
     cols <- matrix(vapply(L[-length(L)], function(l) as.numeric(fx == l), numeric(n)), n)
     X <- cbind(X, cols); lab <- c(lab, sprintf("[%s = %s]", v, L[-length(L)]))
     units[[length(units) + 1]] <- list(name = v, type = "factor", levels = L, ncol = ncol(cols), freq = as.integer(table(fx)))
@@ -182,9 +182,9 @@
 rders_ordreg <- function(data, opts = list()) {
   data <- rders_prepare_df(data)
   dv <- rders_b_vars(opts, "dv"); sp <- .c_split_ivs(data, opts); factors <- sp$factors; covs <- sp$covs
-  if (length(dv) != 1) rders_stop("UNKNOWN", "Tek bir bağımlı (sıralı) değişken seçin.")
-  if (!length(factors) && !length(covs)) rders_stop("UNKNOWN", "En az bir faktör ya da ortak değişken (kovaryat) seçin.")
-  if (dv %in% c(factors, covs) || any(factors %in% covs)) rders_stop("UNKNOWN", "Bir değişken yalnızca bir kutuda yer alabilir (bağımlı, faktör, kovaryat).")
+  if (length(dv) != 1) rders_stop("BAD_OPTION", "Tek bir bağımlı (sıralı) değişken seçin.")
+  if (!length(factors) && !length(covs)) rders_stop("BAD_OPTION", "En az bir faktör ya da ortak değişken (kovaryat) seçin.")
+  if (dv %in% c(factors, covs) || any(factors %in% covs)) rders_stop("BAD_OPTION", "Bir değişken yalnızca bir kutuda yer alabilir (bağımlı, faktör, kovaryat).")
   rders_check_vars(data, c(dv, factors, covs))
   link <- rders_b_enum(opts, "link", c("logit", "probit", "cloglog", "nloglog", "cauchit"))
   lk <- .or_link(link)

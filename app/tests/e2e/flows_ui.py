@@ -76,3 +76,49 @@ def f_ui_telefon_ayar_secicileri(pw):
     if not chip.is_visible(): pr.append('R durum çipi görünmüyor')
     s.errors and pr.append(str(s.errors)[:300]); s.close()
     return pr
+
+
+@flow
+def f_ui_xlsx_sayfa_secici(pw):
+    """Çok sayfalı Excel açılınca sayfa seçici çıkar; ikinci sayfa seçilince veri o sayfayla değişir."""
+    from pathlib import Path
+    s = Session(pw).goto(); pr = []
+    p = s.page
+    fx = Path(__file__).resolve().parent.parent / 'fixtures' / 'basic.xlsx'
+    p.set_input_files('#rders-file-input', str(fx)); time.sleep(2.0)
+    try:
+        d = p.get_by_role('dialog'); d.wait_for(timeout=6000)
+    except Exception:
+        s.close(); return ['çok sayfalı xlsx için sayfa seçici açılmadı']
+    if 'İkinci' not in d.inner_text(): pr.append('seçicide "İkinci" sayfası yok')
+    before = p.locator('[role=grid]').get_attribute('aria-colcount')
+    d.get_by_label('İkinci').check()
+    d.get_by_role('button', name='Bu sayfayı aç').click(); time.sleep(2.0)
+    if p.get_by_role('dialog').count(): pr.append('seçimden sonra diyalog kapanmadı')
+    if 'İkinci' not in (p.locator('.app-statusbar').inner_text() + p.locator('body').inner_text()): pr.append('yeni sayfa adı arayüzde görünmüyor')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_ui_diyalog_kapaninca_odak_geri_doner(pw):
+    """Analiz diyaloğu Esc ile kapanınca odak BODY'ye düşmez (menü ya da önceki öğeye döner)."""
+    s = Session(pw).goto().sample(); pr = []
+    p = s.page
+    s.open_analysis('descriptives')
+    p.keyboard.press('Escape'); time.sleep(0.5)
+    tag = p.evaluate("() => document.activeElement && document.activeElement.tagName")
+    if tag in (None, 'BODY'): pr.append('diyalog kapanınca odak BODY\'de kaldı')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr
+
+
+@flow
+def f_ui_veri_tablosu_tek_tab_duragi(pw):
+    """Veri tablosunun sütun başlıkları Tab sırasında ayrı durak olmaz (tablo tek durak)."""
+    s = Session(pw).goto().sample(); pr = []
+    p = s.page
+    n = p.evaluate("() => [...document.querySelectorAll('[role=grid] [role=columnheader]')].filter(e => e.tabIndex >= 0).length")
+    if n: pr.append(f'{n} sütun başlığı Tab durağı')
+    s.errors and pr.append(str(s.errors)[:300]); s.close()
+    return pr

@@ -9,6 +9,7 @@ export type DialogState =
   | { kind: 'chartbuilder' }
   | { kind: 'lessonlist' } | { kind: 'lessoneditor' } | { kind: 'lessonprint' }
   | { kind: 'compute' } | { kind: 'recode'; same: boolean } | { kind: 'filter' } | { kind: 'sort' } | { kind: 'random' }
+  | { kind: 'sheet'; file: File; sheets: string[]; current: string }
   | { kind: 'wizard' } | { kind: 'shortcuts' } | { kind: 'about' } | { kind: 'help'; id: string }
   | { kind: 'valuelabels'; col: number } | { kind: 'missing'; col: number }
   | { kind: 'weight' } | { kind: 'split' } | { kind: 'restructure' } | { kind: 'aggregate' } | { kind: 'transpose' } | { kind: 'duplicates' }

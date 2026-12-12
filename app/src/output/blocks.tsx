@@ -47,9 +47,9 @@ export function TableBlockView({ block, number, anchor, pTip = false, itemId, bl
   };
   const [newNote, setNewNote] = useState('');
   return (
-    <figure id={anchor} className={`output-block group relative m-0 rounded-md border border-transparent px-3 py-2 hover:border-line ${editing ? '!pt-11' : ''}`} data-table-edit={editing ? 'on' : undefined}
+    <figure id={anchor} className={`output-block group relative m-0 rounded-md border border-transparent px-3 py-2 hover:border-line `} data-table-edit={editing ? 'on' : undefined}
       onDoubleClick={canEdit && !editing ? () => setEditing(true) : undefined}>
-      <div className={`block-actions absolute right-2 top-2 flex gap-1 rounded-md bg-panel/90 transition-none focus-within:opacity-100 group-hover:opacity-100 ${editing ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`block-actions mb-1 flex flex-wrap justify-end gap-1 rounded-md transition-none focus-within:opacity-100 group-hover:opacity-100 ${editing ? 'opacity-100' : 'opacity-0'}`}>
         {canEdit && <Button aria-pressed={editing} onClick={() => { setEditing(!editing); setSel(null); }}>{editing ? 'Düzenlemeyi bitir' : 'Düzenle'}</Button>}
         {canEdit && <Button aria-pressed={pivoted} disabled={!pivotOk} title={pivotOk ? 'Satırları ve sütunları değiştir' : 'Yer değiştirme yalnızca basit (grupsuz) tablolarda kullanılabilir'} onClick={() => { put(editOps.pivot(edit)); setSel(null); }}>⇄ Yer değiştir</Button>}
         <Button onClick={() => void guard(() => copyTableToClipboard(model), 'Tablo panoya kopyalandı; Word\'e yapıştırabilirsiniz.')}><IconCopy />Word'e kopyala</Button>
@@ -102,7 +102,7 @@ export function PlotBlockView({ block, number, anchor }: { block: PlotBlock; num
   const guard = async (fn: () => Promise<unknown>, ok: string) => { try { if ((await fn()) !== false) toast(ok, 'ok', 2500); } catch (e) { toast(`İşlem başarısız: ${e instanceof Error ? e.message : String(e)}`, 'error'); } };
   return (
     <figure id={anchor} className="output-block group relative m-0 rounded-md border border-transparent px-3 py-2 hover:border-line">
-      <div className="block-actions absolute right-2 top-2 z-[1] flex gap-1 rounded-md bg-panel/90 opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+      <div className="block-actions mb-1 flex flex-wrap justify-end gap-1 rounded-md opacity-0 focus-within:opacity-100 group-hover:opacity-100">
         <Button onClick={() => void guard(async () => downloadBlob(new Blob([await plotToSvgString(block, number, style)], { type: 'image/svg+xml' }), `${name}.svg`), 'SVG indirildi.')}><IconDownload />SVG indir</Button>
         <Button onClick={() => void guard(async () => downloadBlob(await svgToPngBlob(await plotToSvgString(block, number, style), 2), `${name}.png`), 'PNG indirildi.')}><IconDownload />PNG indir</Button>
       </div>

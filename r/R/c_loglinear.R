@@ -67,7 +67,7 @@
 rders_loglinear <- function(data, opts = list()) {
   data <- rders_prepare_df(data)
   fv <- rders_b_vars(opts, "factors")
-  if (length(fv) < 2 || length(fv) > 4) rders_stop("UNKNOWN", "Loglineer model için 2 ile 4 arasında kategorik değişken seçin.")
+  if (length(fv) < 2 || length(fv) > 4) rders_stop("BAD_OPTION", "Loglineer model için 2 ile 4 arasında kategorik değişken seçin.")
   rders_check_vars(data, fv)
   method <- rders_b_enum(opts, "method", c("backward", "enter"))
   alpha <- rders_b_num(opts, "alpha", 0.05)
@@ -83,8 +83,8 @@ rders_loglinear <- function(data, opts = list()) {
   fl <- lapply(fv, function(v) { x <- d[[v]]; if (is.factor(x)) droplevels(factor(x, ordered = FALSE)) else factor(x) })
   names(fl) <- fv
   lv <- vapply(fl, nlevels, 1L)
-  if (any(lv < 2)) rders_stop("UNKNOWN", sprintf("'%s' değişkeninin yalnızca tek düzeyi var; en az 2 düzey gerekir.", fv[which(lv < 2)[1]]), message = "need >= 2 levels")
-  if (any(lv > 15)) rders_stop("UNKNOWN", sprintf("'%s' değişkeni %d düzeyli; loglineer analiz az düzeyli kategorik değişkenler içindir (en çok 15).", fv[which(lv > 15)[1]], max(lv)), message = "too many levels")
+  if (any(lv < 2)) rders_stop("NOT_TWO_LEVELS", sprintf("'%s' değişkeninin yalnızca tek düzeyi var; en az 2 düzey gerekir.", fv[which(lv < 2)[1]]), message = "need >= 2 levels")
+  if (any(lv > 15)) rders_stop("BAD_OPTION", sprintf("'%s' değişkeni %d düzeyli; loglineer analiz az düzeyli kategorik değişkenler içindir (en çok 15).", fv[which(lv > 15)[1]], max(lv)), message = "too many levels")
   tab <- table(fl)
   O <- as.vector(tab)
   if (n / length(O) < 1) warnings[[length(warnings) + 1]] <- rders_warning("SPARSE", sprintf("Ortalama hücre sıklığı %s (< 1): tablo seyrek; ki-kare yaklaşımı güvenilir olmayabilir.", rders_fmt(n / length(O), 2)))

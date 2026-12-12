@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { recommendationTitle, wizardStep, type WizardAnswers } from '../lib/wizard';
-import { catalog, closeDialog, openDialog, toast } from '../state/actions';
+import { catalog, closeDialog, openDialog, openSheet, toast } from '../state/actions';
 import { useStore } from '../state/store';
 
 export function WizardDialog() {
@@ -72,13 +72,33 @@ export function ShortcutsDialog() {
   );
 }
 
+export function SheetDialog() {
+  const d = useStore((s) => s.dialog);
+  const [pick, setPick] = useState(d && d.kind === 'sheet' ? d.current : '');
+  if (!d || d.kind !== 'sheet') return null;
+  const go = () => { const f = d.file; closeDialog(); if (pick !== d.current) void openSheet(f, pick); };
+  return (
+    <Modal open onClose={closeDialog} title="Excel sayfasını seçin" width={440}
+      description={`Çalışma kitabında ${d.sheets.length} sayfa var. Şu an "${d.current}" sayfası açık.`}
+      footer={<><Button onClick={closeDialog}>Kapat</Button><Button variant="primary" onClick={go} disabled={pick === d.current}>Bu sayfayı aç</Button></>}>
+      <div role="radiogroup" aria-label="Sayfalar" className="flex max-h-72 flex-col gap-1 overflow-auto">
+        {d.sheets.map((n) => (
+          <label key={n} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-base ${pick === n ? 'border-accent bg-accentsoft' : 'border-line'}`}>
+            <input type="radio" name="sheet" checked={pick === n} onChange={() => setPick(n)} /><span className="break-all">{n}</span>
+          </label>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
 export function AboutDialog() {
   return (
     <Modal open onClose={closeDialog} title="R-Ders hakkında" width={500} footer={<Button onClick={closeDialog}>Kapat</Button>}>
       <div className="flex flex-col gap-2 text-sm">
         <p><b>R-Ders</b>, istatistik dersleri için Türkçe, SPSS tarzı bir öğretim aracıdır. Menüden yaptığınız her seçim temiz bir R koduna çevrilir; sonuçlar APA tablosu olarak gelir.</p>
         <p>Verileriniz bilgisayarınızdan ayrılmaz: hesaplama R'ın tarayıcıdaki sürümüyle (WebR) sizin cihazınızda yapılır, hiçbir sunucuya veri gönderilmez.</p>
-        <p className="text-muted">Sürüm 1.0 · Analiz kataloğu {catalog.version}</p>
+        <p className="text-muted">Sürüm 1.8.1 · Analiz kataloğu {catalog.version}</p>
       </div>
     </Modal>
   );

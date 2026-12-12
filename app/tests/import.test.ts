@@ -142,4 +142,13 @@ describe('importFile (api)', () => {
     await expect(importFile(new File([new Uint8Array(10)], 'a.zsav'))).rejects.toThrow(/zsav/);
     await expect(importFile(new File([new Uint8Array(10)], 'a.rders'))).rejects.toThrow(/proje/i);
   });
+  it('yazıcı/okuyucu: ağırlık değişkeni gidiş-dönüşte korunur (ikinci sütun, metin sütunu arada)', () => {
+    const mk = (n: string, t: 'numeric' | 'string') => ({ name: n, type: t, measure: t === 'string' ? 'nominal' as const : 'scale' as const, label: '', valueLabels: [], missing: [], decimals: 2, width: 8, align: 'right' as const, role: 'input' as const, columns: 8 });
+    const ds = { name: 'w', variables: [mk('ad', 'string'), mk('x', 'numeric'), mk('agirlik', 'numeric')] as never, rows: [['a', 1, 2], ['b', 3, 1]], weightVar: 'agirlik' };
+    const back = importSavBytes(encodeSav(ds).bytes);
+    expect(back.dataset.weightVar).toBe('agirlik');
+    expect(back.warnings.join(' ')).toMatch(/ağırlık/);
+    const none = importSavBytes(encodeSav({ ...ds, weightVar: undefined }).bytes);
+    expect(none.dataset.weightVar).toBeUndefined();
+  });
 });

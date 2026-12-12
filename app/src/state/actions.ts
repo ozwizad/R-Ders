@@ -112,13 +112,30 @@ export async function openFile(file: File) {
       replaceDataset(p.dataset, { keepOutputs: true });
       toast(`"${file.name}" açıldı.`, 'ok');
     } else {
-      const { dataset, warnings } = await dataApi.importFile(file);
+      const res = await dataApi.importFile(file);
+      const { dataset } = res;
+      const multi = !!res.sheets && res.sheets.length > 1;
+      const warnings = multi ? res.warnings.filter((w) => !w.includes('çalışma kitabında')) : res.warnings;
       setState({ lesson: null, lessonItem: null, lessonDone: {} });
       replaceDataset({ ...dataset, sourceFile: file.name });
       toast(`"${file.name}" açıldı: ${dataset.rows.length} gözlem, ${dataset.variables.length} değişken.`, 'ok');
       warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
+      // Çok sayfalı Excel: ilk sayfa açıldı; hangi sayfanın kullanılacağını sor
+      if (multi && res.sheets) openDialog({ kind: 'sheet', file, sheets: res.sheets, current: res.sheet ?? res.sheets[0] });
     }
   } catch (e) { toast(`Dosya açılamadı: ${errMsg(e)}`, 'error', 8000); }
+  finally { setState({ loadingFile: false }); }
+}
+
+/** Çok sayfalı Excel dosyasında seçilen sayfayı açar (veri kümesinin yerine geçer). */
+export async function openSheet(file: File, sheet: string) {
+  setState({ loadingFile: true });
+  try {
+    const { dataset, warnings } = await dataApi.importFile(file, { sheet });
+    replaceDataset({ ...dataset, sourceFile: `${file.name} › ${sheet}` });
+    toast(`"${sheet}" sayfası açıldı: ${dataset.rows.length} gözlem, ${dataset.variables.length} değişken.`, 'ok');
+    warnings.filter((w) => !w.includes('çalışma kitabında')).slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
+  } catch (e) { toast(`Sayfa açılamadı: ${errMsg(e)}`, 'error', 8000); }
   finally { setState({ loadingFile: false }); }
 }
 
