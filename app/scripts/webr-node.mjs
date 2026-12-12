@@ -3,7 +3,7 @@
 // ayrıca Node yükleyicisi import(path.resolve(e)) kullanır; Windows'ta bu 'c:' şeması hatası verir.
 // Bu yüzden dist her zaman geçici bir klasöre kopyalanır ve bu iki dosyadaki yükleyici
 // pathToFileURL(...).href kullanacak şekilde düzeltilir (üretimde tarayıcı bu sorunları yaşamaz).
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -27,6 +27,8 @@ const LOADER_FIX = 'import((await import("url")).pathToFileURL((await import("pa
 export async function startWebR(root, webrDirOpt = null) {
   const srcDir = webrDirOpt ? resolve(webrDirOpt) : join(root, 'node_modules/webr/dist');
   const webrDir = mkdtempSync(join(tmpdir(), 'rders-webr-'));
+  // Geçici kopya (~50 MB) çıkışta silinir; fs.cpSync gibi çökme riskine karşı try/catch korunur.
+  process.on('exit', () => { try { rmSync(webrDir, { recursive: true, force: true }); } catch {} });
   copyDir(srcDir, webrDir);
   for (const f of ['webr-worker.js', 'webr.mjs']) { const p = join(webrDir, f); writeFileSync(p, readFileSync(p, 'utf8').split(LOADER).join(LOADER_FIX)); }
   const { WebR } = await import(pathToFileURL(join(webrDir, 'webr.mjs')).href);

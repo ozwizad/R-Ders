@@ -1,0 +1,10 @@
+{
+ "id": "T3",
+ "goal": "app/scripts/webr-node.mjs creates a temp dir (mkdtempSync) holding a ~50 MB copy of webr dist on every run and never deletes it. Add cleanup: register `process.on('exit', () => { try { rmSync(tmp, { recursive: true, force: true }); } catch {} })` right after the temp dir is created/filled (import rmSync from node:fs). IMPORTANT: on this Windows machine fs.cpSync is broken (kills node) — rmSync with recursive:true is believed OK but must not be run on anything other than the temp dir; if unsure keep the try/catch. Nothing else changes.",
+ "files": [
+  "app/scripts/webr-node.mjs"
+ ],
+ "context": [],
+ "verify": "cd app && node scripts/smoke-webr.mjs > ../.orchestra/logs/smoke.txt 2>&1; c=$?; tail -3 ../.orchestra/logs/smoke.txt; n=$(ls \"$TEMP\" | grep -c rders-webr); echo leftover=$n; [ $c -eq 0 ] && [ $n -eq 0 ]",
+ "rules": "Paths relative to repo root (R-Ders). Output only JSON."
+}

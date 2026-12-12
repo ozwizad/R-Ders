@@ -1,0 +1,10 @@
+{
+ "id": "T4",
+ "goal": "Document the Windows findings in docs/MASAUSTU.md by appending a new section '## Windows geliştirme ortamında doğrulama (2026-12-12)' (Turkish, concise, max 25 lines) with these facts: (1) On Windows, WebR 0.6.1 in Node fails in its script loader: webr-worker.js/webr.mjs call import(path.resolve(e)) which Node rejects for drive-letter paths ('Received protocol c:'). Workaround in app/scripts/webr-node.mjs: copy webr dist to a temp dir, rewrite that call to use pathToFileURL, use the temp dir as baseUrl; the temp dir is deleted on exit. Used by smoke-webr.mjs and run-lessons.mjs. This only affects the Node test scripts, not browser/Tauri. (2) fs.cpSync(recursive) crashes Node silently with exit code 127 on the dev machine (project path has non-ASCII chars); scripts use a hand-written copyDir. (3) Verified on Windows 10 / Node 24: tsc clean; vitest 359 passed + 26 skipped (the 26 need Rscript, which is not installed); smoke-webr 54/54; run-lessons over all 10 packs: 117 analysis steps, 0 errors. (4) NOT verified here: R test files in r/tests (need Rscript with jsonlite and reference packages), Playwright e2e (e2e script calls python3), Tauri .exe build, WebView2 COOP/COEP and blob download behaviour. Keep the existing file content unchanged; only append.",
+ "files": [
+  "docs/MASAUSTU.md"
+ ],
+ "context": [],
+ "verify": "grep -c 'webr-node.mjs' docs/MASAUSTU.md",
+ "rules": "Paths relative to repo root (R-Ders). Output only JSON. Use an edit whose 'old' is the last 2-3 lines of the file and whose 'new' is those lines plus the new section."
+}

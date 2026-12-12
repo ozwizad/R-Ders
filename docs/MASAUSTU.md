@@ -114,3 +114,10 @@ Cloudflare Pages dağıtımı iş akışında yorum satırı olarak durur (`CLOU
 - İmzalama yoktur; Windows SmartScreen ilk açılışta uyarı verebilir ("Yine de çalıştır").
 
 Not: ağ kilidi (`leak_nocsp.py`) yalnızca Chromium'da (web) sınandı; WebView2'de aynı sızıntı denemesinin elle tekrarlanması önerilir (e2e testi kilidin etkin olduğunu, R'ın kilitle birlikte çalıştığını dolaylı olarak gösterir: R hazır + analiz).
+
+## Windows geliştirme ortamında doğrulama (2026-12-12)
+
+- **WebR 0.6.1 Node'da yüklenemiyor:** `webr-worker.js`/`webr.mjs` betik yükleyicisi `import(path.resolve(e))` çağırıyor; Node sürücü harfli yolu reddediyor (`Received protocol c:`). Çözüm `app/scripts/webr-node.mjs` içinde: `webr` dist'i geçici dizine kopyalanır, bu çağrı `pathToFileURL` kullanacak şekilde yeniden yazılır ve geçici dizin `baseUrl` olarak verilir; dizin çıkışta silinir. `smoke-webr.mjs` ve `run-lessons.mjs` bunu kullanır. Yalnızca Node test betiklerini ilgilendirir; tarayıcı/Tauri etkilenmez.
+- **`fs.cpSync(recursive)` çökmesi:** Geliştirme makinesinde Node'u sessizce 127 kodlu çıkışla düşürüyor (proje yolunda ASCII dışı karakterler var). Betikler el yazımı `copyDir` kullanır.
+- **Doğrulanan (Windows 10 / Node 24):** `tsc` temiz; vitest 359 geçti + 26 atlandı (26'sı `Rscript` istiyor, kurulu değil); `smoke-webr` 54/54; `run-lessons` 10 paketin tamamında: 117 analiz adımı, 0 hata.
+- **Burada doğrulanmayan:** `r/tests` R test dosyaları (`Rscript` + jsonlite ve referans paketleri gerekir), Playwright e2e (`e2e` betiği `python3` çağırıyor), Bu makinede Tauri `.exe` derlemesi (CI'da yapılıyor), WebView2 COOP/COEP ve blob indirme davranışı.
