@@ -1,0 +1,15 @@
+{
+ "id": "T7",
+ "goal": "Add robustness tests for the importers (task G1 of docs/AJAN-GOREVLERI.md). In app/tests/import.test.ts and/or app/tests/fuzz.test.ts add vitest tests (follow the existing patterns in those files) that feed: (a) a truncated .xlsx (valid zip cut in half / only first N bytes), (b) a corrupt .xlsx (random bytes with PK header), (c) a workbook with an empty sheet, (d) a .sav with weight-slot boundary values (0, and a value greater than the number of variables) and (e) a truncated .sav. Expectation: the parser never crashes with a generic TypeError/RangeError; it either returns a valid result or throws the project's ImportError (find its exact name and export in the context files). Build the byte fixtures inside the tests (no new binary files). If a test reveals a real parser bug, do NOT edit production code: instead mark that single test with it.fails or it.skip and describe the bug in notes.",
+ "files": [
+  "app/tests/import.test.ts",
+  "app/tests/fuzz.test.ts"
+ ],
+ "context": [
+  "app/src/data/importCore.ts",
+  "app/src/data/sav.ts",
+  "app/src/data/xlsx.ts"
+ ],
+ "verify": "cd app && npx vitest run tests/import.test.ts tests/fuzz.test.ts 2>&1 | tail -15",
+ "rules": "Paths relative to repo root. Output only JSON. Only edit the two test files. Existing tests must keep passing. No new dependencies."
+}
