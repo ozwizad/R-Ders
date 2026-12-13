@@ -1,0 +1,12 @@
+{
+ "id": "T5",
+ "goal": "In app/package.json the script 'e2e' calls 'python3 tests/e2e/run_e2e.py', which does not exist on Windows (the command is 'python'). Make it cross-platform with a tiny Node launcher: create app/scripts/run-python.mjs that takes a script path argument, tries 'python3' then 'python' (child_process.spawnSync with stdio inherit; treat ENOENT or a Windows-store stub exit as 'not found' and try the next), exits with the child's exit code, and prints a clear Turkish error 'Python bulunamadi (python3 veya python gerekli)' with exit code 1 if neither works. Change the e2e script to 'npm run build && node scripts/run-python.mjs tests/e2e/run_e2e.py'. Change nothing else.",
+ "files": [
+  "app/package.json"
+ ],
+ "context": [],
+ "new_files_allowed": true,
+ "verify": "cd app && node scripts/run-python.mjs --version; echo rc=$?; grep -n 'run-python' package.json",
+ "rules": "Paths relative to repo root. Output only JSON. package.json is small: you may rewrite it whole via new_files with the same content except the one script line.",
+ "out_of_scope": "Do not touch tests/e2e, do not install anything."
+}

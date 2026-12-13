@@ -15,7 +15,7 @@
     "test": "vitest run",
     "pretest": "node scripts/sync-r.mjs",
     "smoke": "node scripts/smoke-webr.mjs",
-    "e2e": "npm run build && python3 tests/e2e/run_e2e.py"
+    "e2e": "npm run build && node scripts/run-python.mjs tests/e2e/run_e2e.py"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
