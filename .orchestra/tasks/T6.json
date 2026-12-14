@@ -1,0 +1,8 @@
+{
+ "id": "T6",
+ "goal": "Update the status banner (line 3, the '> **Durum ...' line) of CLAUDE.md: keep the existing sentence content but change it to say: Durum (2026-12-13): v1.6 — ROADMAP Faz A-D uygulandi, 54 analiz, 10 ders paketi, SPSS tarzi cikti gorunumu (cikti-gorunumu.md); Windows'ta Node test betikleri dogrulandi (docs/MASAUSTU.md 'Windows gelistirme ortaminda dogrulama'); r/tests ve .exe derlemesi bu ortamda dogrulanmadi. Use proper Turkish characters. Then append at the end of the file a section '## Orkestra notu (2026-12-13)' with 3 bullets: Evren kosucusu .orchestra/evren_task.py (gorev JSON'u .orchestra/tasks/); R tarafi degisiklikleri Rscript olmadan 'bitti' sayilmaz; Windows'ta fs.cpSync(recursive) kullanma, scripts/webr-node.mjs kullan. Change nothing else.",
+ "files": ["CLAUDE.md"],
+ "context": [],
+ "verify": "grep -c 'v1.6' CLAUDE.md; grep -c 'Orkestra notu' CLAUDE.md",
+ "rules": "Paths relative to repo root. Output only JSON. Use small edits (old = the exact line 3 and the exact last line of the file); the file may be CRLF."
+}

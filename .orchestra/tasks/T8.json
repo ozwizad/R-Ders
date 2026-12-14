@@ -1,0 +1,13 @@
+{
+ "id": "T8",
+ "goal": "Task G3 of docs/AJAN-GOREVLERI.md: audit the Turkish user-facing text in shared/katalog.json (menu labels, dialog labels, option labels, descriptions). Write docs/METIN-DENETIMI.md (Turkish) with a markdown table: line number in katalog.json | current text | proposed text | kind (yazim / noktalama / terim tutarsizligi). Only report clear problems: spelling errors, missing Turkish characters, inconsistent capitalisation or punctuation, the same statistical term written two different ways. Do NOT propose changes to statistical terminology that you cannot justify from the file itself (no recall-based SPSS term changes); put those as a separate short section 'Dogrulanmasi gereken terimler' without proposals. Max 60 rows. Do not modify katalog.json.",
+ "files": [
+  "docs/METIN-DENETIMI.md"
+ ],
+ "context": [
+  "shared/katalog.json"
+ ],
+ "new_files_allowed": true,
+ "verify": "test -s docs/METIN-DENETIMI.md && grep -c '|' docs/METIN-DENETIMI.md",
+ "rules": "Paths relative to repo root. Output only JSON. Create the file via new_files. Line numbers must refer to the given katalog.json lines."
+}
