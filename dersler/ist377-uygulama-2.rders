@@ -1,0 +1,2901 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST377 · Uygulama 2 — İki Örneklem Testleri",
+ "course": "İST377 Parametrik Olmayan İstatistiksel Yöntemler",
+ "author": "Ders materyalinden derlendi",
+ "description": "Bağımlı örneklemler (işaret, Wilcoxon, McNemar), bağımsız örneklemler (Mann-Whitney), yayılım testleri (Siegel-Tukey, Mood) ve iki örneklem Kolmogorov-Smirnov. 19 soru + 2 çözümlü SPSS örneği.",
+ "datasets": {
+  "u2_s1": {
+   "name": "Uygulama2_Soru1",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "X",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Y",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     82,
+     80
+    ],
+    [
+     81,
+     82
+    ],
+    [
+     80,
+     80
+    ],
+    [
+     68,
+     63
+    ],
+    [
+     70,
+     65
+    ],
+    [
+     71,
+     66
+    ],
+    [
+     68,
+     62
+    ],
+    [
+     67,
+     60
+    ],
+    [
+     66,
+     59
+    ],
+    [
+     61,
+     59
+    ]
+   ]
+  },
+  "u2_s2": {
+   "name": "Uygulama2_Soru2",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "X",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Y",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     14,
+     18
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     10,
+     16
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     5,
+     12
+    ]
+   ]
+  },
+  "u2_s3": {
+   "name": "Uygulama2_Soru3",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "X",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Y",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     30,
+     28
+    ],
+    [
+     30,
+     26
+    ],
+    [
+     26,
+     26
+    ],
+    [
+     26,
+     25
+    ],
+    [
+     25,
+     22
+    ],
+    [
+     24,
+     21
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     19,
+     12
+    ]
+   ]
+  },
+  "u2_s4": {
+   "name": "Uygulama2_Soru4",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "Tedaviden önce",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Tedaviden sonra",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     100,
+     85
+    ],
+    [
+     90,
+     85
+    ],
+    [
+     120,
+     95
+    ],
+    [
+     180,
+     90
+    ],
+    [
+     210,
+     90
+    ],
+    [
+     90,
+     100
+    ],
+    [
+     110,
+     100
+    ],
+    [
+     120,
+     95
+    ],
+    [
+     140,
+     100
+    ],
+    [
+     250,
+     90
+    ],
+    [
+     120,
+     100
+    ],
+    [
+     70,
+     105
+    ],
+    [
+     130,
+     105
+    ],
+    [
+     150,
+     85
+    ],
+    [
+     220,
+     80
+    ],
+    [
+     80,
+     105
+    ],
+    [
+     90,
+     100
+    ],
+    [
+     120,
+     125
+    ],
+    [
+     230,
+     110
+    ],
+    [
+     250,
+     105
+    ],
+    [
+     150,
+     110
+    ],
+    [
+     100,
+     100
+    ],
+    [
+     80,
+     115
+    ],
+    [
+     90,
+     95
+    ],
+    [
+     130,
+     100
+    ],
+    [
+     100,
+     105
+    ]
+   ]
+  },
+  "u2_s5": {
+   "name": "Uygulama2_Soru5",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "X",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Y",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     84,
+     75
+    ],
+    [
+     83,
+     84
+    ],
+    [
+     80,
+     75
+    ],
+    [
+     75,
+     75
+    ],
+    [
+     70,
+     62
+    ],
+    [
+     72,
+     60
+    ],
+    [
+     70,
+     61
+    ],
+    [
+     64,
+     60
+    ]
+   ]
+  },
+  "u2_s6": {
+   "name": "Uygulama2_Soru6",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "X",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Y",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     31,
+     36
+    ],
+    [
+     34,
+     32
+    ],
+    [
+     26,
+     30
+    ],
+    [
+     21,
+     26
+    ],
+    [
+     18,
+     28
+    ],
+    [
+     17,
+     27
+    ],
+    [
+     19,
+     23
+    ],
+    [
+     15,
+     20
+    ]
+   ]
+  },
+  "u2_s7": {
+   "name": "Uygulama2_Soru7",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "X",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "Y",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     14,
+     15
+    ],
+    [
+     24,
+     21
+    ],
+    [
+     32,
+     30
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     24,
+     28
+    ],
+    [
+     30,
+     37
+    ],
+    [
+     34,
+     40
+    ],
+    [
+     35,
+     42
+    ],
+    [
+     38,
+     39
+    ]
+   ]
+  },
+  "u2_s8": {
+   "name": "Uygulama2_Soru8",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "2. tür",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "y",
+     "type": "numeric",
+     "label": "3. tür",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     73,
+     72
+    ],
+    [
+     73,
+     79
+    ],
+    [
+     74,
+     79
+    ],
+    [
+     66,
+     77
+    ],
+    [
+     71,
+     83
+    ],
+    [
+     73,
+     78
+    ],
+    [
+     68,
+     70
+    ],
+    [
+     72,
+     78
+    ],
+    [
+     73,
+     78
+    ],
+    [
+     72,
+     77
+    ]
+   ]
+  },
+  "u2_s9": {
+   "name": "Uygulama2_Soru9",
+   "variables": [
+    {
+     "name": "tirmanis1",
+     "type": "numeric",
+     "label": "1. tırmanış",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "Başarılı"
+      },
+      {
+       "value": 2,
+       "label": "Başarısız"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "tirmanis2",
+     "type": "numeric",
+     "label": "2. tırmanış",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "Başarılı"
+      },
+      {
+       "value": 2,
+       "label": "Başarısız"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "frekans",
+     "type": "numeric",
+     "label": "Kişi sayısı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     78
+    ],
+    [
+     2,
+     1,
+     14
+    ],
+    [
+     1,
+     2,
+     9
+    ],
+    [
+     2,
+     2,
+     12
+    ]
+   ],
+   "weightVar": "frekans"
+  },
+  "u2_s10": {
+   "name": "Uygulama2_Soru10",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     30,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     40,
+     1
+    ],
+    [
+     60,
+     1
+    ],
+    [
+     41,
+     1
+    ],
+    [
+     50,
+     1
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     47,
+     1
+    ],
+    [
+     56,
+     1
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     51,
+     1
+    ],
+    [
+     37,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     59,
+     2
+    ],
+    [
+     38,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     68,
+     2
+    ]
+   ]
+  },
+  "u2_s11": {
+   "name": "Uygulama2_Soru11",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     36,
+     1
+    ],
+    [
+     48,
+     1
+    ],
+    [
+     61,
+     1
+    ],
+    [
+     70,
+     1
+    ],
+    [
+     81,
+     1
+    ],
+    [
+     67,
+     1
+    ],
+    [
+     78,
+     1
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     70,
+     1
+    ],
+    [
+     14,
+     1
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     36,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     10,
+     2
+    ]
+   ]
+  },
+  "u2_s12": {
+   "name": "Uygulama2_Soru12",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     42,
+     1
+    ],
+    [
+     60,
+     1
+    ],
+    [
+     71,
+     1
+    ],
+    [
+     80,
+     1
+    ],
+    [
+     74,
+     1
+    ],
+    [
+     30,
+     1
+    ],
+    [
+     18,
+     1
+    ],
+    [
+     61,
+     1
+    ],
+    [
+     29,
+     1
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     67,
+     2
+    ],
+    [
+     37,
+     2
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     38,
+     2
+    ]
+   ]
+  },
+  "u2_s13": {
+   "name": "Uygulama2_Soru13",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     33,
+     1
+    ],
+    [
+     26,
+     1
+    ],
+    [
+     28,
+     1
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     30,
+     1
+    ],
+    [
+     28,
+     1
+    ],
+    [
+     35,
+     1
+    ],
+    [
+     26,
+     1
+    ],
+    [
+     36,
+     1
+    ],
+    [
+     39,
+     1
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     38,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     23,
+     2
+    ]
+   ]
+  },
+  "u2_s14": {
+   "name": "Uygulama2_Soru14",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "X"
+      },
+      {
+       "value": 2,
+       "label": "Y"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     7.6,
+     1
+    ],
+    [
+     11.2,
+     1
+    ],
+    [
+     10.1,
+     1
+    ],
+    [
+     19.1,
+     1
+    ],
+    [
+     20.2,
+     1
+    ],
+    [
+     19.6,
+     1
+    ],
+    [
+     9.3,
+     2
+    ],
+    [
+     12.6,
+     2
+    ],
+    [
+     14.1,
+     2
+    ],
+    [
+     15.2,
+     2
+    ],
+    [
+     19.2,
+     2
+    ],
+    [
+     14.4,
+     2
+    ]
+   ]
+  },
+  "u2_s15": {
+   "name": "Uygulama2_Soru15",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "X"
+      },
+      {
+       "value": 2,
+       "label": "Y"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     36,
+     1
+    ],
+    [
+     38,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     44,
+     1
+    ],
+    [
+     46,
+     1
+    ],
+    [
+     39,
+     1
+    ],
+    [
+     33,
+     1
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     50,
+     2
+    ],
+    [
+     51,
+     2
+    ],
+    [
+     43,
+     2
+    ]
+   ]
+  },
+  "u2_s18": {
+   "name": "Uygulama2_Soru18",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "X"
+      },
+      {
+       "value": 2,
+       "label": "Y"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     60,
+     1
+    ],
+    [
+     40,
+     1
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     50,
+     1
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     62,
+     2
+    ],
+    [
+     90,
+     2
+    ]
+   ]
+  },
+  "u2_s19": {
+   "name": "Uygulama2_Soru19",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "X"
+      },
+      {
+       "value": 2,
+       "label": "Y"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     150,
+     1
+    ],
+    [
+     305,
+     1
+    ],
+    [
+     520,
+     1
+    ],
+    [
+     810,
+     1
+    ],
+    [
+     120,
+     1
+    ],
+    [
+     155,
+     1
+    ],
+    [
+     140,
+     1
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     160,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     230,
+     2
+    ],
+    [
+     300,
+     2
+    ],
+    [
+     310,
+     2
+    ],
+    [
+     245,
+     2
+    ],
+    [
+     220,
+     2
+    ]
+   ]
+  },
+  "u2_s20": {
+   "name": "Uygulama2_Soru20",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "X"
+      },
+      {
+       "value": 2,
+       "label": "Y"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     40,
+     1
+    ],
+    [
+     30,
+     1
+    ],
+    [
+     22,
+     1
+    ],
+    [
+     36,
+     1
+    ],
+    [
+     27,
+     1
+    ],
+    [
+     37,
+     1
+    ],
+    [
+     34,
+     2
+    ],
+    [
+     60,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     33,
+     2
+    ]
+   ]
+  },
+  "u2_s22": {
+   "name": "Uygulama2_Soru22",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Değer",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "X"
+      },
+      {
+       "value": 2,
+       "label": "Y"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     4.6,
+     1
+    ],
+    [
+     4.9,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5.7,
+     1
+    ],
+    [
+     6.3,
+     1
+    ],
+    [
+     6.9,
+     1
+    ],
+    [
+     7.4,
+     1
+    ],
+    [
+     7.9,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     6.8,
+     2
+    ],
+    [
+     8.1,
+     2
+    ],
+    [
+     8.4,
+     2
+    ],
+    [
+     8.6,
+     2
+    ],
+    [
+     8.9,
+     2
+    ],
+    [
+     9.8,
+     2
+    ],
+    [
+     11.5,
+     2
+    ]
+   ]
+  },
+  "u2_ornek1": {
+   "name": "SPSS_Ornek_Bagimli",
+   "variables": [
+    {
+     "name": "once",
+     "type": "numeric",
+     "label": "Önce",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "sonra",
+     "type": "numeric",
+     "label": "Sonra",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "fark",
+     "type": "numeric",
+     "label": "Fark (önce − sonra)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     82,
+     65,
+     17
+    ],
+    [
+     81,
+     50,
+     31
+    ],
+    [
+     80,
+     62,
+     18
+    ],
+    [
+     68,
+     50,
+     18
+    ],
+    [
+     70,
+     65,
+     5
+    ],
+    [
+     71,
+     66,
+     5
+    ],
+    [
+     68,
+     62,
+     6
+    ],
+    [
+     67,
+     60,
+     7
+    ],
+    [
+     66,
+     59,
+     7
+    ],
+    [
+     61,
+     50,
+     11
+    ]
+   ]
+  },
+  "u2_ornek2": {
+   "name": "SPSS_Ornek_MannWhitney",
+   "variables": [
+    {
+     "name": "deger",
+     "type": "numeric",
+     "label": "Puan",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "grup",
+     "type": "numeric",
+     "label": "Grup",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "1. yöntem"
+      },
+      {
+       "value": 2,
+       "label": "2. yöntem"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     20,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     18,
+     1
+    ],
+    [
+     25,
+     1
+    ],
+    [
+     32,
+     1
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     36,
+     2
+    ],
+    [
+     40,
+     2
+    ],
+    [
+     42,
+     2
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u2_ornek1",
+   "kind": "ornek",
+   "title": "Örnek 1 · Zayıflama rejimi (bağımlı, SPSS notu)",
+   "text": "Rasgele seçilen 10 kadının ağırlıkları (X) ölçülmüş, daha sonra bu 10 kadına bir zayıflama rejimi 4 ay boyunca uygulanmıştır. Zayıflama rejiminden sonra ölçülen ağırlıklarla (Y) birlikte veri kümesi aşağıda verilmiştir. %95 güven düzeyinde rejimin etkili olup olmadığını Wilcoxon işaretli sıra sayıları testi ile test ediniz.\n\nÖnce: 82 81 80 68 70 71 68 67 66 61\nSonra: 65 50 62 50 65 66 62 60 59 50",
+   "steps": [
+    {
+     "text": "Adım 1 — Fark değişkeni: Dönüştür → Değişken Hesapla ile fark = once − sonra (pakette hazır geldi: \"fark\")."
+    },
+    {
+     "text": "Adım 2 — Farkların normalliği: Analiz → Betimsel İstatistikler → Keşfet, \"fark\" Bağımlı listesine.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "fark"
+       ],
+       "normality": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Adım 3 — Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem: çift (önce, sonra), Wilcoxon + İşaret testi. (SPSS: Analyze → Nonparametric Tests → Legacy Dialogs → 2 Related Samples.)",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "once",
+        "sonra"
+       ],
+       "tests": [
+        "wilcoxon",
+        "sign"
+       ],
+       "alternative": "two"
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "Öncesi ve sonrası arasında fark yoktur.",
+    "h1": "Fark vardır."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_ornek1",
+   "expected": [
+    {
+     "label": "Shapiro-Wilk (fark) p",
+     "value": "0.041"
+    },
+    {
+     "label": "Wilcoxon p",
+     "value": "0.005"
+    },
+    {
+     "label": "İşaret testi p",
+     "value": "0.002"
+    }
+   ],
+   "answer": "Farklar normal dağılmıyor (S-W p = 0.041). Wilcoxon p = 0.005 ve işaret testi p = 0.002 < 0.05 → H0 reddedilir; öncesi ve sonrası arasında fark vardır, rejim etkilidir."
+  },
+  {
+   "id": "u2_s1",
+   "kind": "soru",
+   "title": "Soru 1 · İşaret testi (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"X\" (1. ölçüm) ve \"Y\" (2. ölçüm). İki ölçüm arasındaki farkı i̇şaret testi ile, alternatif hipotez 1. > 2. olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"X\", sonra \"Y\"i taşıyın; test = İşaret testi, alternatif = 1. > 2.; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "alternative": "greater",
+       "exact": false,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "θd = 0",
+    "h1": "θd > 0 (1. ölçüm 2.'den büyük)"
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s1",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "veri=read.table(file.choose(),header=T,sep=\";\")\nhead(veri,5)\n\nclass(veri)\n\nshapiro.test(veri)\n\nx=veri[,1] \nclass(x)\n\ny=veri[,2]\nclass(y)\n\nshapiro.test(x)\nshapiro.test(y)\n\nlibrary(DescTools)\nSignTest(x,y,alternative=\"greater\",conf.level=0.95,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s2",
+   "kind": "soru",
+   "title": "Soru 2 · İşaret testi (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"X\" (1. ölçüm) ve \"Y\" (2. ölçüm). İki ölçüm arasındaki farkı i̇şaret testi ile, alternatif hipotez 1. < 2. olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"X\", sonra \"Y\"i taşıyın; test = İşaret testi, alternatif = 1. < 2.; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "alternative": "less",
+       "exact": false,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "θd = 0",
+    "h1": "θd < 0 (1. ölçüm 2.'den küçük)"
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s2",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru2=read.table(file.choose(),header=T,sep=\",\")\nhead(soru2,4)\n\nx=soru2$X \ny=soru2$Y\n\nSignTest(x,y,alternative=\"less\",conf.level=0.95,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s3",
+   "kind": "soru",
+   "title": "Soru 3 · İşaret testi (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"X\" (1. ölçüm) ve \"Y\" (2. ölçüm). İki ölçüm arasındaki farkı i̇şaret testi ile, alternatif hipotez iki yönlü olacak şekilde %90 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"X\", sonra \"Y\"i taşıyın; test = İşaret testi, alternatif = iki yönlü; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "alternative": "two",
+       "exact": false,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "İki ölçüm arasında fark yoktur (θd = 0).",
+    "h1": "Fark vardır (θd ≠ 0)."
+   },
+   "alpha": 0.1,
+   "dataset": "u2_s3",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru3=read.table(file.choose(),header=T,sep=\",\")\nhead(soru3,5)\n\nx=soru3$X\ny=soru3$Y\n\nSignTest(x,y,alternative=\"two.sided\",conf.level=0.90,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s4",
+   "kind": "soru",
+   "title": "Soru 4 · İşaret testi (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"Tedaviden önce\" (1. ölçüm) ve \"Tedaviden sonra\" (2. ölçüm). İki ölçüm arasındaki farkı i̇şaret testi ile, alternatif hipotez iki yönlü olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"Tedaviden önce\", sonra \"Tedaviden sonra\"i taşıyın; test = İşaret testi, alternatif = iki yönlü; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "alternative": "two",
+       "exact": false,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "İki ölçüm arasında fark yoktur (θd = 0).",
+    "h1": "Fark vardır (θd ≠ 0)."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s4",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru4=read.table(file.choose(),header=T,sep=\",\")\nhead(soru4,5)\n\n\nSignTest(soru4$Tedaviden.Önce,soru4$Tedaviden.Sonra,alternative=\"two.sided\",conf.level=0.95,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s5",
+   "kind": "soru",
+   "title": "Soru 5 · Wilcoxon işaretli sıralar (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"X\" (1. ölçüm) ve \"Y\" (2. ölçüm). İki ölçüm arasındaki farkı wilcoxon işaretli sıralar ile, alternatif hipotez 1. > 2. olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"X\", sonra \"Y\"i taşıyın; test = Wilcoxon işaretli sıralar, alternatif = 1. > 2.; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "alternative": "greater",
+       "exact": true,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "θd = 0",
+    "h1": "θd > 0 (1. ölçüm 2.'den büyük)"
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s5",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru5=read.table(file.choose(),header=T,sep=\",\")\nhead(soru5,3)\n\nx=soru5$X\ny=soru5$Y\n\nlibrary(stats)\nwilcox.test(x,y,alternative=\"greater\",conf.level=0.95,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s6",
+   "kind": "soru",
+   "title": "Soru 6 · Wilcoxon işaretli sıralar (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"X\" (1. ölçüm) ve \"Y\" (2. ölçüm). İki ölçüm arasındaki farkı wilcoxon işaretli sıralar ile, alternatif hipotez 1. < 2. olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"X\", sonra \"Y\"i taşıyın; test = Wilcoxon işaretli sıralar, alternatif = 1. < 2.; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "alternative": "less",
+       "exact": true,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "θd = 0",
+    "h1": "θd < 0 (1. ölçüm 2.'den küçük)"
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s6",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru6=read.table(file.choose(),header=T,sep=\",\")\nhead(soru6,5)\n\nwilcox.test(soru6$X,soru6$Y,alternative=\"less\",conf.level=0.95,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s7",
+   "kind": "soru",
+   "title": "Soru 7 · Wilcoxon işaretli sıralar (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"X\" (1. ölçüm) ve \"Y\" (2. ölçüm). İki ölçüm arasındaki farkı wilcoxon işaretli sıralar ile, alternatif hipotez iki yönlü olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"X\", sonra \"Y\"i taşıyın; test = Wilcoxon işaretli sıralar, alternatif = iki yönlü; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "alternative": "two",
+       "exact": true,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "İki ölçüm arasında fark yoktur (θd = 0).",
+    "h1": "Fark vardır (θd ≠ 0)."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s7",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru7=read.table(file.choose(),header=T,sep=\",\")\nhead(soru7,5)\n\nwilcox.test(soru7$X,soru7$Y,alternative=\"two.sided\",conf.level=0.95,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s8",
+   "kind": "soru",
+   "title": "Soru 8 · Wilcoxon işaretli sıralar (bağımlı)",
+   "text": "Aynı birimler üzerinde iki ölçüm: \"2. tür\" (1. ölçüm) ve \"3. tür\" (2. ölçüm). İki ölçüm arasındaki farkı wilcoxon işaretli sıralar ile, alternatif hipotez 1. > 2. olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift olarak önce \"2. tür\", sonra \"3. tür\"i taşıyın; test = Wilcoxon işaretli sıralar, alternatif = 1. > 2.; \"R çıktısını da göster\" açık (hocanın R kodundaki sonuç ayrı tabloda).",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "x",
+        "y"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "alternative": "greater",
+       "exact": true,
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Farklar 1. ölçüm − 2. ölçüm olarak hesaplanır; sıfır farklar teste girmez."
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "θd = 0",
+    "h1": "θd > 0 (1. ölçüm 2.'den büyük)"
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s8",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru8=read.table(file.choose(),header=T,sep=\",\")\nhead(soru8,5)\n\nwilcox.test(soru8$X2.tur,soru8$X3.tur,alternative=\"greater\",conf.level=0.95,paired=TRUE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s9",
+   "kind": "soru",
+   "title": "Soru 9 · McNemar testi",
+   "text": "Aynı kişilerin iki tırmanış denemesindeki başarı durumu aşağıdaki 2×2 tabloda verilmiştir. İki deneme arasında başarı oranının değişip değişmediğini McNemar testi ile %5 yanılma düzeyinde test ediniz.\n\n                     2. tırmanış\n1. tırmanış      Başarılı  Başarısız\n  Başarılı            78         9\n  Başarısız          14        12",
+   "steps": [
+    {
+     "text": "Tablo 4 satır olarak girildi (her hücre bir satır + \"frekans\"). Veri → Olguları Ağırlıklandır ile \"frekans\" ağırlık yapıldı (pakette hazır), toplam N = 113. Kendi tablonuzu girmek için: Veri → Tablodan Veri Gir."
+    },
+    {
+     "text": "Önce tabloyu görün: Analiz → Betimsel İstatistikler → Çapraz Tablolar (satır: 1. tırmanış, sütun: 2. tırmanış).",
+     "action": {
+      "analysis": "crosstabs",
+      "opts": {
+       "row": [
+        "tirmanis1"
+       ],
+       "col": [
+        "tirmanis2"
+       ]
+      },
+      "label": "Tabloyu göster"
+     }
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki İlişkili Örneklem. Çift: 1. tırmanış, 2. tırmanış; test = McNemar.",
+     "action": {
+      "analysis": "np_two_related",
+      "opts": {
+       "pairs": [
+        "tirmanis1",
+        "tirmanis2"
+       ],
+       "tests": [
+        "mcnemar"
+       ],
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Bağımlı İki Örneklem (İşaret / Wilcoxon / McNemar)",
+   "hypotheses": {
+    "h0": "İki denemede başarı oranı aynıdır.",
+    "h1": "Farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s9",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "veri=matrix(c(78,14,9,12),nrow=2,dimnames=list(\"Tirmanis1\"=c(\"Basarili\",\"Basarisiz\"),\"Tirmanis\"=c(\"Basarili\",\"Basarisiz\")))\nprint(veri)\n\nlibrary(stats)\nmcnemar.test(veri,correct=FALSE)\n\n###Ki-kare tablosu pdegeri bulma verile test istatistigi ve serbestlik derecesi için\npchisq(1.087, df=1, lower.tail=FALSE)\npchisq(2.706, df=1, lower.tail=FALSE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir.",
+    "Hocanın kodu süreklilik düzeltmesiz χ² = (14 − 9)² / (14 + 9) = 1.087 kullanır (p = 0.297). SPSS McNemar'da küçük uyumsuz hücre sayısında kesin binom p değeri verir; iki sonucu karşılaştırın."
+   ],
+   "expected": [
+    {
+     "label": "Hocanın kodu χ² (düzeltmesiz)",
+     "value": "1.087"
+    },
+    {
+     "label": "p",
+     "value": "0.297"
+    }
+   ]
+  },
+  {
+   "id": "u2_ornek2",
+   "kind": "ornek",
+   "title": "Örnek 2 · Yabancı dil yöntemleri (Mann-Whitney, SPSS notu)",
+   "text": "Rasgele seçilen 11 öğrenciden 5 tanesine birinci yöntem ile, 6 tanesine ikinci yöntem ile yabancı dil eğitimi verilmiştir. Bu öğrencilerin genel bir testten aldıkları puanlar aşağıdadır. Birinci ve ikinci yöntem arasında başarı bakımından fark olup olmadığını Mann-Whitney testi ile %95 güven düzeyinde test ediniz.\n\nAi: 20 10 18 25 32\nBi: 90 28 29 36 40 42",
+   "steps": [
+    {
+     "text": "Adım 1 — Her grubun normalliği: Analiz → Betimsel İstatistikler → Keşfet, Bağımlı = deger, Faktör = grup.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "factor": [
+        "grup"
+       ],
+       "normality": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Adım 2 — Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem: deger / grup (1. yöntem, 2. yöntem), Mann-Whitney U, kesin p açık. (SPSS: Legacy Dialogs → 2 Independent Samples → Exact.)",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "1. yöntem, 2. yöntem",
+       "tests": [
+        "mw"
+       ],
+       "alternative": "two",
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Bağımsız İki Örneklem (Mann-Whitney)",
+   "hypotheses": {
+    "h0": "İki yöntem arasında başarı bakımından fark yoktur.",
+    "h1": "Fark vardır."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_ornek2",
+   "expected": [
+    {
+     "label": "Shapiro-Wilk 1. yöntem p",
+     "value": "0.988"
+    },
+    {
+     "label": "Shapiro-Wilk 2. yöntem p",
+     "value": "0.009"
+    },
+    {
+     "label": "Sıra ortalamaları",
+     "value": "3.40 / 8.17"
+    },
+    {
+     "label": "Asimptotik p",
+     "value": "0.018"
+    },
+    {
+     "label": "Kesin p",
+     "value": "0.017"
+    }
+   ],
+   "answer": "n = 11 < 25 olduğu için kesin p yorumlanır: p = 0.017 < 0.05 → H0 reddedilir. Sıra ortalamaları (8.17 > 3.40) ikinci yöntemin daha başarılı olduğunu gösterir."
+  },
+  {
+   "id": "u2_s10",
+   "kind": "soru",
+   "title": "Soru 10 · Mann-Whitney U (sol kuyruk)",
+   "text": "İki bağımsız örneklem: \"A\" ve \"B\". Mann-Whitney U testi ile, alternatif hipotez A < B olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = A, B (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Mann-Whitney U, alternatif = 1. < 2..",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "A, B",
+       "tests": [
+        "mw"
+       ],
+       "alternative": "less",
+       "rstyle": true,
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Bağımsız İki Örneklem (Mann-Whitney)",
+   "hypotheses": {
+    "h0": "İki grubun konumları aynıdır.",
+    "h1": "1. grubun değerleri daha küçüktür."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s10",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru10=read.table(file.choose(),header=T,sep=\",\")\nhead(soru10,6)\n\nwilcox.test(soru10$A,soru10$B,alternative=\"less\",conf.level=0.95,paired=FALSE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s11",
+   "kind": "soru",
+   "title": "Soru 11 · Mann-Whitney U (sağ kuyruk)",
+   "text": "İki bağımsız örneklem: \"A\" ve \"B\". Mann-Whitney U testi ile, alternatif hipotez A > B olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = A, B (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Mann-Whitney U, alternatif = 1. > 2..",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "A, B",
+       "tests": [
+        "mw"
+       ],
+       "alternative": "greater",
+       "rstyle": true,
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Bağımsız İki Örneklem (Mann-Whitney)",
+   "hypotheses": {
+    "h0": "İki grubun konumları aynıdır.",
+    "h1": "1. grubun değerleri daha büyüktür."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s11",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru11=read.table(file.choose(),header=T,sep=\",\")\nhead(soru11,5)\n\nwilcox.test(soru11$A,soru11$B,alternative=\"greater\",conf.level=0.95,paired=FALSE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s12",
+   "kind": "soru",
+   "title": "Soru 12 · Mann-Whitney U (iki yönlü)",
+   "text": "İki bağımsız örneklem: \"A\" ve \"B\". Mann-Whitney U testi ile, alternatif hipotez iki yönlü olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = A, B (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Mann-Whitney U, alternatif = iki yönlü.",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "A, B",
+       "tests": [
+        "mw"
+       ],
+       "alternative": "two",
+       "rstyle": true,
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Bağımsız İki Örneklem (Mann-Whitney)",
+   "hypotheses": {
+    "h0": "İki grubun konumları aynıdır.",
+    "h1": "Konumları farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s12",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru12=read.table(file.choose(),header=T,sep=\",\")\nhead(soru12,6)\n\nwilcox.test(soru12$A,soru12$B,alternative=\"two.sided\",conf.level=0.95,paired=FALSE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s13",
+   "kind": "soru",
+   "title": "Soru 13 · Mann-Whitney U (iki yönlü)",
+   "text": "İki bağımsız örneklem: \"A\" ve \"B\". Mann-Whitney U testi ile, alternatif hipotez iki yönlü olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = A, B (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Mann-Whitney U, alternatif = iki yönlü.",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "A, B",
+       "tests": [
+        "mw"
+       ],
+       "alternative": "two",
+       "rstyle": true,
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Bağımsız İki Örneklem (Mann-Whitney)",
+   "hypotheses": {
+    "h0": "İki grubun konumları aynıdır.",
+    "h1": "Konumları farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s13",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru13=read.table(file.choose(),header=T,sep=\",\")\nhead(soru13,5)\n\nwilcox.test(soru13$A,soru13$B,alternative=\"two.sided\",conf.level=0.95,paired=FALSE)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s14",
+   "kind": "soru",
+   "title": "Soru 14 · Siegel-Tukey",
+   "text": "İki bağımsız örneklem: \"X\" ve \"Y\". Siegel-Tukey testi ile, alternatif hipotez X > Y olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = X, Y (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Siegel-Tukey, alternatif = 1. > 2..",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "X, Y",
+       "tests": [
+        "siegel"
+       ],
+       "alternative": "greater",
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Yayılım (Siegel-Tukey / Mood)",
+   "hypotheses": {
+    "h0": "İki grubun yayılımları aynıdır.",
+    "h1": "X grubunun yayılımı daha büyüktür."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s14",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru14=read.table(file.choose(),header=T,sep=\",\")\nhead(soru14,3)\n\nlibrary(DescTools)\nSiegelTukeyTest(soru14$X,soru14$Y,alternative=\"greater\",conf.level=0.95)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s15",
+   "kind": "soru",
+   "title": "Soru 15 · Siegel-Tukey (Y grubu önce)",
+   "text": "İki bağımsız örneklem: \"X\" ve \"Y\". Siegel-Tukey testi ile, alternatif hipotez Y > X olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = Y, X (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Siegel-Tukey, alternatif = 1. > 2..",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "Y, X",
+       "tests": [
+        "siegel"
+       ],
+       "alternative": "greater",
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Yayılım (Siegel-Tukey / Mood)",
+   "hypotheses": {
+    "h0": "İki grubun yayılımları aynıdır.",
+    "h1": "Y grubunun yayılımı daha büyüktür."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s15",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru15=read.table(file.choose(),header=T,sep=\",\")\nhead(soru15,3)\n\n###R'da her iki grup için sira sayisi en küçük olan grup sonucunu veriyor !!!\nSiegelTukeyTest(soru15$Y,soru15$X,alternative=\"greater\",conf.level=0.95) \n\nSiegelTukeyTest(soru15$X,soru15$Y,alternative=\"two.sided\",conf.level=0.95)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir.",
+    "Hocanın notu: \"R'da her iki grup için sıra sayısı en küçük olan grup sonucunu veriyor\" — bu yüzden kodda Y önce yazılmış. R-Ders'te aynı etki için Gruplar kutusuna önce Y yazıldı (\"Y, X\"). Soru 16 aynı veride iki yönlü testtir: alternatifi \"iki yönlü\" yapıp tekrar çalıştırın."
+   ]
+  },
+  {
+   "id": "u2_s18",
+   "kind": "soru",
+   "title": "Soru 18 · Mood (sol kuyruk)",
+   "text": "İki bağımsız örneklem: \"X\" ve \"Y\". Mood testi ile, alternatif hipotez X < Y olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = X, Y (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Mood, alternatif = 1. < 2..",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "X, Y",
+       "tests": [
+        "mood"
+       ],
+       "alternative": "less",
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Yayılım (Siegel-Tukey / Mood)",
+   "hypotheses": {
+    "h0": "İki grubun yayılımları aynıdır.",
+    "h1": "X grubunun yayılımı daha küçüktür."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s18",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(stats)\nsoru18=read.table(file.choose(),header=T,sep=\",\")\nhead(soru18,4)\n\nmood.test(soru18$X,soru18$Y,alternative=\"less\",conf.level=0.95)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s19",
+   "kind": "soru",
+   "title": "Soru 19 · Mood (sağ kuyruk)",
+   "text": "İki bağımsız örneklem: \"X\" ve \"Y\". Mood testi ile, alternatif hipotez X > Y olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = X, Y (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Mood, alternatif = 1. > 2..",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "X, Y",
+       "tests": [
+        "mood"
+       ],
+       "alternative": "greater",
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Yayılım (Siegel-Tukey / Mood)",
+   "hypotheses": {
+    "h0": "İki grubun yayılımları aynıdır.",
+    "h1": "X grubunun yayılımı daha büyüktür."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s19",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru19=read.table(file.choose(),header=T,sep=\",\")\nhead(soru19,4)\n\nmood.test(soru19$X,soru19$Y,alternative=\"greater\",conf.level=0.95)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s20",
+   "kind": "soru",
+   "title": "Soru 20 · Mood (iki yönlü)",
+   "text": "İki bağımsız örneklem: \"X\" ve \"Y\". Mood testi ile, alternatif hipotez iki yönlü olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = X, Y (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Mood, alternatif = iki yönlü.",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "X, Y",
+       "tests": [
+        "mood"
+       ],
+       "alternative": "two",
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Yayılım (Siegel-Tukey / Mood)",
+   "hypotheses": {
+    "h0": "İki grubun yayılımları aynıdır.",
+    "h1": "Yayılımları farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s20",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru20=read.table(file.choose(),header=T,sep=\",\")\nhead(soru20,5)\n\nmood.test(soru20$X,soru20$Y,alternative=\"two.sided\",conf.level=0.95)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  },
+  {
+   "id": "u2_s22",
+   "kind": "soru",
+   "title": "Soru 22 · İki örneklem Kolmogorov-Smirnov",
+   "text": "İki bağımsız örneklem: \"X\" ve \"Y\". Kolmogorov-Smirnov testi ile, alternatif hipotez iki yönlü olacak şekilde %95 güven düzeyinde test ediniz.",
+   "steps": [
+    {
+     "text": "Veri SPSS biçimine çevrildi: tüm değerler tek sütunda (\"deger\"), hangi örneklemden geldiği \"grup\" sütununda (1, 2)."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → İki Bağımsız Örneklem. Test değişkeni = deger, gruplama = grup, gruplar = X, Y (ilk yazılan grup \"1.\" kabul edilir); \"R çıktısını da göster\" açık; test = Kolmogorov-Smirnov, alternatif = iki yönlü.",
+     "action": {
+      "analysis": "np_two_independent",
+      "opts": {
+       "dv": [
+        "deger"
+       ],
+       "group": [
+        "grup"
+       ],
+       "levels": "X, Y",
+       "tests": [
+        "ks"
+       ],
+       "alternative": "two",
+       "rstyle": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "İki Örneklem Kolmogorov-Smirnov",
+   "hypotheses": {
+    "h0": "İki grubun konumları aynıdır.",
+    "h1": "Konumları farklıdır."
+   },
+   "alpha": 0.05,
+   "dataset": "u2_s22",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "soru22=read.table(file.choose(),header=T,sep=\",\")\nhead(soru22,3)\n\nlibrary(stats)\nks.test(soru22$X,soru22$Y,alternative=\"two.sided\",conf.level=0.95)"
+    }
+   ],
+   "notes": [
+    "Bu sorunun metni ders dosyalarında yoktu (yalnızca R kodu ve veri vardı); görev tanımı hocanın R kodundan çıkarıldı. Soru metni eklenince paket güncellenebilir."
+   ]
+  }
+ ]
+}

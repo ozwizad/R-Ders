@@ -1,0 +1,782 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST367 · Uygulama 5 — Bloklu Düzenler: Sabit, Rasgele, Karma",
+ "course": "İST367 İstatistiksel Yöntemler II",
+ "author": "Ders materyalinden derlendi",
+ "description": "Tam bloklu düzende sabit-sabit, rasgele-rasgele ve karma model; EMS ve Satterthwaite paydaları, varyans bileşenleri; eksik gözlemli bloklu düzen. 4 soru (1a, 1b, 1c, 2).",
+ "datasets": {
+  "k1": {
+   "name": "Uygulama5_Soru1",
+   "sourceFile": "soru 1.sav",
+   "variables": [
+    {
+     "name": "tutkal",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      },
+      {
+       "value": 4,
+       "label": "D"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "kaplama",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "Kayin"
+      },
+      {
+       "value": 2,
+       "label": "cam"
+      },
+      {
+       "value": 3,
+       "label": "Goknar"
+      },
+      {
+       "value": 4,
+       "label": "Kavak"
+      },
+      {
+       "value": 5,
+       "label": "Ladin"
+      },
+      {
+       "value": 6,
+       "label": "Karagöz"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "kuvvet",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     0.5
+    ],
+    [
+     1,
+     2,
+     0.3
+    ],
+    [
+     1,
+     3,
+     0.4
+    ],
+    [
+     1,
+     4,
+     0.6
+    ],
+    [
+     1,
+     5,
+     0.3
+    ],
+    [
+     1,
+     6,
+     0.4
+    ],
+    [
+     2,
+     1,
+     0.7
+    ],
+    [
+     2,
+     2,
+     0.8
+    ],
+    [
+     2,
+     3,
+     0.9
+    ],
+    [
+     2,
+     4,
+     0.8
+    ],
+    [
+     2,
+     5,
+     0.7
+    ],
+    [
+     2,
+     6,
+     0.6
+    ],
+    [
+     3,
+     1,
+     0.9
+    ],
+    [
+     3,
+     2,
+     1.1
+    ],
+    [
+     3,
+     3,
+     0.8
+    ],
+    [
+     3,
+     4,
+     1.2
+    ],
+    [
+     3,
+     5,
+     0.9
+    ],
+    [
+     3,
+     6,
+     0.7
+    ],
+    [
+     4,
+     1,
+     0.8
+    ],
+    [
+     4,
+     2,
+     0.8
+    ],
+    [
+     4,
+     3,
+     0.9
+    ],
+    [
+     4,
+     4,
+     1.2
+    ],
+    [
+     4,
+     5,
+     0.9
+    ],
+    [
+     4,
+     6,
+     0.3
+    ]
+   ]
+  },
+  "k2": {
+   "name": "Uygulama5_Soru2",
+   "sourceFile": "soru2.sav",
+   "variables": [
+    {
+     "name": "bugday",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      },
+      {
+       "value": 4,
+       "label": "D"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "tarla",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "verim",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     32.3
+    ],
+    [
+     1,
+     2,
+     null
+    ],
+    [
+     1,
+     3,
+     34
+    ],
+    [
+     1,
+     4,
+     35
+    ],
+    [
+     1,
+     5,
+     36.5
+    ],
+    [
+     2,
+     1,
+     33.3
+    ],
+    [
+     2,
+     2,
+     33
+    ],
+    [
+     2,
+     3,
+     36
+    ],
+    [
+     2,
+     4,
+     36.8
+    ],
+    [
+     2,
+     5,
+     34.5
+    ],
+    [
+     3,
+     1,
+     30.8
+    ],
+    [
+     3,
+     2,
+     34
+    ],
+    [
+     3,
+     3,
+     35
+    ],
+    [
+     3,
+     4,
+     null
+    ],
+    [
+     3,
+     5,
+     35.8
+    ],
+    [
+     4,
+     1,
+     29.3
+    ],
+    [
+     4,
+     2,
+     26
+    ],
+    [
+     4,
+     3,
+     29
+    ],
+    [
+     4,
+     4,
+     28
+    ],
+    [
+     4,
+     5,
+     28.8
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u5_s1a",
+   "kind": "soru",
+   "title": "Soru 1 (a) · Tutkal ve kaplama, ikisi de sabit",
+   "text": "Kayın, Çam, Göknar, Kavak, Ladin, Karagöz türlerinde kaplama üreten bir fabrikada A, B, C, D gibi dört tür tutkal kullanılmaktadır. Tutkalların dayanıklılığını ölçmek için yapıştırma sonucunda suda bırakılan parçalar belli bir çekme kuvveti ile ayrılmaya çalışılmakta, ayrılma anında sarf edilen kuvvet kg/cm² olarak bir aletle okunabilmektedir. Elde edilen sonuçlar aşağıdaki tabloda verilmektedir. Tutkallar arasında dayanıklılık yönünden fark var mıdır? Farklılık varsa farklı olan tutkal türünü belirleyiniz.\n\nKaplama   A    B    C    D\nKayın    0.5  0.7  0.9  0.8\nÇam      0.3  0.8  1.1  0.8\nGöknar   0.4  0.9  0.8  0.9\nKavak    0.6  0.8  1.2  1.2\nLadin    0.3  0.7  0.9  0.9\nKaragöz  0.4  0.6  0.7  0.3\n\na) Her ikisinin de sabit seçimli olduğu durumda gerekli çözümlemeyi yapınız.",
+   "steps": [
+    {
+     "text": "Veri hazır: tutkal (1–4 = A, B, C, D; deneme), kaplama (1–6; blok) ve kuvvet. 4 × 6 = 24 gözlem; her hücrede tek gözlem olduğu için TUTKAL × KAPLAMA etkileşimi modele konmaz (SPSS: Model → Custom → yalnızca ana etkiler)."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = kuvvet, Faktör Listesi = tutkal; \"Normallik testleri\" işaretli. Her tutkal için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests)",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "kuvvet"
+       ],
+       "factor": [
+        "tutkal"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = kuvvet, Faktör = tutkal; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "kuvvet"
+       ],
+       "factor": [
+        "tutkal"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "Sabit modelde iki faktörlü ANOVA: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = kuvvet, Sabit faktörler = tutkal, kaplama; Model → Özel: yalnızca ana etkiler (etkileşimler kapalı); Post Hoc: S-N-K. (SPSS: Analyze → General Linear Model → Univariate) → Model: Custom (tutkal, kaplama) → Post Hoc → SNK",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "kuvvet"
+       ],
+       "factors": [
+        "tutkal",
+        "kaplama"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "posthoc": [
+        "snk"
+       ],
+       "homogeneity": false
+      },
+      "label": "Sabit model + S-N-K"
+     }
+    },
+    {
+     "text": "Tutkallar (denemeler) arası fark: F > F(0.05; 3, 15) = 3.29 ve p < α. S-N-K alt kümelerine göre A tutkalı diğerlerinden ayrılır (en düşük dayanıklılık); B, C, D aynı alt kümede."
+    },
+    {
+     "text": "Kaplamalar (bloklar) arası fark: F = 3.951 > F(0.05; 5, 15) = 2.90, p = 0.017. S-N-K: Karagöz en düşük, Kavak en yüksek; ikisi farklı alt kümelerde, diğer türler arasında fark yok."
+    }
+   ],
+   "section": "Bloklu Düzen: Sabit, Rasgele ve Karma Model",
+   "hypotheses": {
+    "h0": "Tutkallar arasında fark yoktur (Στj = 0); kaplamalar arasında fark yoktur (Σβi = 0)",
+    "h1": "Tutkallar için / kaplamalar için en az bir düzey farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "k1",
+   "notes": [
+    "Post hoc isteği tüm sabit faktörlere uygulanır (SPSS'te yalnızca seçtiğiniz faktörlere). Kaplama için de S-N-K çıktısı görürsünüz; tutkal tablosunu okuyun.",
+    "Kaplama alt kümeleri üst üste biner (Ladin, Kayın, Çam, Göknar iki kümede de yer alır); bu yüzden \"aynı alt kümede = fark yok\" kuralıyla tek tek okunur.",
+    "Veri hazırlama: kaplama türleri .sav dosyasında \"Kayin / cam / Goknar …\" diye etiketlenmiştir (Türkçe karakter yok).",
+    "Bu sorudaki K-S p değerleri .10'un altında (D grubu 0.072) ya da \".200*\" olduğundan SPSS ile aynıdır."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (A / B / C / D)",
+     "value": "0.421 / 0.820 / 0.737 / 0.291"
+    },
+    {
+     "label": "Levene",
+     "value": "0.883 (3, 20), p = 0.467"
+    },
+    {
+     "label": "Düzeltilmiş model",
+     "value": "KT 1.297 (sd 8), F = 7.770, p < 0.001; R² = 0.806 (düz. 0.702)"
+    },
+    {
+     "label": "tutkal",
+     "value": "KT 0.885 (sd 3), KO 0.295, F = 14.134, p < 0.001"
+    },
+    {
+     "label": "kaplama",
+     "value": "KT 0.412 (sd 5), KO 0.082, F = 3.951, p = 0.017"
+    },
+    {
+     "label": "Hata",
+     "value": "KT 0.313, sd 15, KO 0.021"
+    },
+    {
+     "label": "S-N-K tutkal",
+     "value": "{A 0.417} (sig 1.000) ; {B 0.750, D 0.817, C 0.933} (sig 0.104)"
+    },
+    {
+     "label": "S-N-K kaplama",
+     "value": "{Karagöz 0.500, Ladin 0.700, Kayın 0.725, Çam 0.750, Göknar 0.750} ; {Ladin … Göknar, Kavak 0.950}; sig 0.156"
+    }
+   ],
+   "answer": "Her tutkalda normallik (S-W p > 0.05) ve eşit varyans (Levene p = 0.467) sağlanıyor. Tutkallar arasında dayanıklılık yönünden anlamlı fark var (F = 14.134, p < 0.001); S-N-K'ya göre A tutkalı diğerlerinden daha az dayanıklı, B-C-D birbirinden ayırt edilemiyor. Kaplamalar arasında da fark var (F = 3.951, p = 0.017): Karagöz en düşük, Kavak en yüksek dayanıklılıkta."
+  },
+  {
+   "id": "u5_s1b",
+   "kind": "soru",
+   "title": "Soru 1 (b) · Tutkal ve kaplama, ikisi de rasgele",
+   "text": "Kayın, Çam, Göknar, Kavak, Ladin, Karagöz türlerinde kaplama üreten bir fabrikada A, B, C, D gibi dört tür tutkal kullanılmaktadır. Tutkalların dayanıklılığını ölçmek için yapıştırma sonucunda suda bırakılan parçalar belli bir çekme kuvveti ile ayrılmaya çalışılmakta, ayrılma anında sarf edilen kuvvet kg/cm² olarak bir aletle okunabilmektedir. Elde edilen sonuçlar aşağıdaki tabloda verilmektedir. Tutkallar arasında dayanıklılık yönünden fark var mıdır? Farklılık varsa farklı olan tutkal türünü belirleyiniz.\n\nKaplama   A    B    C    D\nKayın    0.5  0.7  0.9  0.8\nÇam      0.3  0.8  1.1  0.8\nGöknar   0.4  0.9  0.8  0.9\nKavak    0.6  0.8  1.2  1.2\nLadin    0.3  0.7  0.9  0.9\nKaragöz  0.4  0.6  0.7  0.3\n\nb) Her ikisinin de rasgele seçimli olduğu durumda gerekli çözümlemeyi yapınız.",
+   "steps": [
+    {
+     "text": "Aynı veri (kuvvet; tutkal ve kaplama). Normallik ve Levene (a) şıkkındaki gibidir; tekrar çalıştırmak istenirse (a) sorusundaki ilk iki düğmeyi kullanın."
+    },
+    {
+     "text": "İki rasgele faktörlü model: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = kuvvet, Rasgele faktörler = tutkal, kaplama (Sabit faktör boş); Model → Özel: yalnızca ana etkiler. (SPSS: Analyze → General Linear Model → Univariate) → Random Factor(s): tutkal, kaplama → Model: Custom. Her faktör için F testinin paydası hata KO'dur; sabit terim (Intercept) için payda MS(tutkal) + MS(kaplama) − MS(hata) birleşimidir (Satterthwaite, sd = 4.183).",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "kuvvet"
+       ],
+       "random": [
+        "tutkal",
+        "kaplama"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "homogeneity": false
+      },
+      "label": "Rasgele model"
+     }
+    },
+    {
+     "text": "Varyans bileşenleri: Analiz → Genel Doğrusal Model → Varyans Bileşenleri. Rasgele faktörler = tutkal, kaplama; yöntem = ANOVA. (SPSS: Analyze → General Linear Model → Variance Components → Options: ANOVA)",
+     "action": {
+      "analysis": "varcomp",
+      "opts": {
+       "dv": [
+        "kuvvet"
+       ],
+       "random": [
+        "tutkal",
+        "kaplama"
+       ],
+       "method": "anova",
+       "interactions": false
+      },
+      "label": "Varyans bileşenleri"
+     }
+    },
+    {
+     "text": "Yüzdeler: toplam = 0.046 + 0.015 + 0.021 = 0.082; %σ²tutkal = 0.56, %σ²kaplama = 0.19, %σ²hata = 0.25."
+    }
+   ],
+   "section": "Bloklu Düzen: Sabit, Rasgele ve Karma Model",
+   "hypotheses": {
+    "h0": "σ²τ = 0 (tutkallar arası rasgelelikten kaynaklanan değişim önemsizdir); σ²β = 0 (kaplamalar arası)",
+    "h1": "σ²τ > 0; σ²β > 0"
+   },
+   "alpha": 0.05,
+   "dataset": "k1",
+   "notes": [
+    "Rasgele-rasgele ve sabit-sabit modellerde ana etkilerin F ve p değerleri aynıdır (payda hata KO); fark yorumda ve Intercept satırındadır.",
+    "Çıktıdaki \"Beklenen KO\" tablosu her bileşenin KO içinde hangi varyans terimlerini taşıdığını gösterir."
+   ],
+   "expected": [
+    {
+     "label": "Sabit terim (Intercept)",
+     "value": "KT 12.760, sd 1; hata MS(tutkal)+MS(kaplama)−MS(hata) = 0.356, sd 4.183; F = 35.802, p = 0.003"
+    },
+    {
+     "label": "tutkal",
+     "value": "KT 0.885, sd 3, KO 0.295; hata KO 0.021 (sd 15); F = 14.134, p < 0.001"
+    },
+    {
+     "label": "kaplama",
+     "value": "KT 0.412, sd 5, KO 0.082; hata KO 0.021 (sd 15); F = 3.951, p = 0.017"
+    },
+    {
+     "label": "Varyans bileşenleri",
+     "value": "Var(tutkal) = 0.046; Var(kaplama) = 0.015; Var(Hata) = 0.021"
+    },
+    {
+     "label": "Pay",
+     "value": "%56 tutkal, %19 kaplama, %25 hata"
+    }
+   ],
+   "answer": "İki faktör de rasgele olduğundan ortalama farkı değil, varyans bileşenleri sınanır. Tutkallar arası (p < 0.001) ve kaplamalar arası (p = 0.017) rasgelelikten kaynaklanan değişim önemlidir. Toplam değişimin %56'sı tutkallardan, %19'u kaplamalardan, %25'i hatadan gelir."
+  },
+  {
+   "id": "u5_s1c",
+   "kind": "soru",
+   "title": "Soru 1 (c) · Tutkal sabit, kaplama rasgele (karma model)",
+   "text": "Kayın, Çam, Göknar, Kavak, Ladin, Karagöz türlerinde kaplama üreten bir fabrikada A, B, C, D gibi dört tür tutkal kullanılmaktadır. Tutkalların dayanıklılığını ölçmek için yapıştırma sonucunda suda bırakılan parçalar belli bir çekme kuvveti ile ayrılmaya çalışılmakta, ayrılma anında sarf edilen kuvvet kg/cm² olarak bir aletle okunabilmektedir. Elde edilen sonuçlar aşağıdaki tabloda verilmektedir. Tutkallar arasında dayanıklılık yönünden fark var mıdır? Farklılık varsa farklı olan tutkal türünü belirleyiniz.\n\nKaplama   A    B    C    D\nKayın    0.5  0.7  0.9  0.8\nÇam      0.3  0.8  1.1  0.8\nGöknar   0.4  0.9  0.8  0.9\nKavak    0.6  0.8  1.2  1.2\nLadin    0.3  0.7  0.9  0.9\nKaragöz  0.4  0.6  0.7  0.3\n\nc) Denemeler (tutkal türleri) sabit seçimli, bloklar (kaplama türleri) ise rasgele seçimli olduğu durumda gerekli çözümlemeyi yapınız.",
+   "steps": [
+    {
+     "text": "Aynı veri. Normallik ve Levene (a) şıkkındaki gibidir."
+    },
+    {
+     "text": "Karma model: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = kuvvet, Sabit faktör = tutkal, Rasgele faktör = kaplama; Model → Özel: yalnızca ana etkiler; Post Hoc: tutkal için S-N-K. (SPSS: Analyze → General Linear Model → Univariate) → Fixed Factor(s): tutkal, Random Factor(s): kaplama. Sabit terim için payda MS(kaplama); tutkal ve kaplama için payda MS(hata).",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "kuvvet"
+       ],
+       "factors": [
+        "tutkal"
+       ],
+       "random": [
+        "kaplama"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "posthoc": [
+        "snk"
+       ],
+       "homogeneity": false
+      },
+      "label": "Karma model + S-N-K"
+     }
+    },
+    {
+     "text": "Tutkallar arasında fark var (p < 0.001); (a) şıkkındaki gibi S-N-K ile A tutkalı ayrılır. Kaplama için H0: σ²β = 0 reddedilir (p = 0.017)."
+    },
+    {
+     "text": "Varyans bileşenleri: Analiz → Genel Doğrusal Model → Varyans Bileşenleri. Rasgele faktör = kaplama, Sabit faktör = tutkal. (SPSS: Analyze → General Linear Model → Variance Components → Options: ANOVA) Tutkal sabit olduğundan toplam varyans bulunamaz; yüzde verilmez, yalnızca bileşen miktarları yorumlanır.",
+     "action": {
+      "analysis": "varcomp",
+      "opts": {
+       "dv": [
+        "kuvvet"
+       ],
+       "random": [
+        "kaplama"
+       ],
+       "fixed": [
+        "tutkal"
+       ],
+       "method": "anova",
+       "interactions": false
+      },
+      "label": "Varyans bileşenleri"
+     }
+    }
+   ],
+   "section": "Bloklu Düzen: Sabit, Rasgele ve Karma Model",
+   "hypotheses": {
+    "h0": "Tutkallar arasında fark yoktur; σ²β = 0 (kaplamalar arası rasgelelikten kaynaklanan değişim önemsizdir)",
+    "h1": "Tutkallar arasında fark vardır; σ²β > 0"
+   },
+   "alpha": 0.05,
+   "dataset": "k1",
+   "notes": [
+    "Karma modelde F payda kuralı: sabit faktör, rasgele faktörle etkileşimi modelde yoksa hata KO'su ile sınanır; modele TUTKAL × KAPLAMA girseydi tutkal bu etkileşim KO'su ile sınanırdı (burada hücre başına tek gözlem olduğundan etkileşim hatadır)."
+   ],
+   "expected": [
+    {
+     "label": "Sabit terim (Intercept)",
+     "value": "KT 12.760; hata MS(kaplama) = 0.082, sd 5; F = 154.828, p < 0.001"
+    },
+    {
+     "label": "kaplama",
+     "value": "KO 0.082; hata KO 0.021 (sd 15); F = 3.951, p = 0.017"
+    },
+    {
+     "label": "tutkal",
+     "value": "KO 0.295; hata KO 0.021 (sd 15); F = 14.134, p < 0.001"
+    },
+    {
+     "label": "Varyans bileşenleri",
+     "value": "Var(kaplama) = 0.015; Var(Hata) = 0.021"
+    }
+   ],
+   "answer": "Tutkallar sabit olduğundan ortalamaları karşılaştırılır: fark anlamlı (F = 14.134, p < 0.001) ve S-N-K A tutkalını ayırır. Kaplamalar rasgele olduğundan σ²β sınanır: p = 0.017, kaplamalar arası değişim önemli, miktarı 0.015 (hata 0.021). Tutkal sabit olduğu için toplam varyans ve yüzde payları hesaplanmaz."
+  },
+  {
+   "id": "u5_s2",
+   "kind": "soru",
+   "title": "Soru 2 · Eksik gözlemli bloklar (buğday ve tarla)",
+   "text": "Beş ayrı tarlada 4 buğday çeşidinin verimleri incelenmiştir. Elde edilen sonuçlar aşağıda verilmektedir. Dördüncü tarlada denenen C türü buğdayın, ikinci tarlada denenen A türü buğdayın sonuçları elde edilmemiştir. Buğday çeşitleri arasında fark var mıdır? Farklılık varsa farklı olan buğday çeşidini belirleyiniz.\n\nTarla   A     B     C     D\n1      32.3  33.3  30.8  29.3\n2       *    33.0  34.0  26.0\n3      34.0  36.0  35.0  29.0\n4      35.0  36.8   *    28.0\n5      36.5  34.5  35.8  28.8",
+   "steps": [
+    {
+     "text": "Veri hazır: bugday (1–4 = A, B, C, D; deneme), tarla (1–5; blok), verim. Eksik iki hücre boş bırakılmıştır (N = 18). Ölçek düzeltmesi: tarla .sav dosyasında \"Scale\" kayıtlı, blok kodu olduğu için bu pakette \"Nominal\" yapıldı; ölçeği Scale bırakırsanız tarla faktör olarak seçilemez, seçilse bile kod sayı gibi işlenir."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = verim, Faktör Listesi = bugday; \"Normallik testleri\" işaretli. Her buğday için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests) A ve C grupları n = 4; Lilliefors p yalnızca n ≥ 5 için hesaplanır, bu yüzden SPSS'te olduğu gibi boş görünür.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "verim"
+       ],
+       "factor": [
+        "bugday"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = verim, Faktör = bugday; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "verim"
+       ],
+       "factor": [
+        "bugday"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "Eksik gözlemde Tip III KT ve dengesiz hücreler: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = verim, Sabit faktörler = bugday, tarla; Model → Özel: yalnızca ana etkiler; Post Hoc: bugday için LSD ve S-N-K. (SPSS: Analyze → General Linear Model → Univariate) → Post Hoc → LSD, SNK",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "verim"
+       ],
+       "factors": [
+        "bugday",
+        "tarla"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "posthoc": [
+        "lsd",
+        "snk"
+       ],
+       "homogeneity": false
+      },
+      "label": "GLM + LSD + S-N-K"
+     }
+    },
+    {
+     "text": "Okuma: buğdaylar arası fark anlamlı (F = 22.566, p < 0.001); tarlalar arası fark anlamsız (F = 2.705, p = 0.092). LSD ve S-N-K'ya göre yalnızca D buğdayı diğerlerinden ayrılır ve en düşük verimlidir; A, B, C arasında fark yoktur."
+    }
+   ],
+   "section": "Eksik Gözlemli Bloklu Düzen",
+   "hypotheses": {
+    "h0": "Verim bakımından buğdaylar arasında fark yoktur; tarlalar arasında fark yoktur",
+    "h1": "Buğdaylar için / tarlalar için en az bir düzey farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "k2",
+   "notes": [
+    "Değişken Görünümü'nde \"tarla\" ölçeği .sav dosyasında \"Scale\" olarak kayıtlı; blok numarası olduğundan sayısal bir ölçüm değil, bir gruptur. Bu pakette \"Nominal\" yapıldı. Kendi veride de GLM/ANOVA'ya sokmadan önce faktörlerin ölçeğini kontrol edin.",
+    "İki hücre eksik olduğundan grup büyüklükleri eşit değil (A ve C: 4, B ve D: 5); S-N-K harmonik ortalama n = 4.444 ile çalışır ve I. tür hata garantisi yoktur (SPSS dipnotu da bunu söyler).",
+    "Post hoc isteği iki faktöre de uygulanır; yalnızca bugday tablosunu okuyun."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (A / B / C / D)",
+     "value": "0.997 / 0.522 / 0.425 / 0.155"
+    },
+    {
+     "label": "Levene",
+     "value": "0.310 (3, 14), p = 0.818"
+    },
+    {
+     "label": "Düzeltilmiş model",
+     "value": "KT 160.498 (sd 7), F = 11.408, p < 0.001; R² = 0.889 (düz. 0.811)"
+    },
+    {
+     "label": "bugday",
+     "value": "KT 136.056 (sd 3), KO 45.352, F = 22.566, p < 0.001"
+    },
+    {
+     "label": "tarla",
+     "value": "KT 21.748 (sd 4), KO 5.437, F = 2.705, p = 0.092"
+    },
+    {
+     "label": "Hata",
+     "value": "KT 20.098, sd 10, KO 2.010"
+    },
+    {
+     "label": "LSD (A–D / B–D / C–D)",
+     "value": "fark 6.230 / 6.500 / 5.680, hepsi p < 0.001; A–B p = 0.782, A–C p = 0.595, B–C p = 0.409"
+    },
+    {
+     "label": "S-N-K bugday",
+     "value": "{D 28.220} (sig 1.000) ; {C 33.900, A 34.450, B 34.720} (sig 0.675); harmonik n = 4.444"
+    }
+   ],
+   "answer": "Dört buğdayda da normallik ve eşit varyans sağlanıyor (Levene p = 0.818). Buğday çeşitleri arasında verim yönünden anlamlı fark var (F = 22.566, p < 0.001); tarlalar arasında yok (p = 0.092). LSD ve S-N-K ikisi de D çeşidini diğerlerinden ayırıyor (en düşük verim, ortalama 28.2); A, B, C birbirinden ayırt edilemiyor."
+  }
+ ]
+}

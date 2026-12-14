@@ -1,0 +1,1613 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST377 · Uygulama 1 — Tek Örneklem Testleri",
+ "course": "İST377 Parametrik Olmayan İstatistiksel Yöntemler",
+ "author": "Ders materyalinden derlendi",
+ "description": "İşaret ve Wilcoxon testleri, seriler (rasgelelik) testi, ki-kare / Kolmogorov-Smirnov / Cramér-von Mises uyum testleri. 12 soru + 2 çözümlü SPSS örneği.",
+ "datasets": {
+  "u1_s1": {
+   "name": "Uygulama1_Soru1",
+   "variables": [
+    {
+     "name": "gun",
+     "type": "numeric",
+     "label": "İyileşme süresi (gün)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     32
+    ],
+    [
+     65
+    ],
+    [
+     27
+    ],
+    [
+     34
+    ],
+    [
+     66
+    ],
+    [
+     40
+    ],
+    [
+     36
+    ],
+    [
+     52
+    ]
+   ]
+  },
+  "u1_s2": {
+   "name": "Uygulama1_Soru2",
+   "variables": [
+    {
+     "name": "sure",
+     "type": "numeric",
+     "label": "Dayanma süresi (ay)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     110
+    ],
+    [
+     85
+    ],
+    [
+     43
+    ],
+    [
+     60
+    ],
+    [
+     47
+    ],
+    [
+     30
+    ],
+    [
+     150
+    ],
+    [
+     80
+    ],
+    [
+     48
+    ]
+   ]
+  },
+  "u1_s3": {
+   "name": "Uygulama1_Soru3",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "Ölçüm",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 2,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1.8
+    ],
+    [
+     3.3
+    ],
+    [
+     5.65
+    ],
+    [
+     2.25
+    ],
+    [
+     2.5
+    ],
+    [
+     3.1
+    ],
+    [
+     2.75
+    ],
+    [
+     3.25
+    ],
+    [
+     2.7
+    ],
+    [
+     3.0
+    ]
+   ]
+  },
+  "u1_s4": {
+   "name": "Uygulama1_Soru4",
+   "variables": [
+    {
+     "name": "kisi",
+     "type": "numeric",
+     "label": "Günlük kişi sayısı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     10
+    ],
+    [
+     9
+    ],
+    [
+     12
+    ],
+    [
+     18
+    ],
+    [
+     21
+    ],
+    [
+     9
+    ],
+    [
+     11
+    ],
+    [
+     12
+    ],
+    [
+     14
+    ],
+    [
+     25
+    ],
+    [
+     12
+    ],
+    [
+     7
+    ],
+    [
+     13
+    ],
+    [
+     15
+    ],
+    [
+     22
+    ],
+    [
+     8
+    ],
+    [
+     9
+    ],
+    [
+     12
+    ],
+    [
+     23
+    ],
+    [
+     26
+    ],
+    [
+     15
+    ],
+    [
+     10
+    ],
+    [
+     8
+    ],
+    [
+     9
+    ],
+    [
+     13
+    ],
+    [
+     10
+    ]
+   ]
+  },
+  "u1_s5": {
+   "name": "Uygulama1_Soru5",
+   "variables": [
+    {
+     "name": "satis",
+     "type": "numeric",
+     "label": "Günlük satış",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     21
+    ],
+    [
+     18
+    ],
+    [
+     11
+    ],
+    [
+     14
+    ],
+    [
+     10
+    ],
+    [
+     5
+    ],
+    [
+     20
+    ],
+    [
+     9
+    ],
+    [
+     10
+    ],
+    [
+     12
+    ]
+   ]
+  },
+  "u1_s6": {
+   "name": "Uygulama1_Soru6",
+   "variables": [
+    {
+     "name": "gelir",
+     "type": "numeric",
+     "label": "Aylık gelir (TL)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1210
+    ],
+    [
+     1196
+    ],
+    [
+     1195
+    ],
+    [
+     1220
+    ],
+    [
+     1260
+    ],
+    [
+     1245
+    ],
+    [
+     1211
+    ],
+    [
+     1244
+    ],
+    [
+     1201
+    ],
+    [
+     1279
+    ],
+    [
+     1295
+    ],
+    [
+     1310
+    ]
+   ]
+  },
+  "u1_s7": {
+   "name": "Uygulama1_Soru7",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "Ölçüm",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     99
+    ],
+    [
+     100
+    ],
+    [
+     90
+    ],
+    [
+     94
+    ],
+    [
+     135
+    ],
+    [
+     108
+    ],
+    [
+     111
+    ],
+    [
+     119
+    ],
+    [
+     104
+    ],
+    [
+     127
+    ],
+    [
+     109
+    ],
+    [
+     117
+    ],
+    [
+     126
+    ]
+   ]
+  },
+  "u1_s8": {
+   "name": "Uygulama1_Soru8",
+   "variables": [
+    {
+     "name": "sure",
+     "type": "numeric",
+     "label": "Süre (dk)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     25
+    ],
+    [
+     29
+    ],
+    [
+     15
+    ],
+    [
+     31
+    ],
+    [
+     27
+    ],
+    [
+     24
+    ],
+    [
+     27
+    ],
+    [
+     29
+    ],
+    [
+     30
+    ],
+    [
+     32
+    ],
+    [
+     20
+    ],
+    [
+     15
+    ],
+    [
+     32
+    ],
+    [
+     30
+    ],
+    [
+     17
+    ],
+    [
+     36
+    ],
+    [
+     20
+    ],
+    [
+     32
+    ],
+    [
+     26
+    ],
+    [
+     33
+    ],
+    [
+     32
+    ],
+    [
+     32
+    ],
+    [
+     30
+    ],
+    [
+     35
+    ],
+    [
+     23
+    ],
+    [
+     28
+    ],
+    [
+     29
+    ],
+    [
+     14
+    ]
+   ]
+  },
+  "u1_s9": {
+   "name": "Uygulama1_Soru9",
+   "variables": [
+    {
+     "name": "x",
+     "type": "numeric",
+     "label": "Gözlem",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     105
+    ],
+    [
+     108
+    ],
+    [
+     116
+    ],
+    [
+     119
+    ],
+    [
+     80
+    ],
+    [
+     92
+    ],
+    [
+     96
+    ],
+    [
+     142
+    ],
+    [
+     145
+    ],
+    [
+     96
+    ],
+    [
+     98
+    ],
+    [
+     115
+    ],
+    [
+     122
+    ],
+    [
+     136
+    ],
+    [
+     127
+    ],
+    [
+     65
+    ],
+    [
+     69
+    ],
+    [
+     72
+    ],
+    [
+     141
+    ],
+    [
+     146
+    ],
+    [
+     133
+    ],
+    [
+     98
+    ],
+    [
+     96
+    ],
+    [
+     122
+    ],
+    [
+     129
+    ],
+    [
+     160
+    ],
+    [
+     162
+    ],
+    [
+     154
+    ],
+    [
+     91
+    ],
+    [
+     88
+    ]
+   ]
+  },
+  "u1_s10": {
+   "name": "Uygulama1_Soru10",
+   "variables": [
+    {
+     "name": "fark",
+     "type": "numeric",
+     "label": "Normalden fark (°C)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     12
+    ],
+    [
+     13
+    ],
+    [
+     12
+    ],
+    [
+     11
+    ],
+    [
+     5
+    ],
+    [
+     2
+    ],
+    [
+     -1
+    ],
+    [
+     2
+    ],
+    [
+     -1
+    ],
+    [
+     3
+    ],
+    [
+     2
+    ],
+    [
+     -6
+    ],
+    [
+     -7
+    ],
+    [
+     -7
+    ],
+    [
+     -12
+    ],
+    [
+     -9
+    ],
+    [
+     6
+    ],
+    [
+     7
+    ],
+    [
+     10
+    ],
+    [
+     6
+    ],
+    [
+     1
+    ],
+    [
+     1
+    ],
+    [
+     3
+    ],
+    [
+     7
+    ],
+    [
+     -2
+    ],
+    [
+     -6
+    ],
+    [
+     6
+    ],
+    [
+     5
+    ],
+    [
+     2
+    ],
+    [
+     1
+    ]
+   ]
+  },
+  "u1_s11": {
+   "name": "Uygulama1_Soru11",
+   "variables": [
+    {
+     "name": "leke",
+     "type": "numeric",
+     "label": "Leke sayısı",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "leke_grup",
+     "type": "numeric",
+     "label": "Leke sayısı (5+ birleşik)",
+     "valueLabels": [
+      {
+       "value": 0,
+       "label": "0"
+      },
+      {
+       "value": 1,
+       "label": "1"
+      },
+      {
+       "value": 2,
+       "label": "2"
+      },
+      {
+       "value": 3,
+       "label": "3"
+      },
+      {
+       "value": 4,
+       "label": "4"
+      },
+      {
+       "value": 5,
+       "label": "5 ve üzeri"
+      }
+     ],
+     "missing": [],
+     "measure": "ordinal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "frekans",
+     "type": "numeric",
+     "label": "Hasta sayısı (fi)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     0,
+     0,
+     44
+    ],
+    [
+     1,
+     1,
+     64
+    ],
+    [
+     2,
+     2,
+     48
+    ],
+    [
+     3,
+     3,
+     23
+    ],
+    [
+     4,
+     4,
+     12
+    ],
+    [
+     5,
+     5,
+     5
+    ],
+    [
+     6,
+     5,
+     2
+    ],
+    [
+     7,
+     5,
+     1
+    ],
+    [
+     8,
+     5,
+     1
+    ]
+   ],
+   "weightVar": "frekans"
+  },
+  "u1_s12": {
+   "name": "Uygulama1_Soru12",
+   "variables": [
+    {
+     "name": "sure",
+     "type": "numeric",
+     "label": "Muayene süresi (dk)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     10.2
+    ],
+    [
+     10.4
+    ],
+    [
+     11.3
+    ],
+    [
+     11.5
+    ],
+    [
+     12.6
+    ],
+    [
+     13
+    ],
+    [
+     13.3
+    ],
+    [
+     13.6
+    ],
+    [
+     14.6
+    ],
+    [
+     14.8
+    ]
+   ]
+  },
+  "u1_ornek1": {
+   "name": "SPSS_Ornek1",
+   "variables": [
+    {
+     "name": "gun",
+     "type": "numeric",
+     "label": "İyileşme süresi (gün)",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     10
+    ],
+    [
+     65
+    ],
+    [
+     27
+    ],
+    [
+     34
+    ],
+    [
+     66
+    ],
+    [
+     40
+    ],
+    [
+     36
+    ],
+    [
+     200
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u1_ornek1",
+   "kind": "ornek",
+   "title": "Örnek 1 · Normallik + tek örneklem Wilcoxon (SPSS notu)",
+   "text": "Bir tedavi yönteminin hastaları iyileştirme sürelerine ilişkin ortancanın 30 gün olduğu iddia edilmektedir. Bu amaçla seçilen 8 hastanın iyileşme süreleri aşağıdaki gibidir. %95 güven düzeyinde iddianın doğruluğunu test ediniz.\n\nGün: 10 65 27 34 66 40 36 200",
+   "steps": [
+    {
+     "text": "Adım 1 — Normallik: Analiz → Betimsel İstatistikler → Keşfet. \"gun\"u Bağımlı listesine taşıyın, Normallik testleri açık. (SPSS: Analyze → Descriptive Statistics → Explore → Plots → Normality plots with tests.)",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "dv": [
+        "gun"
+       ],
+       "normality": true,
+       "boxplot": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Shapiro-Wilk sonucunu kutu grafiğiyle birlikte inceleyin. 200 günlük gözlem dağılımı nasıl etkiliyor? Wilcoxon sonucunu ortanca açısından yorumlamadan önce dağılımın simetrisini tartışın."
+    },
+    {
+     "text": "Adım 2 — Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri: test değeri 30, iki yönlü, Wilcoxon. (SPSS: Analyze → Nonparametric Tests → One Sample → Settings → \"Compare median to hypothesized (Wilcoxon signed-rank test)\".)",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "gun"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "mu": 30,
+       "alternative": "two",
+       "conf": 0.95,
+       "exact": false
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 30",
+    "h1": "θ ≠ 30"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_ornek1",
+   "expected": [
+    {
+     "label": "Lilliefors (K-S) p",
+     "value": "0.009"
+    },
+    {
+     "label": "Shapiro-Wilk p",
+     "value": "0.003"
+    },
+    {
+     "label": "Wilcoxon (asimptotik) p",
+     "value": "0.093"
+    }
+   ],
+   "answer": "Shapiro-Wilk testi normal dağılımdan sapmaya işaret ediyor (p = 0.003). Wilcoxon işaretli sıralar testinde p = 0.093. %5 anlamlılık düzeyinde H0 reddedilemez. Bu sonuç ortancanın 30 gün olduğunu kanıtlamaz. Ortanca yorumu için farkların simetrisi de değerlendirilmelidir."
+  },
+  {
+   "id": "u1_s1",
+   "kind": "soru",
+   "title": "Soru 1 · İşaret testi",
+   "text": "Bir tedavi yönteminin hastaları iyileştirme sürelerine ilişkin ortancanın 30 günden fazla olduğu iddia edilmektedir. Bu amaçla seçilen 8 hastanın iyileşme süreleri aşağıdaki gibidir. %95 güven düzeyinde iddianın doğruluğunu işaret testi ile test ediniz.\n\nGün: 32 65 27 34 66 40 36 52",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"İyileşme süresi (gün)\" değişkenini Test listesine taşıyın; Test değeri = 30, Alternatif = büyük (>), güven düzeyi = 0.95, test = İşaret testi.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "gun"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "mu": 30,
+       "alternative": "greater",
+       "conf": 0.95,
+       "exact": false
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 30",
+    "h1": "θ > 30"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s1",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "install.packages(\"DescTools\")\nlibrary(DescTools)\ngun=c(32,65,27,34,66,40,36,52)\nSignTest(x=gun,mu=30,alternative=\"greater\")"
+    }
+   ]
+  },
+  {
+   "id": "u1_s2",
+   "kind": "soru",
+   "title": "Soru 2 · İşaret testi",
+   "text": "Çürüme derecesi ve konumları aynı olan dişlere yapılan dolguların dayanma süresine ilişkin medyanın 100 aydan küçük olduğu öne sürülmektedir. Rasgele seçilen bu özellikteki 9 hastadaki dolguların dayanma süreleri aşağıdadır. %99 güven düzeyinde iddianın doğruluğunu işaret testi ile test ediniz.\n\nXi: 110 85 43 60 47 30 150 80 48",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"Dayanma süresi (ay)\" değişkenini Test listesine taşıyın; Test değeri = 100, Alternatif = küçük (<), güven düzeyi = 0.99, test = İşaret testi.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "sure"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "mu": 100,
+       "alternative": "less",
+       "conf": 0.99,
+       "exact": false
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 100",
+    "h1": "θ < 100"
+   },
+   "alpha": 0.01,
+   "dataset": "u1_s2",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(DescTools)\ncurume_suresi=c(110,85,43,60,47,30,150,80,48)\nSignTest(x=curume_suresi,mu=100,alternative=\"less\",conf.level=0.99)"
+    }
+   ]
+  },
+  {
+   "id": "u1_s3",
+   "kind": "soru",
+   "title": "Soru 3 · İşaret testi",
+   "text": "H0: θ = 3.5 hipotezini H1: θ ≠ 3.5 hipotezine karşı test etmek için ilgili kitleden 10 büyüklüğünde örneklem seçilerek aşağıdaki değerler ölçülmüştür. Alternatif hipotezi α = 0.05 yanılma düzeyinde işaret testi ile test ediniz.\n\nXi: 1.80 3.30 5.65 2.25 2.50 3.10 2.75 3.25 2.70 3.00",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"Ölçüm\" değişkenini Test listesine taşıyın; Test değeri = 3.5, Alternatif = iki yönlü (≠), güven düzeyi = 0.95, test = İşaret testi.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "x"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "mu": 3.5,
+       "alternative": "two",
+       "conf": 0.95,
+       "exact": false
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 3.5",
+    "h1": "θ ≠ 3.5"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s3",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(DescTools)\nx=c(1.80,3.30,5.65,2.25,2.50,3.10,2.75,3.25,2.70,3.00)\nSignTest(x=x,mu=3.5,alternative=\"two.sided\")"
+    }
+   ]
+  },
+  {
+   "id": "u1_s4",
+   "kind": "soru",
+   "title": "Soru 4 · İşaret testi",
+   "text": "Bir kütüphaneye 26 günde gelen kişi sayısı kaydedilmiştir. Ortalama 20 kişiden az geldiği iddiasını α = 0.05 yanılma düzeyinde işaret testi ile test ediniz.\n\nXi: 10 9 12 18 21 9 11 12 14 25 12 7 13 15 22 8 9 12 23 26 15 10 8 9 13 10",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"Günlük kişi sayısı\" değişkenini Test listesine taşıyın; Test değeri = 20, Alternatif = küçük (<), güven düzeyi = 0.95, test = İşaret testi.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "kisi"
+       ],
+       "tests": [
+        "sign"
+       ],
+       "mu": 20,
+       "alternative": "less",
+       "conf": 0.95,
+       "exact": false
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 20",
+    "h1": "θ < 20"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s4",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(DescTools)\nx=c(10,9,12,18,21,9,11,12,14,25,12,7,13,15,22,8,9,12,23,26,15,10,8,9,13,10)\nSignTest(x=x,mu=20,alternative=\"less\")\n\n\n###TEK ?RNEKLEM WILCOXON ISARET SIRA SAYILARI TESTI###"
+    }
+   ],
+   "notes": [
+    "Soruda \"ortalama\" deniyor ama işaret testi ortancayı (medyanı) test eder; hipotezi θ (ortanca) ile yazın."
+   ]
+  },
+  {
+   "id": "u1_s5",
+   "kind": "soru",
+   "title": "Soru 5 · Wilcoxon işaretli sıralar",
+   "text": "Bir kitapçı 10 gün süresince sattığı kitapların sayısını aşağıdaki gibi kaydetmiştir. Bir önceki kitap satış sayısının ortancasının 17 olduğu bilindiğine göre mevcut satışın ortancasının 17'den az olup olmadığını Wilcoxon işaret sıra sayıları testi ile α = 0.05 yanılma düzeyinde test ediniz.\n\nXi: 21 18 11 14 10 5 20 9 10 12",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"Günlük satış\" değişkenini Test listesine taşıyın; Test değeri = 17, Alternatif = küçük (<), güven düzeyi = 0.95, test = Wilcoxon işaretli sıralar.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "satis"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "mu": 17,
+       "alternative": "less",
+       "conf": 0.95,
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 17",
+    "h1": "θ < 17"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s5",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "install.packages(\"stats\")\nlibrary(stats)\nx=c(21,18,11,14,10,5,20,9,10,12)\nwilcox.test(x,mu=17,alternative=\"less\")"
+    }
+   ]
+  },
+  {
+   "id": "u1_s6",
+   "kind": "soru",
+   "title": "Soru 6 · Wilcoxon işaretli sıralar",
+   "text": "Bir sektörde aylık gelire ilişkin medyanın 1200 TL'den büyük olduğu iddia edilmektedir. Rasgele seçilen 12 gözlem üzerinden elde edilen aylık gelire ilişkin veri aşağıdadır. α = 0.05 yanılma düzeyinde Wilcoxon işaret sıra sayıları testi ile iddiayı test ediniz.\n\nXi: 1210 1196 1195 1220 1260 1245 1211 1244 1201 1279 1295 1310",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"Aylık gelir (TL)\" değişkenini Test listesine taşıyın; Test değeri = 1200, Alternatif = büyük (>), güven düzeyi = 0.95, test = Wilcoxon işaretli sıralar.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "gelir"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "mu": 1200,
+       "alternative": "greater",
+       "conf": 0.95,
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 1200",
+    "h1": "θ > 1200"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s6",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(stats)\ngelir=c(1210,1196,1195,1220,1260,1245,1211,1244,1201,1279,1295,1310)\nwilcox.test(gelir,mu=1200,alternative=\"greater\")"
+    }
+   ]
+  },
+  {
+   "id": "u1_s7",
+   "kind": "soru",
+   "title": "Soru 7 · Wilcoxon işaretli sıralar",
+   "text": "H0: θ = 107 hipotezini H1: θ ≠ 107 hipotezine karşı test etmek için ilgili kitleden 13 büyüklüğünde örneklem seçilerek aşağıdaki değerler ölçülmüştür. Alternatif hipotezi α = 0.05 yanılma düzeyinde Wilcoxon işaret sıra sayıları testi ile test ediniz.\n\nXi: 99 100 90 94 135 108 111 119 104 127 109 117 126",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"Ölçüm\" değişkenini Test listesine taşıyın; Test değeri = 107, Alternatif = iki yönlü (≠), güven düzeyi = 0.95, test = Wilcoxon işaretli sıralar.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "x"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "mu": 107,
+       "alternative": "two",
+       "conf": 0.95,
+       "exact": true
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 107",
+    "h1": "θ ≠ 107"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s7",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(stats)\nx=c(99,100,90,94,135,108,111,119,104,127,109,117,126)\nwilcox.test(x,mu=107,alternative=\"two.sided\",exact=TRUE)"
+    }
+   ]
+  },
+  {
+   "id": "u1_s8",
+   "kind": "soru",
+   "title": "Soru 8 · Wilcoxon işaretli sıralar",
+   "text": "Otizmli 28 çocuk 3 saat boyunca izlenmiş ve her çocuğun tekrarlayan davranışta geçirdiği süre miktarı dakika cinsinden kaydedilmiştir. Bu sürenin 30'dan büyük olduğu iddiasını %95 güven düzeyinde Wilcoxon işaret sıra sayıları testi ile araştırınız.\n\nXi: 25 29 15 31 27 24 27 29 30 32 20 15 32 30 17 36 20 32 26 33 32 32 30 35 23 28 29 14",
+   "steps": [
+    {
+     "text": "Veri yüklendi: tek değişken, her satır bir gözlem. Önce Değişken Görünümü'nde ölçünün \"Ölçek\" olduğunu kontrol edin."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri. \"Süre (dk)\" değişkenini Test listesine taşıyın; Test değeri = 30, Alternatif = büyük (>), güven düzeyi = 0.95, test = Wilcoxon işaretli sıralar.",
+     "action": {
+      "analysis": "np_one_sample",
+      "opts": {
+       "vars": [
+        "sure"
+       ],
+       "tests": [
+        "wilcoxon"
+       ],
+       "mu": 30,
+       "alternative": "greater",
+       "conf": 0.95,
+       "exact": false
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test İstatistikleri tablosunda p değerini α ile karşılaştırın: p < α ise H0 reddedilir."
+    }
+   ],
+   "section": "Tek Örneklem Konum (İşaret / Wilcoxon)",
+   "hypotheses": {
+    "h0": "θ = 30",
+    "h1": "θ > 30"
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s8",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(stats)\nx=c(25,29,15,31,27,24,27,29,30,32,20,15,32,30,17,36,20,32,26,33,32,32,30,35,23,28,29,14)\nwilcox.test(x,mu=30,alternative=\"greater\",exact=FALSE)\n\n###DIZI PARCALARI TESTI###"
+    }
+   ],
+   "notes": [
+    "Veride 30'a eşit ve kendi aralarında bağlı değerler var; bu örnekte hocanın koduyla aynı normal yaklaşım kullanılır (exact=FALSE)."
+   ]
+  },
+  {
+   "id": "u1_ornek2",
+   "kind": "ornek",
+   "title": "Örnek 2 · Rasgelelik testi (SPSS notu)",
+   "text": "n = 30 birimlik bir örneklem verisinin ortalamadan sapmalarının rasgele olup olmadığını α = 0.05 yanılma düzeyinde araştırınız. (Veri, Uygulama 1 Soru 9 ile aynıdır.)",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Seriler (Runs) Testi, kesim noktası = Ortalama. (SPSS: Analyze → Nonparametric Tests → One Sample → Settings → Runs test → Options: Sample mean.)",
+     "action": {
+      "analysis": "runs",
+      "opts": {
+       "vars": [
+        "x"
+       ],
+       "cut": "mean"
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Rasgelelik (Seriler) Testi",
+   "hypotheses": {
+    "h0": "Ortalamadan sapmalar rasgeledir.",
+    "h1": "Rasgele değildir."
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s9",
+   "expected": [
+    {
+     "label": "Seriler testi p (SPSS)",
+     "value": "0.098"
+    }
+   ],
+   "answer": "Seriler testinde p = 0.098. %5 anlamlılık düzeyinde ortalamadan sapmaların rasgeleliği hipotezini reddetmek için yeterli kanıt yoktur."
+  },
+  {
+   "id": "u1_s9",
+   "kind": "soru",
+   "title": "Soru 9 · Seriler (rasgelelik) testi",
+   "text": "n = 30 birimlik bir örneklem verisinin ortalamadan sapmalarının rasgele olup olmadığını α = 0.05 yanılma düzeyinde araştırınız.\n\nXi: 105 108 116 119 80 92 96 142 145 96 98 115 122 136 127 65 69 72 141 146 133 98 96 122 129 160 162 154 91 88",
+   "steps": [
+    {
+     "text": "Veri sırası önemlidir: satırlar ölçüm sırasıyla girildi, sıralamayın."
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Seriler (Runs) Testi. \"x\" değişkenini taşıyın, kesim noktası = Ortalama.",
+     "action": {
+      "analysis": "runs",
+      "opts": {
+       "vars": [
+        "x"
+       ],
+       "cut": "mean"
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Test tablosunda seri sayısı, Z ve p değerine bakın."
+    }
+   ],
+   "section": "Rasgelelik (Seriler) Testi",
+   "hypotheses": {
+    "h0": "Ortalamadan sapmalar rasgeledir.",
+    "h1": "Ortalamadan sapmalar rasgele değildir."
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s9",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "install.packages(\"tseries\")\nlibrary(tseries)\na=c(105,108,116,119,80,92,96,142,145,96,98,115,122,136,127,65,69,72,141,146,133,98,96,122,129,160,65,69,72,141,146)\nb=a-mean(a)\nh=factor(sign(b))\nruns.test(h)"
+    }
+   ],
+   "notes": [
+    "Dikkat: hocanın R kodundaki veri, soru metnindeki veriden farklı (kodda son değerler \"…129 160 65 69 72 141 146\" olarak kopyalanmış; soruda \"…129 160 162 154 91 88\"). Bu paket soru metnindeki veriyi kullanır; sonuç SPSS notlarındaki Örnek 2 ile aynıdır.",
+    "SPSS seriler testinde süreklilik düzeltmesi yapar (p = 0.098); tseries::runs.test yapmaz (p = 0.066). Diyalogdaki \"Süreklilik düzeltmesi\" seçeneğiyle ikisini de görebilirsiniz."
+   ],
+   "expected": [
+    {
+     "label": "SPSS notları (Örnek 2) p",
+     "value": "0.098"
+    }
+   ]
+  },
+  {
+   "id": "u1_s10",
+   "kind": "soru",
+   "title": "Soru 10 · Seriler testi (kesim 0)",
+   "text": "2015 yılı Ekim ayına ilişkin Ankara'nın günlük sıcaklık değerleri ölçülmüş ve normal sıcaklık değerlerinden farkları bulunmuştur. Normal sıcaklık değerlerine göre negatif ve pozitif olarak belirlenen fark değerlerinin rasgele olup olmadığını %5 yanılma düzeyinde test ediniz.\n\nSıcaklık: 12 13 12 11 5 2 -1 2 -1 3 2 -6 -7 -7 -12 -9 6 7 10 6 1 1 3 7 -2 -6 6 5 2 1",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Seriler (Runs) Testi. \"fark\" değişkenini taşıyın; kesim noktası = Özel değer, değer = 0 (pozitif / negatif ayrımı).",
+     "action": {
+      "analysis": "runs",
+      "opts": {
+       "vars": [
+        "fark"
+       ],
+       "cut": "custom",
+       "cut_value": 0
+      },
+      "label": "Diyaloğu aç"
+     }
+    },
+    {
+     "text": "Aynı testi süreklilik düzeltmesi KAPALI çalıştırın: hocanın R kodundaki tseries::runs.test bu şekilde hesaplar.",
+     "action": {
+      "analysis": "runs",
+      "opts": {
+       "vars": [
+        "fark"
+       ],
+       "cut": "custom",
+       "cut_value": 0,
+       "continuity": false
+      },
+      "label": "Düzeltmesiz çalıştır"
+     }
+    }
+   ],
+   "section": "Rasgelelik (Seriler) Testi",
+   "hypotheses": {
+    "h0": "Pozitif ve negatif farklar rasgele dağılmıştır.",
+    "h1": "Rasgele dağılmamıştır."
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s10",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(tseries)\nsicaklik=c(12,13,12,11,5,2,-1,2,-1,3,2,-6,-7,-7,-12,-9,6,7,10,6,1,1,3,7,-2,-6,6,5,2,1)\nh=factor(sign(sicaklik))\nruns.test(h,alternative=\"two.sided\")\n\n###KI-KARE UYUM IYILIGI TESTI###"
+    }
+   ],
+   "notes": [
+    "Dikkat — sonuç yönteme göre değişiyor: SPSS (süreklilik düzeltmeli) p = 0.068 → H0 reddedilemez; hocanın R kodu (tseries, düzeltmesiz) p = 0.040 → H0 reddedilir. Hangi yöntemin istendiğini hocaya sorun; iki sonucu da raporlamak en güvenlisi."
+   ],
+   "expected": [
+    {
+     "label": "SPSS (düzeltmeli) p",
+     "value": "0.068"
+    },
+    {
+     "label": "R tseries::runs.test p",
+     "value": "0.040"
+    }
+   ]
+  },
+  {
+   "id": "u1_s11",
+   "kind": "soru",
+   "title": "Soru 11 · Ki-kare uyum iyiliği (Poisson)",
+   "text": "200 kişilik bir hasta grubunun akciğerlerindeki leke sayıları aşağıda verilmiştir. Bu sayıların Poisson dağılımına uyup uymadığını 0.05 anlamlılık düzeyinde ki-kare testi ile test ediniz.\n\nLeke sayısı: 0 1 2 3 4 5 6 7 8\nfi: 44 64 48 23 12 5 2 1 1",
+   "steps": [
+    {
+     "text": "Veri, sorudaki frekans tablosu olarak girildi (9 satır). Veri → Olguları Ağırlıklandır ile \"frekans\" ağırlık yapıldı (pakette hazır; durum çubuğunda \"Ağırlık: frekans\" görünür). Böylece her satır fi kadar hasta sayılır, toplam N = 200. \"leke_grup\" değişkeninde 5 ve üzeri tek kategoride birleştirildi (beklenen frekans < 5 olmasın diye)."
+    },
+    {
+     "text": "λ tahmini: Analiz → Betimsel İstatistikler → Betimseller ile \"leke\" ortalaması = 1.645. Beklenen oranlar Poisson(1.645) olasılıklarıdır: 0.193, 0.318, 0.261, 0.143, 0.059 ve kalan 0.026.",
+     "action": {
+      "analysis": "descriptives",
+      "opts": {
+       "vars": [
+        "leke"
+       ]
+      },
+      "label": "Ortalamayı bul"
+     }
+    },
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Ki-Kare Uyum İyiliği. \"leke_grup\"u taşıyın, beklenen oranlar = 0.193, 0.318, 0.261, 0.143, 0.059, 0.026; veriden tahmin edilen parametre sayısı = 1 (λ).",
+     "action": {
+      "analysis": "chisq_gof",
+      "opts": {
+       "vars": [
+        "leke_grup"
+       ],
+       "expected": "0.193, 0.318, 0.261, 0.143, 0.059, 0.026",
+       "est_params": 1
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Uyum İyiliği",
+   "hypotheses": {
+    "h0": "Leke sayıları Poisson dağılımına uyar.",
+    "h1": "Uymaz."
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s11",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "library(stats)\nn=200\ngercek=c(44,64,48,23,12,5,2,1,1)\nbirlestirilmis_gercek=c(44,64,48,23,12,9)\n\nx=0:8\nx\npay=x*gercek\nlambda=sum(pay)/n\n\npi=dpois(x,lambda)\n\nbirinci_kisim=pi[1:5]\nikinci_kisim=1-(sum(pi[1:5]))\nbirlestirilmis_olasilik=c(birinci_kisim,ikinci_kisim)\np=round((birlestirilmis_olasilik),3)\n\nchisq.test(birlestirilmis_gercek,p=p)\n\n\n###KOLMOGROV_SMIRNOV ve CRAMER-VON MISES UYUM IYILIGI TESTLERI###"
+    }
+   ],
+   "notes": [
+    "Serbestlik derecesi: kategori sayısı − 1 − tahmin edilen parametre = 6 − 1 − 1 = 4. Hocanın R kodundaki chisq.test(…, p = p) λ'nın veriden tahmin edildiğini bilmez ve sd = 5 kullanır (p = 0.419). Doğru sd = 4 ile p yeniden hesaplanmalıdır; χ² istatistiği her iki durumda 4.97'dir."
+   ],
+   "expected": [
+    {
+     "label": "χ² (her iki yöntem)",
+     "value": "4.973"
+    },
+    {
+     "label": "Doğru sd = 4, p",
+     "value": "0.290"
+    },
+    {
+     "label": "Hocanın kodu: sd = 5, p",
+     "value": "0.419"
+    }
+   ]
+  },
+  {
+   "id": "u1_s12",
+   "kind": "soru",
+   "title": "Soru 12 · Kolmogorov-Smirnov ve Cramér-von Mises",
+   "text": "Bir araç muayene istasyonunda, muayene zamanının 10 ve 15 dk limitleri ile düzgün (uniform) dağılıma uyduğu düşünülmektedir. İstasyondan alınan 10 genişliğinde örneklemin uniform dağılımlı bir kitleden çekilip çekilmediğini %5 yanılma düzeyinde Kolmogorov-Smirnov ve Cramér-von Mises testleri ile araştırınız.\n\nx: 10.2 10.4 11.3 11.5 12.6 13 13.3 13.6 14.6 14.8",
+   "steps": [
+    {
+     "text": "Analiz → Parametrik Olmayan Testler → Tek Örneklem Kolmogorov-Smirnov. \"sure\"yi taşıyın; dağılım = Düzgün, parametreler = 10, 15 (veriden tahmin edilmez, soruda verilmiş); Cramér-von Mises testini de işaretleyin.",
+     "action": {
+      "analysis": "ks_one",
+      "opts": {
+       "vars": [
+        "sure"
+       ],
+       "dist": "uniform",
+       "params": "10, 15",
+       "cvm": true,
+       "lilliefors": false
+      },
+      "label": "Diyaloğu aç"
+     }
+    }
+   ],
+   "section": "Uyum İyiliği",
+   "hypotheses": {
+    "h0": "Veriler U(10, 15) dağılımına uyar.",
+    "h1": "Uymaz."
+   },
+   "alpha": 0.05,
+   "dataset": "u1_s12",
+   "rCode": [
+    {
+     "title": "Hocanın R kodu",
+     "code": "install.packages(\"goftest\")\nlibrary(goftest)\nx=c(10.2,10.4,11.3,11.5,12.6,13,13.3,13.6,14.6,14.8)\ncvm.test(x,\"punif\",10,15)"
+    }
+   ]
+  }
+ ]
+}

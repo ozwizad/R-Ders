@@ -1,0 +1,481 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST367 · Uygulama 3 — Rasgele Etkili Model ve Varyans Bileşenleri",
+ "course": "İST367 İstatistiksel Yöntemler II",
+ "author": "Ders materyalinden derlendi",
+ "description": "Rasgele seçilmiş denemeler (fırınlar, bayiler): normallik, Levene, F testi (σ²τ = 0) ve varyans bileşenleri / ICC. 2 soru.",
+ "datasets": {
+  "s1": {
+   "name": "Uygulama3_Soru1",
+   "sourceFile": "Soru1.sav",
+   "variables": [
+    {
+     "name": "agirlik",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "firin",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     350,
+     1
+    ],
+    [
+     350,
+     1
+    ],
+    [
+     346,
+     1
+    ],
+    [
+     349,
+     1
+    ],
+    [
+     344,
+     1
+    ],
+    [
+     345,
+     1
+    ],
+    [
+     357,
+     2
+    ],
+    [
+     356,
+     2
+    ],
+    [
+     355,
+     2
+    ],
+    [
+     350,
+     2
+    ],
+    [
+     352,
+     2
+    ],
+    [
+     355,
+     2
+    ],
+    [
+     341,
+     3
+    ],
+    [
+     344,
+     3
+    ],
+    [
+     344,
+     3
+    ],
+    [
+     345,
+     3
+    ],
+    [
+     341,
+     3
+    ],
+    [
+     340,
+     3
+    ],
+    [
+     349,
+     4
+    ],
+    [
+     350,
+     4
+    ],
+    [
+     350,
+     4
+    ],
+    [
+     351,
+     4
+    ],
+    [
+     351,
+     4
+    ],
+    [
+     353,
+     4
+    ],
+    [
+     358,
+     5
+    ],
+    [
+     363,
+     5
+    ],
+    [
+     356,
+     5
+    ],
+    [
+     360,
+     5
+    ],
+    [
+     359,
+     5
+    ],
+    [
+     355,
+     5
+    ]
+   ]
+  },
+  "s2": {
+   "name": "Uygulama3_Soru2",
+   "sourceFile": "Soru2.sav",
+   "variables": [
+    {
+     "name": "miktar",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "bayi",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1351,
+     1
+    ],
+    [
+     1260,
+     1
+    ],
+    [
+     1347,
+     1
+    ],
+    [
+     1280,
+     1
+    ],
+    [
+     1295,
+     1
+    ],
+    [
+     1177,
+     2
+    ],
+    [
+     1102,
+     2
+    ],
+    [
+     1194,
+     2
+    ],
+    [
+     1240,
+     2
+    ],
+    [
+     1200,
+     2
+    ],
+    [
+     1121,
+     3
+    ],
+    [
+     1007,
+     3
+    ],
+    [
+     1028,
+     3
+    ],
+    [
+     1049,
+     3
+    ],
+    [
+     1101,
+     3
+    ],
+    [
+     1408,
+     4
+    ],
+    [
+     1411,
+     4
+    ],
+    [
+     1425,
+     4
+    ],
+    [
+     1394,
+     4
+    ],
+    [
+     1492,
+     4
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u3_s1",
+   "kind": "soru",
+   "title": "Soru 1 · Francala ağırlıkları (fırınlar)",
+   "text": "Francala ekmeğin belediyece belirlenen ağırlığı 350 gramdır. Ankara'daki fırınlarda üretilen francalaların ağırlıkları arasındaki değişimin incelenmesi için bir araştırma düzenlenmiştir. Fırınlardan 5 tanesi rastgele seçilip, her fırından 6'şar ekmek fırından çıktıktan 6 saat sonra tartılmıştır. Fırınlar arasındaki francala ağırlıklarının değişimi önemli midir? (α = 0.05)\n\nFırın 1: 350 350 346 349 344 345\nFırın 2: 357 356 355 350 352 355\nFırın 3: 341 344 344 345 341 340\nFırın 4: 349 350 350 351 351 353\nFırın 5: 358 363 356 360 359 355",
+   "steps": [
+    {
+     "text": "Veri hazır: agirlik (bağımlı) ve firin (1–5, nominal). Her fırından 6 ekmek, toplam 30 gözlem."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = agirlik, Faktör Listesi = firin; \"Normallik testleri\" işaretli. Her fırın için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests)",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "agirlik"
+       ],
+       "factor": [
+        "firin"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = agirlik, Faktör = firin; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "agirlik"
+       ],
+       "factor": [
+        "firin"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "ANOVA tablosu (aynı çıktıda): fırınlar arası KT = 908.467 (sd 4), KO = 227.117; hata KT = 142.500 (sd 25), KO = 5.700; F = 39.845. F > F(0.05; 4, 25) = 2.76 ve p < α olduğundan σ²τ = 0 hipotezi reddedilir."
+    },
+    {
+     "text": "Değişimin ne kadarı fırınlardan, ne kadarı hatadan? Analiz → Genel Doğrusal Model → Varyans Bileşenleri: Bağımlı = agirlik, Rasgele faktör = firin, yöntem = ANOVA. (SPSS: Analyze → General Linear Model → Variance Components → Options: ANOVA) Formül: σ²fırın = (KOfırın − KOhata) / n = (227.117 − 5.700) / 6; σ²hata = KOhata.",
+     "action": {
+      "analysis": "varcomp",
+      "opts": {
+       "dv": [
+        "agirlik"
+       ],
+       "random": [
+        "firin"
+       ],
+       "method": "anova"
+      },
+      "label": "Varyans bileşenleri"
+     }
+    },
+    {
+     "text": "Yüzdeler: %σ²fırın = 36.903 / (36.903 + 5.700) = 0.87 (bu değer ICC olarak da yorumlanır); %σ²hata = 5.700 / 42.603 = 0.13."
+    }
+   ],
+   "section": "Rasgele Etkili Model ve Varyans Bileşenleri",
+   "hypotheses": {
+    "h0": "σ²τ = 0 (fırınlar arası rasgelelikten kaynaklanan değişim önemsizdir)",
+    "h1": "σ²τ ≠ 0"
+   },
+   "alpha": 0.05,
+   "dataset": "s1",
+   "notes": [
+    "Denemeler (fırınlar / bayiler) tüm fırınlar / bayiler arasından rasgele seçildiği için faktör RASGELE sayılır: ortalamaların eşitliği (µ1 = … = µk) değil, deneme varyansının sıfır olup olmadığı (σ²τ = 0) sınanır. Tek yönlü modelde F testi ve p değeri sabit modelle aynıdır; fark, yorumda ve varyans bileşenlerindedir.",
+    "Varyans bileşeni tahmini \"ANOVA (Tip I KT)\" yöntemiyle, momentler yöntemiyle yapılır; dengeli veride KO'lardan elle hesaplananla aynıdır.",
+    "Keşfet çıktısında Kolmogorov-Smirnov (Lilliefors) p değeri .10–.20 aralığına düşerse R-Ders ile SPSS arasında en çok 0.015 fark görebilirsiniz: SPSS tablo enterpolasyonu, R-Ders Dallal-Wilkinson yaklaşımını kullanır. p < .10 ve p > .20 (SPSS'te \".200*\") bölgelerinde sayılar aynıdır. Kararı veren Shapiro-Wilk (n < 50) bu farktan etkilenmez."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (fırın 1 … 5)",
+     "value": "0.204 / 0.423 / 0.221 / 0.554 / 0.913"
+    },
+    {
+     "label": "K-S (Lilliefors) fırın 2 (SPSS)",
+     "value": "D = 0.291, p = 0.124 (R-Ders ≈ 0.116)"
+    },
+    {
+     "label": "Levene",
+     "value": "1.457 (4, 25), p = 0.245"
+    },
+    {
+     "label": "ANOVA",
+     "value": "F = 39.845 (4, 25), p < 0.001; KT: 908.467 / 142.500 / 1050.967; KO: 227.117 / 5.700"
+    },
+    {
+     "label": "Varyans bileşenleri",
+     "value": "Var(firin) = 36.903; Var(Hata) = 5.700"
+    },
+    {
+     "label": "Pay",
+     "value": "%87 fırınlar arası, %13 hata"
+    }
+   ],
+   "answer": "Her fırında normallik (S-W p > 0.05) ve varyans homojenliği (Levene p = 0.245) sağlanıyor. F = 39.845 (p < 0.001): fırınlar arası rasgelelikten kaynaklanan değişim önemli, yani deneme varyansı sıfırdan farklı. Toplam değişimin yaklaşık %87'si fırınlar arası farklılıktan, %13'ü hatadan geliyor."
+  },
+  {
+   "id": "u3_s2",
+   "kind": "soru",
+   "title": "Soru 2 · Başkent gıda bayileri",
+   "text": "Başkent gıda firması bayilerinden rastgele 4 tanesini seçerek aylık sattıkları ürün miktarını belirlemiştir. Bayileri karşılaştırınız. (α = 0.05)\n\n1. bayi: 1351 1260 1347 1280 1295\n2. bayi: 1177 1102 1194 1240 1200\n3. bayi: 1121 1007 1028 1049 1101\n4. bayi: 1408 1411 1425 1394 1492",
+   "steps": [
+    {
+     "text": "Veri hazır: miktar (bağımlı) ve bayi (1–4, nominal), toplam 20 gözlem. Bayiler tüm bayiler arasından rasgele seçildiği için faktör rasgeledir."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = miktar, Faktör Listesi = bayi; \"Normallik testleri\" işaretli. Her bayi için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests)",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "miktar"
+       ],
+       "factor": [
+        "bayi"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = miktar, Faktör = bayi; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "miktar"
+       ],
+       "factor": [
+        "bayi"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "ANOVA tablosu (aynı çıktıda): bayiler arası KO = 123714.200 (sd 3), hata KO = 2009.450 (sd 16), F = 61.566. F > F(0.05; 3, 16) = 3.24 ve p < α: deneme varyansı sıfırdan farklı."
+    },
+    {
+     "text": "Analiz → Genel Doğrusal Model → Varyans Bileşenleri: Bağımlı = miktar, Rasgele faktör = bayi, yöntem = ANOVA. (SPSS: Analyze → General Linear Model → Variance Components → Options: ANOVA) σ²bayi = (123714.20 − 2009.45) / 5.",
+     "action": {
+      "analysis": "varcomp",
+      "opts": {
+       "dv": [
+        "miktar"
+       ],
+       "random": [
+        "bayi"
+       ],
+       "method": "anova"
+      },
+      "label": "Varyans bileşenleri"
+     }
+    },
+    {
+     "text": "Yüzdeler: %σ²bayi = 24340.95 / (24340.95 + 2009.45) = 0.92; %σ²hata = 0.08."
+    }
+   ],
+   "section": "Rasgele Etkili Model ve Varyans Bileşenleri",
+   "hypotheses": {
+    "h0": "σ²τ = 0 (bayiler arası rasgelelikten kaynaklanan değişim önemsizdir)",
+    "h1": "σ²τ ≠ 0"
+   },
+   "alpha": 0.05,
+   "dataset": "s2",
+   "notes": [
+    "Denemeler (fırınlar / bayiler) tüm fırınlar / bayiler arasından rasgele seçildiği için faktör RASGELE sayılır: ortalamaların eşitliği (µ1 = … = µk) değil, deneme varyansının sıfır olup olmadığı (σ²τ = 0) sınanır. Tek yönlü modelde F testi ve p değeri sabit modelle aynıdır; fark, yorumda ve varyans bileşenlerindedir.",
+    "Keşfet çıktısında Kolmogorov-Smirnov (Lilliefors) p değeri .10–.20 aralığına düşerse R-Ders ile SPSS arasında en çok 0.015 fark görebilirsiniz: SPSS tablo enterpolasyonu, R-Ders Dallal-Wilkinson yaklaşımını kullanır. p < .10 ve p > .20 (SPSS'te \".200*\") bölgelerinde sayılar aynıdır. Kararı veren Shapiro-Wilk (n < 50) bu farktan etkilenmez."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (bayi 1 … 4)",
+     "value": "0.347 / 0.547 / 0.616 / 0.095"
+    },
+    {
+     "label": "K-S (Lilliefors) bayi 4 (SPSS)",
+     "value": "D = 0.310, p = 0.130 (R-Ders ≈ 0.117)"
+    },
+    {
+     "label": "Levene",
+     "value": "0.271 (3, 16), p = 0.846"
+    },
+    {
+     "label": "ANOVA",
+     "value": "F = 61.566 (3, 16), p < 0.001; KT: 371142.600 / 32151.200 / 403293.800"
+    },
+    {
+     "label": "Varyans bileşenleri",
+     "value": "Var(bayi) = 24340.950; Var(Hata) = 2009.450"
+    },
+    {
+     "label": "Pay",
+     "value": "%92 bayiler arası, %8 hata"
+    }
+   ],
+   "answer": "Normallik ve varyans homojenliği sağlanıyor (S-W p > 0.05, Levene p = 0.846). F = 61.566 (p < 0.001): bayiler arası rasgelelikten kaynaklanan değişim önemli. Satış miktarı değişiminin %92'si bayiler arası farktan, %8'i hatadan kaynaklanıyor."
+  }
+ ]
+}

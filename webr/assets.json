@@ -1,0 +1,29 @@
+{
+  "version": "0.6.1",
+  "files": [
+    {
+      "path": "R.js",
+      "size": 785875
+    },
+    {
+      "path": "R.wasm",
+      "size": 18653928
+    },
+    {
+      "path": "libRblas.so",
+      "size": 384530
+    },
+    {
+      "path": "libRlapack.so",
+      "size": 1895617
+    },
+    {
+      "path": "webr-worker.js",
+      "size": 134057
+    },
+    {
+      "path": "vfs/usr/lib/R/library/translations/DESCRIPTION",
+      "size": 238
+    }
+  ]
+}

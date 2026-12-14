@@ -1,0 +1,465 @@
+{
+ "format": "rders-ders",
+ "version": 1,
+ "title": "İST367 · Uygulama 6 — Dengeli Tamamlanmamış Bloklar",
+ "course": "İST367 İstatistiksel Yöntemler II",
+ "author": "Ders materyalinden derlendi",
+ "description": "BIBD: tamamlanmamış blokta Tip III KT, EM ortalamaları ve düzeltilmiş LSD, ölçek (nominal) hatasına dikkat. 2 soru.",
+ "datasets": {
+  "k1": {
+   "name": "Uygulama6_Soru1",
+   "sourceFile": "Soru1.sav",
+   "variables": [
+    {
+     "name": "tarla",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "bugday",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      },
+      {
+       "value": 4,
+       "label": "D"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "verim",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 1,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     2,
+     33.3
+    ],
+    [
+     1,
+     3,
+     30.8
+    ],
+    [
+     1,
+     4,
+     29.3
+    ],
+    [
+     2,
+     1,
+     36
+    ],
+    [
+     2,
+     3,
+     34
+    ],
+    [
+     2,
+     4,
+     26
+    ],
+    [
+     3,
+     1,
+     34
+    ],
+    [
+     3,
+     2,
+     36
+    ],
+    [
+     3,
+     4,
+     29
+    ],
+    [
+     4,
+     1,
+     35
+    ],
+    [
+     4,
+     2,
+     36.8
+    ],
+    [
+     4,
+     3,
+     32.3
+    ]
+   ]
+  },
+  "k2": {
+   "name": "Uygulama6_Soru2",
+   "sourceFile": "Soru2.sav",
+   "variables": [
+    {
+     "name": "Gün",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "Test",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [
+      {
+       "value": 1,
+       "label": "A"
+      },
+      {
+       "value": 2,
+       "label": "B"
+      },
+      {
+       "value": 3,
+       "label": "C"
+      },
+      {
+       "value": 4,
+       "label": "D"
+      }
+     ],
+     "missing": [],
+     "measure": "nominal",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    },
+    {
+     "name": "Puan",
+     "type": "numeric",
+     "label": "",
+     "valueLabels": [],
+     "missing": [],
+     "measure": "scale",
+     "decimals": 0,
+     "width": 8,
+     "role": "input"
+    }
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     80
+    ],
+    [
+     1,
+     2,
+     85
+    ],
+    [
+     1,
+     4,
+     75
+    ],
+    [
+     2,
+     2,
+     86
+    ],
+    [
+     2,
+     3,
+     80
+    ],
+    [
+     2,
+     4,
+     71
+    ],
+    [
+     3,
+     1,
+     65
+    ],
+    [
+     3,
+     3,
+     70
+    ],
+    [
+     3,
+     4,
+     68
+    ],
+    [
+     4,
+     1,
+     90
+    ],
+    [
+     4,
+     2,
+     88
+    ],
+    [
+     4,
+     3,
+     78
+    ]
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "u6_s1",
+   "kind": "soru",
+   "title": "Soru 1 · Dört tarlada buğday (BIBD)",
+   "text": "4 ayrı tarlada 4 buğday çeşidinin verimleri inceleniyor. Ancak her tarlada 3 deneme yapılabiliyor. Böyle bir durumda buğdaylar arası farklılık olup olmadığını araştırınız.\n\nTarla   A     B     C     D\n1       -    33.3  30.8  29.3\n2      36.0   -    34.0  26.0\n3      34.0  36.0   -    29.0\n4      35.0  36.8  32.3   -",
+   "steps": [
+    {
+     "text": "Veri hazır: tarla (blok 1–4), bugday (1–4 = A, B, C, D) ve verim; 12 gözlem. b = 4 (blok), t = 4 (deneme), k = 3 (bloktaki deneme sayısı), r = 3 (denemenin tekrarı), N = rt = kb = 12, λ = 2 (bir deneme çiftinin birlikte görüldüğü blok sayısı). Ölçek düzeltmesi: tarla ve bugday .sav dosyasında \"Scale\" kayıtlı, ama ikisi de gruplama değişkenidir; bu pakette \"Nominal\" yapıldı (Değişken Görünümü → Ölçek)."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = verim, Faktör Listesi = bugday; \"Normallik testleri\" işaretli. Her buğday için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests) Her grupta n = 3; Lilliefors p yalnızca n ≥ 5 için hesaplandığından K-S p sütunu boş kalır, S-W okunur.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "verim"
+       ],
+       "factor": [
+        "bugday"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = verim, Faktör = bugday; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "verim"
+       ],
+       "factor": [
+        "bugday"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "Tamamlanmamış blok için GLM: Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = verim, Sabit faktörler = tarla, bugday; Model → Özel: yalnızca ana etkiler; Seçenekler → EM ortalamalarını göster: bugday; Ana etkileri karşılaştır: LSD. (SPSS: Analyze → General Linear Model → Univariate) → Options → Display Means for: tarla, bugday → Compare main effects: LSD. Tip III KT kullanılır: bloklar ve denemeler dik değildir, bu yüzden KT_blok + KT_deneme + KT_hata = KT_toplam yalnızca \"düzeltilmiş\" KT'lerle geçerli değildir.",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "verim"
+       ],
+       "factors": [
+        "tarla",
+        "bugday"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "emmeans": true,
+       "emmeans_compare": "lsd",
+       "homogeneity": false
+      },
+      "label": "GLM + EM ortalamaları + LSD"
+     }
+    },
+    {
+     "text": "Standart hata düzeltmesi: tamamlanmamış blokta LSD'nin SH'sinde düzeltme faktörü E = t(k − 1) / [k(t − 1)] = 4·2 / (3·3) = 8/9 kullanılır; SH = √(2·KOhata / (r·E)) = √(2·3.476 / (3·8/9)) ≈ 1.615. Bu yüzden Post Hoc menüsündeki LSD değil, Seçenekler (EM ortalamaları) menüsündeki LSD kullanılır. R-Ders'te bu, \"Ana etkileri karşılaştır = LSD\" seçeneğidir (EM ortalamaları üzerinden); \"Post hoc → LSD\" gözlenen ortalamaları kullanır, düzeltmeyi içermez."
+    }
+   ],
+   "section": "Dengeli Tamamlanmamış Blok Düzeni",
+   "hypotheses": {
+    "h0": "Verim bakımından buğdaylar (denemeler) arasında fark yoktur; tarlalar (bloklar) arasında fark yoktur",
+    "h1": "Buğdaylar için / tarlalar için en az bir düzey farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "k1",
+   "notes": [
+    "Değişken Görünümü'nde \"tarla ve bugday\" ölçeği .sav dosyasında \"Scale\" olarak kayıtlı; ikisi de gruplama değişkenidir; Scale kalırsa GLM'de faktör olarak seçilemez ve sayı gibi işlenir. Bu pakette \"Nominal\" yapıldı. Kendi veride de GLM/ANOVA'ya sokmadan önce faktörlerin ölçeğini kontrol edin.",
+    "Çözümde Levene istatistiği metinde 0,683 yazılmış, SPSS tablosunda 0.693 (p = 0.582) görünür; doğrusu tablodaki 0.693'tür. Karar değişmez.",
+    "Gözlenen ortalamalar (A: 35.00, B: 35.37, C: 32.37, D: 28.10) bloklar yüzünden eksik karşılaştırma yapar; bu yüzden düzeltilmiş (EM) ortalamalar kullanılır.",
+    "C–D farkı p = 0.050 ile sınırdadır; üç ondalıkla yazılan p yuvarlanmıştır, kararı hocanın yorumu gibi (D diğerlerinden farklı) verin ama sınırda olduğunu belirtin."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (A / B / C / D)",
+     "value": "1.000 / 0.420 / 0.931 / 0.157"
+    },
+    {
+     "label": "Levene",
+     "value": "0.693 (3, 8), p = 0.582"
+    },
+    {
+     "label": "Düzeltilmiş model",
+     "value": "KT 104.150 (sd 6), F = 4.994, p = 0.049; R² = 0.857 (düz. 0.685)"
+    },
+    {
+     "label": "tarla",
+     "value": "KT 3.134 (sd 3), KO 1.045, F = 0.301, p = 0.824"
+    },
+    {
+     "label": "bugday",
+     "value": "KT 83.047 (sd 3), KO 27.682, F = 7.964, p = 0.024"
+    },
+    {
+     "label": "Hata",
+     "value": "KT 17.379, sd 5, KO 3.476"
+    },
+    {
+     "label": "EM ortalamaları (SH 1.126)",
+     "value": "A 34.696; B 35.433; C 32.433; D 28.271"
+    },
+    {
+     "label": "LSD p, SH 1.615 (EM ort. farkı)",
+     "value": "A–D 6.425 p = 0.011; B–D 7.162 p = 0.007; C–D 4.162 p = 0.050; A–B 0.667; A–C 0.220; B–C 0.122"
+    }
+   ],
+   "answer": "Tarlalar arasında verim farkı yok (p = 0.824); buğdaylar arasında var (F = 7.964, p = 0.024). EM ortalamalarıyla LSD: D çeşidi A (p = 0.011), B (p = 0.007) ve C'den (p = 0.050) farklı ve en düşük verimli; A, B, C birbirinden ayrılmıyor. En iyi çeşit olarak aralarında fark olmayan A, B veya C seçilebilir."
+  },
+  {
+   "id": "u6_s2",
+   "kind": "soru",
+   "title": "Soru 2 · Dört psikolojik test, dört gün (BIBD)",
+   "text": "Kişiler üzerinde 4 farklı psikolojik test uygulanarak test puanları elde edilmiştir. Ancak sadece pazartesi, salı, çarşamba ve perşembe günü uygulama yapılmış ve bir günde sadece 3 test yapılabilmiştir. Testler arasındaki farklılığı araştırınız.\n\nGün   A    B    C    D\n1     80   85    -   75\n2      -   86   80   71\n3     65    -   70   68\n4     90   88   78    -",
+   "steps": [
+    {
+     "text": "Veri hazır: Gün (blok 1–4), Test (1–4 = A, B, C, D), Puan; 12 gözlem. b = 4 (blok), t = 4 (deneme), k = 3 (bloktaki deneme sayısı), r = 3 (denemenin tekrarı), N = rt = kb = 12, λ = 2 (bir deneme çiftinin birlikte görüldüğü blok sayısı). Gün ve Test .sav dosyasında zaten Nominal."
+    },
+    {
+     "text": "Normallik: Analiz → Betimsel İstatistikler → Keşfet. Bağımlı Liste = Puan, Faktör Listesi = Test; \"Normallik testleri\" işaretli. Her test için Shapiro-Wilk p değerine bakın (n < 50 olduğu için; n ≥ 50 ise Kolmogorov-Smirnov). (SPSS: Analyze → Descriptive Statistics → Explore → Plots: Normality plots with tests) n = 3 olduğundan K-S p boş kalır.",
+     "action": {
+      "analysis": "explore",
+      "opts": {
+       "normality": true,
+       "dv": [
+        "Puan"
+       ],
+       "factor": [
+        "Test"
+       ]
+      },
+      "label": "Normallik testleri"
+     }
+    },
+    {
+     "text": "Varyans homojenliği: Analiz → Ortalamaları Karşılaştır → Tek Yönlü ANOVA. Bağımlı = Puan, Faktör = Test; \"Varyansların homojenliği\" işaretli. Levene p ≥ α ise varyanslar eşit sayılır. (SPSS: Analyze → Compare Means → One-Way ANOVA) → Options: Homogeneity of variance test",
+     "action": {
+      "analysis": "anova_oneway",
+      "opts": {
+       "dv": [
+        "Puan"
+       ],
+       "factor": [
+        "Test"
+       ],
+       "homogeneity": true,
+       "descriptives": true
+      },
+      "label": "Levene ve ANOVA"
+     }
+    },
+    {
+     "text": "Analiz → Genel Doğrusal Model → Tek Değişkenli. Bağımlı = Puan, Sabit faktörler = Test, Gün; Model → Özel: yalnızca ana etkiler. (SPSS: Analyze → General Linear Model → Univariate). İki ana etki de anlamsız olduğu için post hoc / ikili karşılaştırma gerekmez.",
+     "action": {
+      "analysis": "glm_univariate",
+      "opts": {
+       "dv": [
+        "Puan"
+       ],
+       "factors": [
+        "Test",
+        "Gün"
+       ],
+       "interactions": false,
+       "ss_type": "3",
+       "homogeneity": false
+      },
+      "label": "GLM (BIBD)"
+     }
+    }
+   ],
+   "section": "Dengeli Tamamlanmamış Blok Düzeni",
+   "hypotheses": {
+    "h0": "Puan bakımından testler arasında fark yoktur; günler arasında fark yoktur",
+    "h1": "Testler için / günler için en az bir düzey farklıdır"
+   },
+   "alpha": 0.05,
+   "dataset": "k2",
+   "notes": [
+    "Hocanın çözüm tablosunda iki satırın adı yer değiştirmiş: \"Test\" için 291.000 (F 4.369, p .073) ve \"Günler\" için 148.333 (F 2.227, p .203) yazılmış. .sav verisiyle yeniden çalıştırınca doğru eşleşme Test = 148.333, Gün = 291.000 çıkıyor (yukarıdaki Kontrol listesi). Yorum değişmez: ikisi de anlamsız.",
+    "Tip III KT'lerde bloklar ve denemeler dik olmadığı için KT_Test + KT_Gün + KT_Hata, düzeltilmiş toplama eşit değildir (hocanın dipnotu da bunu söyler)."
+   ],
+   "expected": [
+    {
+     "label": "S-W p (A / B / C / D)",
+     "value": "0.780 / 0.637 / 0.363 / 0.843"
+    },
+    {
+     "label": "Levene",
+     "value": "2.905 (3, 8), p = 0.101"
+    },
+    {
+     "label": "Düzeltilmiş model",
+     "value": "KT 645.000 (sd 6), KO 107.500, F = 4.842, p = 0.052"
+    },
+    {
+     "label": "Test",
+     "value": "KT 148.333 (sd 3), KO 49.444, F = 2.227, p = 0.203"
+    },
+    {
+     "label": "Gün",
+     "value": "KT 291.000 (sd 3), KO 97.000, F = 4.369, p = 0.073"
+    },
+    {
+     "label": "Hata",
+     "value": "KT 111.000, sd 5, KO 22.200"
+    }
+   ],
+   "answer": "Normallik ve eşit varyans sağlanıyor (Levene p = 0.101). Test etkisi (p = 0.203) ve gün etkisi (p = 0.073) anlamsız: testlerin puan ortalamaları arasında, günlerin ortalamaları arasında %5 düzeyinde fark yoktur."
+  }
+ ]
+}
