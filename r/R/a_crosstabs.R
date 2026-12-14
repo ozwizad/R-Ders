@@ -31,6 +31,40 @@
   out$tau_c <- c(value = tc, ase = asec, t = tc / asec)
   out
 }
+# Satır ve sütun bağımlı yönleri ayrı raporlanır. Aynı fonksiyon, üretilen
+# bağımsız R koduna da eklenir. Boş kategoriler katman içinde oluşabilir.
+.a_xt_direction <- function(tab, somers, gk_tau) {
+  tab <- tab[rowSums(tab) > 0, colSums(tab) > 0, drop = FALSE]
+  if (any(dim(tab) < 2)) return(NULL)
+  n <- sum(tab)
+  estimates <- list()
+  if (somers) {
+    # Her satırı önceki satırlarla karşılaştır. Aynı sütundaki çiftler bağlıdır.
+    previous <- numeric(ncol(tab))
+    balance <- 0
+    for (i in seq_len(nrow(tab))) {
+      through <- cumsum(previous)
+      smaller <- through - previous
+      larger <- sum(previous) - through
+      balance <- balance + sum(tab[i, ] * (smaller - larger))
+      previous <- previous + tab[i, ]
+    }
+    eligible <- n^2 - c(sum(colSums(tab)^2), sum(rowSums(tab)^2))
+    estimates[["Somers d"]] <- 2 * balance / eligible
+  }
+  if (gk_tau) {
+    tau <- function(counts) {
+      marginal <- colSums(counts) / n
+      conditional <- counts / rowSums(counts)
+      improvement <- sum(rowSums(counts) * rowSums(sweep(conditional, 2, marginal)^2)) / n
+      improvement / (1 - sum(marginal^2))
+    }
+    estimates[["Goodman-Kruskal tau"]] <- c(tau(t(tab)), tau(tab))
+  }
+  result <- do.call(rbind, estimates)
+  colnames(result) <- c("Satır bağımlı", "Sütun bağımlı")
+  result
+}
 .a_lambda_dep <- function(N) {   # satırlar yordayıcı, sütun bağımlı: lambda(sütun | satır)
   n <- sum(N); mi <- apply(N, 1, max); r <- max(colSums(N)); jstar <- which.max(colSums(N))
   modal <- apply(N, 1, which.max)
@@ -89,7 +123,10 @@ rders_crosstabs <- function(data, opts = list()) {
     cells <- .a_multi(opts, "cells", c("observed", "row_pct"), c("observed", "expected", "row_pct", "col_pct", "total_pct", "std_resid", "adj_resid"))
     if (!length(cells)) cells <- "observed"
     do_chi <- .a_bool(opts, "chisq", TRUE)
-    meas <- .a_multi(opts, "measures", "phi_v", c("phi_v", "cc", "lambda", "gamma", "tau", "kappa", "mcnemar", "risk"))
+    meas <- .a_multi(opts, "measures", "phi_v", c("phi_v", "cc", "lambda", "gamma", "tau", "kappa", "mcnemar", "risk", "somers", "gk_tau"))
+    somers <- "somers" %in% meas
+    gk_tau <- "gk_tau" %in% meas
+    coefficients <- list()
     do_chart <- .a_bool(opts, "chart", FALSE)
     ctx <- .a_ctx()
     vars <- c(rv, cv, lv)
@@ -204,6 +241,12 @@ rders_crosstabs <- function(data, opts = list()) {
                                                                 p = 2 * stats::pnorm(-abs(v[["value"]] / v[["ase"]]))))
         dadd("Lambda: simetrik", c(value = ls_, ase = ls_ase)); dadd(paste0("Lambda: ", rv, " bağımlı"), lr_); dadd(paste0("Lambda: ", cv, " bağımlı"), lc_)
       }
+      if (somers || gk_tau) {
+        estimates <- .a_xt_direction(N, somers, gk_tau)
+        for (name in rownames(estimates)) {
+          coefficients <- add(coefficients, list(measure = name, row = estimates[name, 1], col = estimates[name, 2]))
+        }
+      }
       if (any(c("gamma", "tau") %in% meas)) {
         od <- .a_xt_ordinal(N); pz <- function(t) 2 * stats::pnorm(-abs(t))
         if ("tau" %in% meas) { symadd("Sıralı - Sıralı", "Kendall tau-b", od$tau_b[["value"]], od$tau_b[["ase"]], od$tau_b[["t"]], pz(od$tau_b[["t"]]))
@@ -235,6 +278,11 @@ rders_crosstabs <- function(data, opts = list()) {
         list(.a_c("test", "", "text"), .a_c("value", "Değer", "number", 3), .a_c("df", "sd", "integer"), .a_c("p_asym", "Asimptotik anlamlılık (2 yönlü)", "pvalue", bounded = TRUE),
              .a_c("p_ex2", "Kesin anlamlılık (2 yönlü)", "pvalue", bounded = TRUE), .a_c("p_ex1", "Kesin anlamlılık (1 yönlü)", "pvalue", bounded = TRUE)), footnotes = fns)
     }
+    if (length(coefficients)) .a_table(ctx, "xt_coefficients", "Yönlü İlişki Katsayıları", coefficients,
+      list(.a_c("measure", "Ölçü", "text"), .a_c("row", paste(rv, "bağımlı"), "number", 3),
+           .a_c("col", paste(cv, "bağımlı"), "number", 3)),
+      footnotes = c(if (somers) "Somers d için tabloda görünen kategori sırası kullanılır.",
+                    if (gk_tau) "Goodman-Kruskal tau, diğer değişken bilindiğinde oransal tahmin hatasındaki göreli azalmayı gösterir."))
     if (length(dir_rows)) .a_table(ctx, "xt_directional", "Yönlü Ölçüler", dir_rows,
       list(.a_c("measure", "", "text"), .a_c("value", "Değer", "number", 3), .a_c("ase", "Asimptotik std. hata (a)", "number", 3), .a_c("t", "Yaklaşık T (b)", "number", 3), .a_c("p", "Yaklaşık anlamlılık", "pvalue", bounded = TRUE)),
       footnotes = c("a. Boş hipotez varsayılmadan.", "b. Lambda için yaklaşık T, boş-olmayan asimptotik standart hata ile hesaplanmıştır (SPSS'in boş hipotez ASE'sinden küçük farklar olabilir)."))
@@ -279,7 +327,7 @@ rders_crosstabs <- function(data, opts = list()) {
       "ki$expected; ki$stdres               # beklenen sayılar; düzeltilmiş standartlaştırılmış artıklar",
       "ki$statistic; ki$parameter; ki$p.value",
       "if (all(dim(tab) == 2)) chisq.test(tab, correct = TRUE)  # süreklilik düzeltmeli (2x2)",
-      "fisher.test(tab)                      # Fisher'in kesin testi",
+      "tryCatch(fisher.test(tab), error = function(e) message(conditionMessage(e)))  # Fisher'in kesin testi",
       "# Olabilirlik oranı ki-karesi",
       "E <- ki$expected; 2 * sum(ifelse(tab > 0, tab * log(tab / E), 0))",
       "# Cramér V ve kontenjans katsayısı",
@@ -288,6 +336,15 @@ rders_crosstabs <- function(data, opts = list()) {
       if (length(lv)) sprintf("# Katman: her %s düzeyi için aynı işlemleri yineleyin\nfor (g in split(tam, tam[[%s]])) print(table(g[[%s]], g[[%s]]))", lv, .a_q(lv), .a_q(rv), .a_q(cv)),
       if ("mcnemar" %in% meas) "mcnemar.test(tab)                     # (SPSS kesin binom p değeri verir: 2*pbinom(min(b,c), b+c, .5))",
       if (do_chart) "barplot(t(tab), beside = TRUE, legend.text = TRUE)")
+    if (somers || gk_tau) {
+      direction <- deparse(.a_xt_direction, control = "keepInteger")
+      direction[1] <- paste("yonlu <-", direction[1])
+      args <- sprintf("somers = %s, gk_tau = %s", somers, gk_tau)
+      ctx$code <- c(ctx$code, "# Yönlü ilişki katsayıları", direction,
+        sprintf("print(yonlu(tab, %s))", args),
+        if (length(lv)) sprintf("lapply(split(tam, tam[[%s]]), function(g) yonlu(table(g[[%s]], g[[%s]]), %s))",
+                                .a_q(lv), .a_q(rv), .a_q(cv), args))
+    }
     .a_done(ctx, "crosstabs", "Çapraz Tablolar")
   })
 }

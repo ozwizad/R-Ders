@@ -1,12 +1,12 @@
 """R-Ders e2e yardımcıları (Playwright + Chromium, gerçek WebR)."""
-import json, os, re, socket, subprocess, sys, time, atexit
+import json, os, re, socket, subprocess, sys, tempfile, time, atexit
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 APP = Path(__file__).resolve().parents[2]
 KATALOG = json.loads((APP.parent / 'shared' / 'katalog.json').read_text(encoding='utf-8'))
 URL = os.environ.get('RDERS_URL', 'http://localhost:4173')
-SHOTS = Path(os.environ.get('RDERS_SHOTS', '/tmp/rders-e2e'))
+SHOTS = Path(os.environ.get('RDERS_SHOTS', Path(tempfile.gettempdir()) / 'rders-e2e'))
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 _server = None
@@ -24,10 +24,14 @@ def ensure_server():
     if up():
         return
     if not (APP / 'dist' / 'index.html').exists():
-        subprocess.run(['npm', 'run', 'build'], cwd=APP, check=True)
-    _server = subprocess.Popen(['npx', 'vite', 'preview', '--port', str(port), '--strictPort'], cwd=APP, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(['npm.cmd' if os.name == 'nt' else 'npm', 'run', 'build'], cwd=APP, check=True)
+    _server = subprocess.Popen(['node', str(APP / 'node_modules/vite/bin/vite.js'), 'preview',
+                                '--port', str(port), '--strictPort', '--bypass-lock'],
+                               cwd=APP, stdout=subprocess.DEVNULL)
     atexit.register(lambda: _server.terminate())
     for _ in range(60):
+        if _server.poll() is not None:
+            raise RuntimeError(f'vite preview hemen kapandı (çıkış kodu {_server.returncode})')
         if up():
             return
         time.sleep(0.5)
@@ -36,7 +40,7 @@ def ensure_server():
 
 class Session:
     def __init__(self, pw, width=1366, height=768, dark=False, accept_downloads=True):
-        self.browser = pw.chromium.launch()
+        self.browser = pw.chromium.launch(channel=os.environ.get('RDERS_CHANNEL'))
         self.ctx = self.browser.new_context(viewport={'width': width, 'height': height}, accept_downloads=accept_downloads,
                                             color_scheme='dark' if dark else 'light', locale='tr-TR')
         self.page = self.ctx.new_page()

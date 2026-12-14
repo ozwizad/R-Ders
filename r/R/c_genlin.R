@@ -2,13 +2,32 @@
 # stats::glm.fit ile tahmin; SPSS'in tablo düzeni: model bilgisi, uyum iyiliği, omnibus, Tip III Wald, parametre tahminleri.
 # Yalnızca base R + stats (K20).
 
-.gl_links <- list(normal = c("identity", "log", "inverse"), poisson = c("log", "identity"),
+.gl_links <- list(normal = c("identity", "log", "inverse"), poisson = c("log", "identity"), negbin = "log",
                   binomial = c("logit", "probit", "cloglog", "log"), gamma = c("log", "inverse", "identity"))
-.gl_default_link <- c(normal = "identity", poisson = "log", binomial = "logit", gamma = "log")
-.gl_dist_label <- c(normal = "Normal", poisson = "Poisson", binomial = "Binom", gamma = "Gamma")
+.gl_default_link <- c(normal = "identity", poisson = "log", negbin = "log", binomial = "logit", gamma = "log")
+.gl_dist_label <- c(normal = "Normal", poisson = "Poisson", negbin = "Negatif binom", binomial = "Binom", gamma = "Gamma")
 .gl_link_label <- c(identity = "Özdeşlik", log = "Log", logit = "Logit", probit = "Probit", cloglog = "Tamamlayıcı log-log", inverse = "Ters (1/μ)")
-.gl_family <- function(dist, link) switch(dist, normal = stats::gaussian(link), poisson = stats::poisson(link),
-                                          binomial = stats::binomial(link), gamma = stats::Gamma(link))
+# NB2: kullanıcı θ'yı sabitler. Sapma = 2 × (doymuş model − uyarlanan model) log olabilirliği.
+.gl_negbin <- function(theta) {
+  family <- stats::poisson("log")
+  family$family <- "Negative Binomial"
+  family$variance <- function(mu) mu + mu^2 / theta
+  family$dev.resids <- function(y, mu, wt) {
+    saturated <- stats::dnbinom(y, size = theta, mu = y, log = TRUE)
+    fitted <- stats::dnbinom(y, size = theta, mu = mu, log = TRUE)
+    2 * wt * pmax(0, saturated - fitted)
+  }
+  family$aic <- function(y, n, mu, wt, dev) -2 * sum(wt * stats::dnbinom(y, size = theta, mu = mu, log = TRUE))
+  family$simulate <- function(object, nsim) {
+    mu <- fitted(object)
+    stats::rnbinom(length(mu) * nsim, size = theta, mu = mu)
+  }
+  family$dispersion <- 1
+  family
+}
+
+.gl_family <- function(dist, link, theta) switch(dist, normal = stats::gaussian(link), poisson = stats::poisson(link),
+    negbin = .gl_negbin(theta), binomial = stats::binomial(link), gamma = stats::Gamma(link))
 
 # Gamma ML ölçek parametresi: log(ν) − ψ(ν) = D / (2n), φ = 1/ν
 .gl_gamma_phi <- function(D, n) {
@@ -18,15 +37,16 @@
   1 / stats::uniroot(f, c(1e-6, 1e8), tol = 1e-12)$root
 }
 
-.gl_loglik <- function(dist, y, mu, phi) {
+.gl_loglik <- function(dist, y, mu, phi, theta) {
   switch(dist,
     normal = sum(stats::dnorm(y, mu, sqrt(phi), log = TRUE)),
     poisson = sum(stats::dpois(y, mu, log = TRUE)),
+    negbin = sum(stats::dnbinom(y, size = theta, mu = mu, log = TRUE)),
     binomial = sum(stats::dbinom(y, 1, mu, log = TRUE)),
     gamma = { nu <- 1 / phi; sum(stats::dgamma(y, shape = nu, scale = mu / nu, log = TRUE)) })
 }
 
-.rders_genlin_code <- function(dv, factors, covs, offv, dist, link, scale, event_first, vars) {
+.rders_genlin_code <- function(dv, factors, covs, offv, dist, link, scale, event_first, vars, theta) {
   rhs <- c(rders_bt(factors), rders_bt(covs))
   fam <- switch(dist, normal = sprintf("gaussian(link = \"%s\")", link), poisson = sprintf("poisson(link = \"%s\")", link),
                 binomial = sprintf("binomial(link = \"%s\")", link), gamma = sprintf("Gamma(link = \"%s\")", link))
@@ -37,7 +57,11 @@
   for (v in factors) code <- c(code, sprintf("d[[%s]] <- factor(d[[%s]]); contrasts(d[[%s]]) <- contr.treatment(nlevels(d[[%s]]), base = nlevels(d[[%s]]))   # SPSS: son düzey referans",
     rders_b_q(v), rders_b_q(v), rders_b_q(v), rders_b_q(v), rders_b_q(v)))
   fml <- sprintf("%s ~ %s%s", rders_bt(dv), paste(rhs, collapse = " + "), if (length(offv)) sprintf(" + offset(%s)", rders_bt(offv)) else "")
-  code <- c(code, sprintf("model <- glm(%s, data = d, family = %s)", fml, fam))
+  if (dist == "negbin") {
+    code <- c(code, paste0("negatif_binom <- ", paste(deparse(.gl_negbin), collapse = "\n")))
+    fam <- sprintf("negatif_binom(%.17g)", theta)
+  }
+  code <- c(code, sprintf("model <- glm(%s, data = d, family = %s, control = glm.control(epsilon = 1e-12, maxit = 100))", fml, fam))
   phi <- switch(scale,
     one = "phi <- 1                                   # sabit ölçek",
     pearson = "phi <- sum(residuals(model, \"pearson\")^2) / df.residual(model)   # Pearson ki-kare / sd",
@@ -54,7 +78,7 @@
     "D1 <- deviance(model); X2 <- sum(residuals(model, \"pearson\")^2); dfr <- df.residual(model)",
     "c(Sapma = D1, Pearson = X2, sd = dfr)",
     "# Omnibus test: yalnızca sabit (ve offset) modele karşı, ölçek tam modelinki",
-    sprintf("model0 <- update(model, . ~ 1)%s", ""),
+    if (length(offv)) sprintf("model0 <- update(model, . ~ 1 + offset(%s))", rders_bt(offv)) else "model0 <- update(model, . ~ 1)",
     "(deviance(model0) - D1) / phi")
   code[!vapply(code, is.null, TRUE)]
 }
@@ -68,13 +92,16 @@ rders_genlin <- function(data, opts = list()) {
   allv <- c(dv, factors, covs, offv)
   if (anyDuplicated(allv)) rders_stop("UNKNOWN", "Bir değişken yalnızca bir kutuda yer alabilir (bağımlı, faktör, kovaryat, offset).")
   rders_check_vars(data, allv)
-  dist <- rders_b_enum(opts, "dist", c("normal", "poisson", "binomial", "gamma"), "normal")
+  dist <- rders_b_enum(opts, "dist", names(.gl_links), "normal")
+  theta <- if (is.null(opts$theta)) 1 else rders_b_num(opts, "theta", NA_real_)
+  if (dist == "negbin" && (!is.finite(theta) || theta < 0.0001 || theta > 1e6))
+    rders_stop("BAD_OPTION", "Negatif binom için θ, 0,0001 ile 1.000.000 arasında olmalı.", message = "invalid theta")
   link <- rders_b_enum(opts, "link", c("auto", "identity", "log", "logit", "probit", "cloglog", "inverse"), "auto")
   if (link == "auto") link <- .gl_default_link[[dist]]
   if (!link %in% .gl_links[[dist]]) rders_stop("BAD_OPTION", sprintf("%s dağılımı için '%s' bağ fonksiyonu desteklenmiyor. Geçerli bağlar: %s.", .gl_dist_label[[dist]], link, paste(.gl_links[[dist]], collapse = ", ")), message = "invalid link for distribution")
   scale <- rders_b_enum(opts, "scale", c("auto", "ml", "pearson", "deviance", "one"), "auto")
   if (scale == "auto") scale <- if (dist %in% c("normal", "gamma")) "ml" else "one"
-  if (scale == "ml" && dist %in% c("poisson", "binomial")) scale <- "one"
+  if (scale == "ml" && dist %in% c("poisson", "binomial", "negbin")) scale <- "one"
   event_first <- identical(rders_b_str(opts, "event", "last"), "first")
   orb <- rders_b_bool(opts, "expb", TRUE); conf <- rders_b_num(opts, "conf", 95)
   if (!is.finite(conf) || conf <= 50 || conf >= 100) rders_stop("BAD_OPTION", "Güven düzeyi 50 ile 100 arasında olmalı.", message = "invalid conf")
@@ -93,6 +120,8 @@ rders_genlin <- function(data, opts = list()) {
     y <- as.numeric(as.character(yv) == event_lab)
   } else {
     y <- rders_b_numeric(yv, dv, allow_ordered = FALSE)
+    if (dist == "negbin" && (any(!is.finite(y)) || any(y < 0 | y != round(y)) || !any(y > 0)))
+      rders_stop("BAD_OPTION", "Negatif binom için negatif olmayan tam sayılar ve en az bir pozitif sayım gerekli.", message = "invalid count response")
     if (dist == "poisson" && (any(y < 0) || any(abs(y - round(y)) > 1e-8)))
       rders_stop("UNKNOWN", sprintf("Poisson dağılımı için '%s' negatif olmayan tam sayılar (sayım verisi) içermeli.", dv), message = "Poisson response must be non-negative integers")
     if (dist == "gamma" && any(y <= 0))
@@ -103,7 +132,7 @@ rders_genlin <- function(data, opts = list()) {
   X <- cbind(1, ds$X); colnames(X) <- c("(Sabit)", ds$lab); p <- ncol(X)
   if (n <= p) rders_stop("TOO_FEW_OBS", "Gözlem sayısı parametre sayısından fazla olmalı.", message = "too few observations")
   if (qr(X)$rank < p) rders_stop("SINGULAR_FIT", "Bağımsız değişkenler arasında tam doğrusal bağımlılık var; model tahmin edilemedi.", fix = "cor(data[sapply(data, is.numeric)], use = 'complete.obs')", message = "singular fit")
-  fam <- .gl_family(dist, link)
+  fam <- .gl_family(dist, link, theta)
   gw <- character(0)
   fitg <- withCallingHandlers(
     tryCatch(stats::glm.fit(X, y, family = fam, offset = off, control = list(epsilon = 1e-12, maxit = 100)),
@@ -121,7 +150,7 @@ rders_genlin <- function(data, opts = list()) {
   if (!is.finite(phi) || phi <= 0) rders_stop("SINGULAR_FIT", "Ölçek parametresi tahmin edilemedi (tam uyum ya da sabit yanıt).", message = "invalid scale")
   Vu <- chol2inv(fitg$qr$qr[seq_len(p), seq_len(p), drop = FALSE]); colnames(Vu) <- rownames(Vu) <- colnames(X)
   V <- phi * Vu; se <- sqrt(diag(V))
-  ll <- .gl_loglik(dist, y, mu, if (dist %in% c("normal", "gamma")) phi else 1)
+  ll <- .gl_loglik(dist, y, mu, if (dist %in% c("normal", "gamma")) phi else 1, theta)
   kpar <- p + if (dist %in% c("normal", "gamma") && scale == "ml") 1 else 0
   aic <- -2 * ll + 2 * kpar; aicc <- aic + 2 * kpar * (kpar + 1) / max(n - kpar - 1, 1)
   bic <- -2 * ll + kpar * log(n); caic <- -2 * ll + kpar * (log(n) + 1)
@@ -131,6 +160,7 @@ rders_genlin <- function(data, opts = list()) {
   mi <- rders_b_df(k = c("Bağımlı değişken", "Olasılık dağılımı", "Bağ fonksiyonu", "Ölçek parametresi", "Offset değişkeni", if (dist == "binomial") "Modellenen olay"),
     v = c(dv, .gl_dist_label[[dist]], .gl_link_label[[link]], c(ml = "Maksimum olabilirlik tahmini", pearson = "Pearson ki-kare / sd", deviance = "Sapma / sd", one = "Sabit değer (1)")[[scale]],
           if (length(offv)) offv else "Yok", if (dist == "binomial") sprintf("%s = %s", dv, event_lab)))
+  if (dist == "negbin") mi <- rbind(mi, rders_b_df(k = "Sabit θ (varyans = μ + μ²/θ)", v = format(theta)))
   blocks[[length(blocks) + 1]] <- rders_b_tbl("model_info", "Model Bilgisi", mi, list(list("k", "", "text"), list("v", "", "text")))
   cp <- rders_b_df(k = c("Dahil edilen", "Dışlanan (eksik)", "Toplam"), n = c(n, cc$removed, cc$n_total), pct = 100 * c(n, cc$removed, cc$n_total) / cc$n_total)
   blocks[[length(blocks) + 1]] <- rders_b_tbl("case_processing", "Olgu İşlem Özeti", cp, list(list("k", "", "text"), list("n", "N", "integer"), list("pct", "Yüzde", "percent", 1)))
@@ -146,7 +176,7 @@ rders_genlin <- function(data, opts = list()) {
   blocks[[length(blocks) + 1]] <- rders_b_tbl("goodness_of_fit", "Uyum İyiliği", gf,
     list(list("k", "", "text"), list("v", "Değer"), list("df", "sd", "integer"), list("vdf", "Değer/sd")),
     footnotes = c("Bilgi ölçütleri log olabilirliğin genişletilmiş (sabit terimli) biçimini kullanır; küçük değer daha iyi uyumu gösterir.",
-                  if (dist %in% c("poisson", "binomial") && scale != "one") "Log olabilirlik ölçek = 1 varsayımıyla hesaplandı.",
+                  if (dist %in% c("poisson", "binomial", "negbin") && scale != "one") "Log olabilirlik ölçek = 1 varsayımıyla hesaplandı.",
                   sprintf("Parametre sayısı k = %d%s.", kpar, if (kpar > p) " (ölçek parametresi dahil)" else "")))
   # Omnibus
   chi <- (D0 - D1) / phi; dfo <- p - 1
@@ -223,5 +253,5 @@ rders_genlin <- function(data, opts = list()) {
   if (showexp && nrow(sg)) interp <- paste0(interp, if (link == "log") " Log bağda Exp(B), yordayıcı bir birim arttığında beklenen ortalamanın çarpanıdır: " else " Logit bağda Exp(B), olayın odds'unun çarpanıdır (odds oranı): ",
     paste(sprintf("%s için %s", sg$term, rders_fmt_sig(sg$expb)), collapse = "; "), ".")
   if (dist == "poisson" && pe / dfr > 1.5) interp <- paste0(interp, sprintf(" Uyarı: Pearson ki-kare/sd = %s > 1; aşırı yayılım (overdispersion) olabilir, standart hatalar küçük çıkmış olabilir (ölçek olarak 'Pearson ki-kare' seçeneğini deneyin).", rders_fmt(pe / dfr)))
-  rders_b_finish("genlin", "Genelleştirilmiş Doğrusal Model", blocks, .rders_genlin_code(dv, factors, covs, offv, dist, link, scale, event_first, allv), warnings, apa, interp, saved)
+  rders_b_finish("genlin", "Genelleştirilmiş Doğrusal Model", blocks, .rders_genlin_code(dv, factors, covs, offv, dist, link, scale, event_first, allv, theta), warnings, apa, interp, saved)
 }

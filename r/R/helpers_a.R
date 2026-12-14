@@ -25,10 +25,12 @@
   col
 }
 # rows: list of named lists. groups: list(list(label, span), ...) ya da NULL
-.a_table <- function(ctx, id, title, rows, columns, groups = NULL, footnotes = NULL, note = NULL, apa = TRUE) {
+.a_table <- function(ctx, id, title, rows, columns, groups = NULL, footnotes = NULL, note = NULL, apa = TRUE, groups2 = NULL) {
   b <- list(type = "table", id = id, title = title, columns = columns, rows = rows)
   if (apa) { ctx$apa <- ctx$apa + 1L; b$apaNumber <- ctx$apa }
-  if (!is.null(groups)) b$columnGroups <- lapply(groups, function(g) list(label = g[[1]], span = g[[2]]))
+  header <- function(g) list(label = g[[1]], span = g[[2]])
+  if (!is.null(groups)) b$columnGroups <- lapply(groups, header)
+  if (!is.null(groups2)) b$columnGroups2 <- lapply(groups2, header)
   if (length(footnotes)) b$footnotes <- I(as.character(footnotes))
   if (!is.null(note)) b$note <- note
   .a_add(ctx, b)

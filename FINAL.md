@@ -169,3 +169,12 @@ Ayrıntı: `docs/cikti-gorunumu.md`.
 - B12: `.block-actions` araç çubuğu mutlak konumdan akışa alındı; tablo/grafik başlığını örtmez.
 - .sav ağırlık değişkeni: içe aktarmada `dataset.weightVar`, dışa aktarmada başlıkta ağırlık yuvası (gidiş-dönüş testli).
 - Yeni testler: vitest (ağırlık gidiş-dönüşü) + e2e `ui_xlsx_sayfa_secici`, `ui_diyalog_kapaninca_odak_geri_doner`, `ui_veri_tablosu_tek_tab_duragi`.
+
+## 14 Aralık 2026 · v1.8.1 tabanlı web pilotu
+
+- Karşılama ekranı WebR'ı veri veya kod açılınca başlatır. **R kodu yaz** boş bir çalışma alanı açar. Bağımsız analiz kodundaki `data` ve dönüşümlerdeki `veri` adları, veri aktarımında aynı tabloya bağlanır.
+- **Kütüphane** ile yerel UTF-8 .R dosyaları (256 KiB) incelenebilir, kaydedilebilir ve açık onayla çalıştırılabilir. Paket kurulumu yok. [Kullanım](docs/R-KUTUPHANESI.md)
+- Çapraz tablolarda iki yönde Somers d ve Goodman–Kruskal tau, bağımsız t testinde Glass delta (ikinci grup referans, nokta tahmini), üç t testinde iki düzeyli başlıklar ve seçili güven düzeyine uygun etki büyüklüğü başlığı.
+- GENLIN'de negatif binom (NB2, log bağlantısı, sabit θ). Loglineer analizde isteğe bağlı son model katsayıları (en çok 400 hücre, ilk düzey referans). Tek yönlü ANOVA özel kontrastları mevcut katsayı alanından girilir.
+- Wilcoxon için bağlar ve sıfırlarda R sürümleri arasındaki yöntem farkları ele alındı. İST377 örneğinde asimptotik ve kesin sonuçlar ayrı kontrol edildi. [15 dakikalık ders](docs/PILOT-DERS.md) · [Bölüm pilotu](docs/PILOT-KABUL.md)
+- Windows'ta R 4.6.0 ile 12 test dosyasında 2.115 kontrol geçti. goftest, tseries, effectsize, multcomp, rstatix ve vcd için isteğe bağlı ek karşılaştırmalar çalıştırılmadı. Vitest 459/459. Bu pilotun kapsamı web sürümüdür.

@@ -98,7 +98,7 @@ rders_np_two_independent <- function(data, opts = list()) {
       rk[[length(rk) + 1]] <- rders_b_df(g = c(lv, "Toplam"), n = c(n1, n2, N), mr = c(R1 / n1, R2 / n2, NA), sr = c(R1, R2, NA), `_group` = dv)
       mwr[[length(mwr) + 1]] <- rders_b_df(v = dv, U = U, W = W, z = z, p = pa, pe = pe, r = abs(z) / sqrt(N))
       code <- c(code, "wilcox.test(x ~ g, exact = FALSE, correct = FALSE)   # Mann-Whitney U (Z, tie düzeltmeli asimptotik p)",
-        if (alt != "two" || rstyle) sprintf("wilcox.test(x[g == levels(g)[1]], x[g == levels(g)[2]], alternative = %s, exact = %s, correct = TRUE)   # R: W (1. grup) ve p; \"greater\": 1. > 2.", rders_b_q(.np_alt_r(alt)), if (exact_opt) "TRUE" else "NULL"),
+        if (alt != "two" || rstyle) sprintf("wilcox.test(x[g == levels(g)[1]], x[g == levels(g)[2]], alternative = %s, exact = %s, correct = TRUE)   # R: W (1. grup) ve p; \"greater\": 1. > 2.", rders_b_q(.np_alt_r(alt)), if (anyDuplicated(x)) "FALSE" else if (exact_opt) "TRUE" else "NULL"),
         "r <- rank(x); n1 <- sum(g == levels(g)[1]); U1 <- sum(r[g == levels(g)[1]]) - n1 * (n1 + 1) / 2; min(U1, n1 * sum(g == levels(g)[2]) - U1)   # U")
       m1 <- R1 / n1; m2 <- R2 / n2; hi <- if (m1 >= m2) lv[1] else lv[2]; lo <- setdiff(lv, hi)
       apa <- c(apa, if (pa < .05) sprintf("%s için Mann-Whitney U testi, %s grubunun sıra ortalamasının (MR = %s) %s grubundan (MR = %s) anlamlı olarak yüksek olduğunu gösterdi, U = %s, Z = %s, %s%s.", dv, hi, rders_fmt(max(m1, m2)), lo, rders_fmt(min(m1, m2)), rders_fmt(U, 1), rders_fmt(z), rders_b_pp(pa), if (eff) sprintf(", r = %s", rders_fmt_nolead(abs(z) / sqrt(N))) else "")
@@ -142,11 +142,13 @@ rders_np_two_independent <- function(data, opts = list()) {
       interp <- c(interp, sprintf("%s: Siegel-Tukey testi iki grubun yayılımını (ölçek) karşılaştırır; uçlara düşük, ortaya yüksek sıra verilir. %s sıra toplamı %s, %s sıra toplamı %s. p %s. Test, grupların ortancalarının eşit olduğunu varsayar (gerekirse 'Ortancayı düzelt' seçeneğini kullanın).", dv, lv[1], rders_fmt(st$Rx, 1), lv[2], rders_fmt(st$Ry, 1), rders_fmt_p(st$p)))
       code <- c(code, "# Siegel-Tukey (yayılım): DescTools::SiegelTukeyTest ile aynı sonucu verir",
         "# 1) birleşik örneklemi sırala; uçlardan içe doğru sıra ver: en küçük = 1, en büyük iki = 2, 3, sonraki iki küçük = 4, 5 ...; eşit değerlere ortalama sıra",
-        "xs <- x[g == levels(g)[1]]; ys <- x[g == levels(g)[2]]; z <- c(xs, ys); N <- length(z); o <- order(z)",
+        "xs <- x[which(g == levels(g)[1] & is.finite(x))]; ys <- x[which(g == levels(g)[2] & is.finite(x))]",
+        if (adj_med) "xs <- xs - median(xs); ys <- ys - median(ys)",
+        "z <- c(xs, ys); N <- length(z); o <- order(z)",
         "sira <- numeric(N); lo <- 1; hi <- N; r <- 1; sira[lo] <- r; lo <- lo + 1; r <- r + 1; taraf <- \"hi\"",
         "while (lo <= hi) { for (j in 1:2) { if (lo > hi) break; if (taraf == \"hi\") { sira[hi] <- r; hi <- hi - 1 } else { sira[lo] <- r; lo <- lo + 1 }; r <- r + 1 }; taraf <- if (taraf == \"hi\") \"lo\" else \"hi\" }",
         "st <- numeric(N); st[o] <- ave(sira, match(z[o], unique(z[o])))   # ST sıraları",
-        sprintf("wilcox.test(st[seq_along(xs)], st[-seq_along(xs)], alternative = %s)   # ST istatistiği = W", rders_b_q(.np_alt_r(alt))))
+        sprintf("wilcox.test(st[seq_along(xs)], st[-seq_along(xs)], alternative = %s, exact = %s)   # ST istatistiği = W", rders_b_q(.np_alt_r(alt)), if (st$exact) "TRUE" else "FALSE"))
     }
     if ("mood" %in% tests) {
       mt <- stats::mood.test(x[g == lv[1]], x[g == lv[2]], alternative = .np_alt_r(alt))
@@ -361,7 +363,7 @@ rders_np_two_related <- function(data, opts = list()) {
         if (rstyle) { rw1 <- .np_wsr(d1, alt, if (exact) TRUE else NULL, TRUE); wR[[length(wR) + 1]] <- rders_b_df(v = lab, V = rw1$V, n = rw1$n, p = rw1$p, meth = rw1$method) }
         wt[[length(wt) + 1]] <- rders_b_df(v = lab, z = z, p = p, r = abs(z) / sqrt(2 * npair), meth = meth_w, basis = basis)
         code <- c(code, "wilcox.test(x2, x1, paired = TRUE, exact = FALSE, correct = FALSE)   # Wilcoxon işaretli sıralar (Z tabanlı asimptotik p)",
-          if (alt != "two" || exact || rstyle) sprintf("wilcox.test(x1, x2, paired = TRUE, alternative = %s, exact = %s)   # R: V ve p; \"greater\": 1. ölçüm > 2. ölçüm", rders_b_q(.np_alt_r(alt)), if (exact) "TRUE" else "NULL"))
+          if (alt != "two" || exact || rstyle) sprintf("wilcox.test(x1, x2, paired = TRUE, alternative = %s, exact = %s)   # R: V ve p; \"greater\": 1. ölçüm > 2. ölçüm", rders_b_q(.np_alt_r(alt)), if (nties || anyDuplicated(abs(d))) "FALSE" else if (exact) "TRUE" else "NULL"))
         mdn <- stats::median(d)
         apa <- c(apa, sprintf("%s ile %s ölçümleri arasındaki fark Wilcoxon işaretli sıralar testiyle incelenmiştir; %s, Z = %s, %s%s.", a, b, if (is.finite(p) && p < .05) "ölçümler arasında anlamlı fark bulunmuştur" else "ölçümler arasında anlamlı fark bulunmamıştır", rders_fmt(z), rders_b_pp(p), if (eff) sprintf(", r = %s", rders_fmt_nolead(abs(z) / sqrt(2 * npair))) else ""))
         interp <- c(interp, sprintf("%s: %d kişide ikinci ölçüm daha yüksek, %d kişide daha düşük, %d kişide aynı. Fark %s (p %s)%s.", lab, npos, nneg, nties, if (is.finite(p) && p < .05) "istatistiksel olarak anlamlı" else "anlamlı değil", rders_fmt_p(p),

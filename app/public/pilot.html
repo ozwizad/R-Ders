@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>R-Ders · İST377 · 15 dakikalık uygulama</title>
+  <style>
+    :root { --ink: #182e48; --accent: #00675e; --line: #b7c7d7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #e9edf1; font: 16px/1.48 "Segoe UI", Arial, sans-serif; }
+    main { max-width: 52rem; margin: 2rem auto; padding: 3rem; background: #fff; }
+    header { border-top: 4px solid var(--ink); padding-top: .65em; }
+    .masthead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3em; color: var(--accent); font-size: .9em; font-weight: 600; }
+    .masthead strong { color: var(--ink); font-size: 1.4em; }
+    h1 { margin: .55em 0 .25em; font: bold 2.1em/1.13 Georgia, serif; letter-spacing: -.025em; }
+    h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35em 1em; margin: 0 0 .4em; font-size: 1.21em; line-height: 1.2; }
+    h2 span { color: var(--accent); font-size: .78em; font-variant-numeric: tabular-nums; }
+    p, ol { margin: .45em 0 0; }
+    section, footer { border-top: 1px solid var(--line); margin-top: 1.15em; padding-top: 1em; }
+    .question { color: var(--accent); font-weight: 600; }
+    pre { overflow-x: auto; margin: .8em 0; padding: .75em 1em; background: #f0f5f8; border-left: 3px solid var(--accent); }
+    code { display: block; font: .95em/1.45 Consolas, "Courier New", monospace; user-select: all; }
+    dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5em; margin: .85em 0; }
+    dt { font-size: .88em; }
+    dd { margin: 0; color: var(--accent); font-size: 1.28em; font-weight: 700; }
+    ol { padding-left: 1.4em; }
+    li { padding-left: .25em; margin-top: .35em; }
+    li::marker { color: var(--accent); font-weight: 700; }
+    footer { border-top: 2px solid var(--ink); font-size: .93em; }
+    footer strong { color: var(--accent); }
+    @media screen and (max-width: 680px) {
+      main { margin: 0; padding: 1.25rem; }
+      h1 { font-size: 1.8em; }
+      dl { grid-template-columns: 1fr 1fr; }
+      code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    }
+    @page { size: A4; margin: 14mm 16mm; }
+    @media print {
+      body { background: white; font: 10.5pt/1.33 Arial, sans-serif; }
+      main { margin: 0; padding: 0; max-width: none; }
+      section, footer { margin-top: .95em; padding-top: .8em; }
+      pre { overflow: visible; }
+      code { font-size: 10pt; line-height: 1.28; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="masthead"><strong>R-Ders</strong><span>İST377 · Uygulama 1 · 15 dakika</span></div>
+    <h1>Ortanca iyileşme süresi 30 gün mü?</h1>
+    <p>Aynı örneği menüden ve R koduyla çözün. Sonuçları karşılaştırın ve sınıfta nasıl yorumlayacağınızı tartışın.</p>
+  </header>
+  <section>
+    <h2><span>0–3 dk</span> Veriyi inceleyin</h2>
+    <p>Karşılama ekranında <strong>İST377 · Uygulama 1</strong> paketini açın. <strong>Örnek 1</strong> içinde sekiz iyileşme süresi bulunuyor. İlk adımdaki <strong>Diyaloğu aç</strong> düğmesiyle Keşfet analizini çalıştırın. Kutu grafiğinde 200 günlük gözlemi bulun. Shapiro–Wilk testinde yaklaşık <i>p</i> = 0,003 görmelisiniz.</p>
+    <p class="question">Bu gözlem ortalamayı ve ortancayı nasıl etkiler? Farkların simetrik olduğunu varsaymak makul mü?</p>
+  </section>
+  <section>
+    <h2><span>3–9 dk</span> Aynı hesabı iki yoldan yapın</h2>
+    <p>İkinci adımdaki <strong>tek örneklem Wilcoxon</strong> testini çalıştırın. Test değeri 30, alternatif iki yönlü. Dersin SPSS sütunu süreklilik düzeltmesiz normal yaklaşımı, R sütunu bu örnekte kesin hesabı kullanıyor.</p>
+    <p><strong>Kodu göster</strong> düğmesiyle düzenleyiciyi açın. Telefonda <strong>R kodu</strong> sekmesini kullanın. Aşağıdaki satırları yapıştırıp birlikte seçin ve <strong>Ctrl+Enter</strong> tuşlarına basın. Düzenleyicide yalnızca bu kod varsa <strong>Çalıştır</strong> düğmesini de kullanabilirsiniz.</p>
+    <pre><code>gun &lt;- c(10, 65, 27, 34, 66, 40, 36, 200)
+median(gun)
+shapiro.test(gun)
+wilcox.test(gun, mu = 30, alternative = "two.sided",
+            exact = FALSE, correct = FALSE)
+wilcox.test(gun, mu = 30, exact = TRUE)</code></pre>
+    <dl>
+      <div><dt>Örneklem ortancası</dt><dd>38 gün</dd></div>
+      <div><dt>Pozitif sıralar toplamı</dt><dd>30</dd></div>
+      <div><dt>Asimptotik hesap</dt><dd><i>p</i> ≈ 0,093</dd></div>
+      <div><dt>Kesin hesap</dt><dd><i>p</i> ≈ 0,109</dd></div>
+    </dl>
+    <p>İki yöntem de bu örnekte aynı karara götürüyor. Aynı kodu masaüstü R'da da deneyebilirsiniz. Sonuçlar farklıysa ilk olarak kesin hesaplama ve süreklilik düzeltmesi seçeneklerini karşılaştırın.</p>
+    <p><strong>%5 düzeyinde sıfır hipotezini reddetmek için yeterli kanıt yok.</strong> Bu sonuç ortancanın 30 gün olduğunu kanıtlamaz. İşaretli sıralar testini ortanca açısından yorumlamak simetri varsayımına dayanır. Örnekteki çarpıklığı dikkate alarak işaret testinin neyi sınadığını tartışın.</p>
+  </section>
+  <section>
+    <h2><span>9–15 dk</span> Teslimi deneyin</h2>
+    <ol>
+      <li>Çıktı stilini APA olarak seçin. <strong>Dosya → Çıktıyı dışa aktar → Word (.docx)</strong> yoluyla raporu indirin. Menüden üretilen tabloyu ve başlıklarını kontrol edin.</li>
+      <li><strong>Dosya → Kaydet (.rders)</strong> ile projeyi indirin. İndirilen dosyayı yeniden açarak veriyi, çıktı tablosunu ve düzenleyicideki kodu kontrol edin. Tek başına konsol çıktısını saklamak istiyorsanız rapora ayrıca ekleyin.</li>
+      <li>Öğrenciden iki cümle isteyin. Hangi hesaplama seçeneğini kullandı? Bulgusundan hangi sonuca varabilir?</li>
+    </ol>
+  </section>
+  <footer>
+    <strong>Pilot geri bildirimi</strong> · Hangi adımda yardım gerekti? Kendi dersinizde hangi tabloyu veya terimi değiştirirdiniz? Bir sonraki derste bu aracı kullanmanız için ne eksik?
+    <p>Pilot sırasında örnek veri kullanın. Geri bildirim için tarayıcı, takıldığınız adım ve gözlediğiniz sonucu yazmanız yeterli.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -109,7 +109,7 @@
   st <- numeric(N); st[o] <- rk
   sx <- st[seq_along(x)]; sy <- st[-seq_along(x)]
   w <- .np_wmw(sx, sy, alt, exact, TRUE)
-  list(ST = w$W, p = w$p, method = w$method, Rx = sum(sx), Ry = sum(sy), nx = length(x), ny = length(y))
+  list(ST = w$W, p = w$p, method = w$method, exact = w$exact, Rx = sum(sx), Ry = sum(sy), nx = length(x), ny = length(y))
 }
 
 # ---- Nemenyi (K bağımsız; ki-kare yaklaşımı) -----------------------------------------------------------
@@ -257,17 +257,20 @@ rders_np_one_sample <- function(data, opts = list()) {
         wr[[length(wr) + 1]] <- rders_b_df(row = c("Negatif Sıralar", "Pozitif Sıralar", "Eşitlikler", "Toplam"), n = c(nneg, npos, nz, n),
           mr = c(if (nneg) sp$Sn / nneg else NA, if (npos) sp$Sp / npos else NA, NA, NA), sr = c(if (nneg) sp$Sn else NA, if (npos) sp$Sp else NA, NA, NA), `_group` = v)
         wt[[length(wt) + 1]] <- rders_b_df(v = v, V = rw$V, z = sp$z, pz = sp$p, pr = rw$p, meth = rw$method, basis = sp$basis)
-        apa <- c(apa, sprintf("%s için Wilcoxon işaretli sıralar testi (%s) %s, V = %s, Z = %s, %s (R: %s).", v, .np_alt_word(alt, "tek yönlü", "tek yönlü"),
-          if (rw$p < .05) sprintf("ortancanın %s olduğu hipotezini reddetti", format(mu)) else sprintf("ortancanın %s'dan farklı olduğuna dair kanıt bulmadı", format(mu)),
-          rders_fmt(rw$V, 1), rders_fmt(sp$z), rders_b_pp(sp$p), rders_b_pp(rw$p)))
-        interp <- c(interp, sprintf("%s (Wilcoxon): pozitif sıra toplamı V = %s. SPSS tarzı asimptotik Z = %s, p %s; R'ın wilcox.test sonucu p %s (%s). H1: %s.%s", v, rders_fmt(rw$V, 1), rders_fmt(sp$z), rders_fmt_p(sp$p), rders_fmt_p(rw$p), tolower(rw$method), hyp,
-          if (sp$m < 10) " Not: çok az gözlem var; kesin p değerini (R) esas alın." else ""))
+        decision <- if (rw$p < .05) "sıfır hipotezi reddedildi" else "sıfır hipotezi reddedilemedi"
+        disagreement <- (rw$p < .05) != (sp$p < .05)
+        apa <- c(apa, sprintf("%s için Wilcoxon işaretli sıralar testinde (%s) R sonucuna göre %s, V = %s, %s (%s). SPSS asimptotik sonucu Z = %s, %s.",
+          v, .np_alt_word(alt, "tek yönlü", "tek yönlü"), decision, rders_fmt(rw$V, 1), rders_b_pp(rw$p), tolower(rw$method), rders_fmt(sp$z), rders_b_pp(sp$p)))
+        interp <- c(interp, sprintf("%s (Wilcoxon): H1: %s. R yöntemi (%s) ile p %s, SPSS asimptotik yöntemle p %s. %sR sonucu esas alındığında α = .05 düzeyinde %s.%s",
+          v, hyp, tolower(rw$method), rders_fmt_p(rw$p), rders_fmt_p(sp$p),
+          if (disagreement) "İki yöntem farklı kararlara yol açıyor. " else "", decision,
+          if (sp$m < 10 && !rw$exact) " Sıfırdan farklı gözlem sayısı az olduğundan normal yaklaşımı dikkatle yorumlayın." else ""))
+        code <- c(code, "# Wilcoxon işaretli sıralar testi",
+          sprintf("wilcox.test(x, mu = mu, alternative = %s, exact = %s, correct = TRUE)   # R: V ve p", rders_b_q(aw), rw$exact),
+          "d <- x - mu; d <- d[d != 0]; r <- rank(abs(d)); c(Negatif = sum(r[d < 0]), Pozitif = sum(r[d > 0]))",
+          "# SPSS: bağ düzeltmeli, süreklilik düzeltmesiz asimptotik p",
+          sprintf("wilcox.test(x, mu = mu, alternative = %s, exact = FALSE, correct = FALSE)$p.value", rders_b_q(aw)))
       }
-      code <- c(code, "# Wilcoxon işaretli sıralar testi",
-        sprintf("wilcox.test(x, mu = mu, alternative = %s, exact = %s, correct = TRUE)   # V ve p (n < 50, bağ yoksa kesin p)", rders_b_q(aw), if (exact) "TRUE" else "NULL"),
-        "d <- x - mu; d <- d[d != 0]; r <- rank(abs(d)); c(Negatif = sum(r[d < 0]), Pozitif = sum(r[d > 0]))   # SPSS sıra toplamları",
-        "m <- length(d); t <- table(r); z <- (min(sum(r[d < 0]), sum(r[d > 0])) - m * (m + 1) / 4) / sqrt(m * (m + 1) * (2 * m + 1) / 24 - sum(t^3 - t) / 48)",
-        "2 * pnorm(-abs(z))   # SPSS: asimptotik iki yönlü p (süreklilik düzeltmesiz, bağ düzeltmeli)")
     }
   }
   blocks[[length(blocks) + 1]] <- rders_b_tbl("descriptives", "Betimsel İstatistikler", do.call(rbind, dr),

@@ -14,7 +14,9 @@ d <- data.frame(
   ad = c("Ayşe","Can","Deniz","Ece","Fatma","Gül","Hakan","Işık","Jale","Kemal"))
 write_sav(d, commandArgs(TRUE)[1])
 '''
-    subprocess.run(['Rscript', '-e', r, str(sav)], check=True, env={**os.environ, 'LC_ALL': 'C.UTF-8'})
+    # Windows Rscript can silently truncate a multiline -e expression.
+    subprocess.run(['Rscript', '--vanilla', '-', str(sav)], input=r, encoding='utf-8',
+                   check=True, env={**os.environ, 'LC_ALL': 'English_United States.utf8' if os.name == 'nt' else 'C.UTF-8'})
     import openpyxl
     wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'Veri'
     ws.append(['ad', 'yas', 'not1', 'bolum'])

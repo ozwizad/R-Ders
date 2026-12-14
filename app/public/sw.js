@@ -1,9 +1,9 @@
 // K10: yalnızca VARLIK önbelleği. Sürümlü önbellek adı; eski sürümler etkinleşmede silinir.
 // Yalnızca kendi origin'imizdeki <base>/webr/ ve <base>/r/ GET istekleri cache-first. Çapraz origin ASLA önbelleğe alınmaz.
 const BUILD_ID = '__BUILD_ID__'; // vite eklentisi derlemede gerçek değerle değiştirir (R dosyaları + WebR sürümü özeti)
-const PREFIX = 'rders-assets-';
-const CACHE = PREFIX + BUILD_ID;
 const scope = new URL(self.registration.scope).pathname; // ör. "/" ya da "/rders/"
+const PREFIX = 'rders-assets-' + encodeURIComponent(scope) + '-';
+const CACHE = PREFIX + BUILD_ID;
 const CACHED_DIRS = [scope + 'webr/', scope + 'r/'];
 
 // Y1: /webr/* yanıtlarına CSP başlığı ekle (public/_headers ile AYNI metin). Başlık veremeyen barındırmada (GitHub Pages,
@@ -39,8 +39,13 @@ self.addEventListener('fetch', (event) => {
   if (req.headers.has('range')) return; // kısmi içerik önbelleğe alınmaz
   event.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE);
-      const hit = await cache.match(req);
+      let cache, hit;
+      try {
+        cache = await caches.open(CACHE);
+        hit = await cache.match(req);
+      } catch {
+        return withCsp(await fetch(req), url);
+      }
       if (hit) return withCsp(hit, url);
       const res = await fetch(req);
       if (res.ok && res.type === 'basic' && res.status === 200) {

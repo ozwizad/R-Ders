@@ -938,7 +938,7 @@
      }
     },
     {
-     "text": "n = 8 < 50 olduğu için Shapiro-Wilk sonucuna bakılır. p < 0.05 → normallik sağlanmıyor → parametrik olmayan test."
+     "text": "Shapiro-Wilk sonucunu kutu grafiğiyle birlikte inceleyin. 200 günlük gözlem dağılımı nasıl etkiliyor? Wilcoxon sonucunu ortanca açısından yorumlamadan önce dağılımın simetrisini tartışın."
     },
     {
      "text": "Adım 2 — Analiz → Parametrik Olmayan Testler → Tek Örneklem Konum Testleri: test değeri 30, iki yönlü, Wilcoxon. (SPSS: Analyze → Nonparametric Tests → One Sample → Settings → \"Compare median to hypothesized (Wilcoxon signed-rank test)\".)",
@@ -981,7 +981,7 @@
      "value": "0.093"
     }
    ],
-   "answer": "Shapiro-Wilk p = 0.003 < 0.05 → veriler normal dağılmıyor. Wilcoxon işaretli sıra sayıları testi p = 0.093 > 0.05 → H0 reddedilemez; ortancanın 30 olduğu %95 güvenle söylenebilir."
+   "answer": "Shapiro-Wilk testi normal dağılımdan sapmaya işaret ediyor (p = 0.003). Wilcoxon işaretli sıralar testinde p = 0.093. %5 anlamlılık düzeyinde H0 reddedilemez. Bu sonuç ortancanın 30 gün olduğunu kanıtlamaz. Ortanca yorumu için farkların simetrisi de değerlendirilmelidir."
   },
   {
    "id": "u1_s1",
@@ -1354,7 +1354,7 @@
     }
    ],
    "notes": [
-    "Veride 30'a eşit ve kendi aralarında bağlı değerler var; kesin (exact) p hesaplanamaz, normal yaklaşım kullanılır (hocanın kodunda exact=FALSE)."
+    "Veride 30'a eşit ve kendi aralarında bağlı değerler var; bu örnekte hocanın koduyla aynı normal yaklaşım kullanılır (exact=FALSE)."
    ]
   },
   {
@@ -1390,7 +1390,7 @@
      "value": "0.098"
     }
    ],
-   "answer": "p = 0.098 > 0.05 → H0 reddedilemez; ortalamadan sapmaların rasgele olduğu %95 güvenle söylenebilir."
+   "answer": "Seriler testinde p = 0.098. %5 anlamlılık düzeyinde ortalamadan sapmaların rasgeleliği hipotezini reddetmek için yeterli kanıt yoktur."
   },
   {
    "id": "u1_s9",

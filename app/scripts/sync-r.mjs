@@ -4,7 +4,7 @@
 //   ../r/inst/sample/*.csv -> public/ornek-veri.csv
 //   node_modules/webr/dist -> public/webr/  (YALNIZCA çalışma için gerekli dosyalar; bkz. docs/BOYUT.md)
 //                             + public/webr/assets.json (indirme ilerlemesi için dosya listesi)
-import { cpSync, mkdirSync, readdirSync, writeFileSync, existsSync, rmSync, statSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, writeFileSync, existsSync, rmSync, statSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,7 +18,7 @@ if (existsSync(join(rDir, 'R'))) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const files = readdirSync(join(rDir, 'R')).filter((f) => /^[A-Za-z0-9_.-]+\.R$/.test(f)).sort();
-  for (const f of files) cpSync(join(rDir, 'R', f), join(out, f));
+  for (const f of files) copyFileSync(join(rDir, 'R', f), join(out, f));
   writeFileSync(join(pub, 'r', 'manifest.json'), JSON.stringify({ files }, null, 2));
   console.log(`[sync] ${files.length} R dosyası -> public/r/R`);
 } else console.warn('[sync] ../r/R bulunamadı, atlandı');
@@ -27,13 +27,13 @@ if (existsSync(join(rDir, 'R'))) {
 const katalog = join(root, '..', 'shared', 'katalog.json');
 if (existsSync(katalog)) {
   mkdirSync(join(root, 'src', 'generated'), { recursive: true });
-  cpSync(katalog, join(root, 'src', 'generated', 'katalog.json'));
+  copyFileSync(katalog, join(root, 'src', 'generated', 'katalog.json'));
   console.log('[sync] katalog.json -> src/generated');
 }
 const sample = join(rDir, 'inst', 'sample', 'ornek-veri.csv');
-if (existsSync(sample)) cpSync(sample, join(pub, 'ornek-veri.csv'));
+if (existsSync(sample)) copyFileSync(sample, join(pub, 'ornek-veri.csv'));
 const sampleMeta = join(rDir, 'inst', 'sample', 'ornek-veri.meta.json');
-if (existsSync(sampleMeta)) cpSync(sampleMeta, join(pub, 'ornek-veri.meta.json'));
+if (existsSync(sampleMeta)) copyFileSync(sampleMeta, join(pub, 'ornek-veri.meta.json'));
 
 // ---- WebR çalışma zamanı (asgari küme) ----
 // Tarayıcıda ve Node'da denendi: R.js, R.wasm, libRblas.so, libRlapack.so, webr-worker.js yeterli.
@@ -49,7 +49,7 @@ if (existsSync(webr)) {
   const EXTRA = ['vfs/usr/lib/R/library/translations/DESCRIPTION'];
   for (const f of [...REQUIRED, ...EXTRA]) {
     mkdirSync(dirname(join(wOut, f)), { recursive: true });
-    cpSync(join(webr, f), join(wOut, f));
+    copyFileSync(join(webr, f), join(wOut, f));
     files.push({ path: f, size: statSync(join(webr, f)).size });
   }
   const ver = JSON.parse(readFileSync(join(root, 'node_modules', 'webr', 'package.json'), 'utf8')).version;

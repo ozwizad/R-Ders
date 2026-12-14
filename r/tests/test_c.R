@@ -75,6 +75,27 @@ check(near(col(pe, "b")[colc(pe, "term") == "(Ölçek)"], sc), "(Ölçek) = Pear
 check(near(blk(o, "omnibus")$rows[[1]]$chi, (mo$null.deviance - mo$deviance) / sc), "omnibus: ölçeklenmiş sapma farkı (offset'li boş model)")
 check(code_runs(o, wo), "üretilen kod çalışıyor (offset)")
 
+cat("\n[genlin: negatif binom, sabit θ, log bağı]\n")
+counts <- data.frame(y = c(0, 5, 1, 10, 0, 22, 8, 6, 3, 9, 15, 35), x = 1:12, off = log(rep(c(1, 2), 6)))
+nb_opts <- list(dv = "y", ivs = "x", dist = "negbin", theta = 2.5, offset = "off", save = "pred")
+nb <- run("genlin", counts, nb_opts)
+check(std_ok(nb) && code_runs(nb, counts), "negatif binom: sözleşme ve bağımsız R kodu")
+if (have("MASS")) {
+  ref <- glmt(y ~ x + offset(off), family = MASS::negative.binomial(2.5), data = counts)
+  nb_est <- blk(nb, "parameter_estimates")
+  check(near(col(nb_est, "b")[1:2], coef(ref)) &&
+        near(col(nb_est, "se")[1:2], summary(ref, dispersion = 1)$coefficients[, 2]),
+        "negatif binom: katsayı ve standart hata = MASS")
+  nb_gof <- col(blk(nb, "goodness_of_fit"), "v")
+  check(near(nb_gof[c(1, 3, 5, 6)], c(deviance(ref), sum(residuals(ref, "pearson")^2), logLik(ref), AIC(ref))) &&
+        near(blk(nb, "omnibus")$rows[[1]]$chi, ref$null.deviance - deviance(ref)),
+        "negatif binom: sapma, Pearson, log olabilirlik, AIC ve omnibus = MASS")
+}
+for (bad in list(list(theta = 0), list(theta = -1), list(link = "identity"))) {
+  check(is_err(run("genlin", counts, modifyList(nb_opts, bad)), "BAD_OPTION"), "negatif binom: geçersiz θ ya da bağ reddedilir")
+}
+check(is_err(run("genlin", transform(counts, y = y + 0.5), nb_opts), "BAD_OPTION"), "negatif binom: kesirli sayım reddedilir")
+
 cat("\n[genlin: binom-logit / probit, mtcars]\n")
 mt <- mtcars
 o <- run("genlin", mt, list(dv = "am", ivs = c("wt", "hp"), dist = "binomial"))
@@ -121,6 +142,17 @@ check(code_runs(run("genlin", wn, list(dv = "y\"z", ivs = "ders saati")), wn), "
 cat("\n[loglinear: UCBAdmissions]\n")
 u <- as.data.frame(UCBAdmissions); ucb <- u[rep(seq_len(nrow(u)), u$Freq), c("Admit", "Gender", "Dept")]
 o <- run("loglinear", ucb, list(factors = c("Admit", "Gender", "Dept"), method = "enter"))
+check(is.null(blk(o, "parameter_estimates")), "loglineer: parametre tahminleri isteğe bağlı")
+local({
+  fitted <- run("loglinear", ucb, list(factors = c("Admit", "Gender", "Dept"), method = "enter", enter_order = 2, parameters = TRUE))
+  estimates <- blk(fitted, "parameter_estimates")
+  ref <- summary(glmt(Freq ~ (Admit + Gender + Dept)^2, poisson, data = u))$coefficients
+  check(near(col(estimates, "b"), ref[, 1]), "loglineer: etkileşimli B = Poisson glm")
+  check(near(col(estimates, "se"), ref[, 2]) && near(col(estimates, "p"), ref[, 4]), "loglineer: SH ve p = Poisson glm")
+  check(code_runs(fitted, ucb), "loglineer: üretilen parametre kodu çalışır")
+  check(is.null(.ll_parameters(as.table(matrix(c(1, 0, 3, 2), 2)), list(1:2))), "loglineer: boş hücreli doymuş modelde tahmin gösterilmez")
+  check(is.null(.ll_parameters(array(1, c(8, 8, 8)), list(1:3))), "loglineer: büyük tasarım matrisi kurulmaz")
+})
 check(std_ok(o), "v0.3 sözleşme + APA + yorum")
 dev_of <- function(f) { m <- glmt(f, poisson, data = u); c(deviance(m), df.residual(m), sum(residuals(m, "pearson")^2)) }
 kw <- blk(o, "kway_tests"); lr <- col(kw, "lr"); dfk <- col(kw, "df"); pe_ <- col(kw, "pe")

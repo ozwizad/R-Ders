@@ -96,9 +96,9 @@ export function AboutDialog() {
   return (
     <Modal open onClose={closeDialog} title="R-Ders hakkında" width={500} footer={<Button onClick={closeDialog}>Kapat</Button>}>
       <div className="flex flex-col gap-2 text-sm">
-        <p><b>R-Ders</b>, istatistik dersleri için Türkçe, SPSS tarzı bir öğretim aracıdır. Menüden yaptığınız her seçim temiz bir R koduna çevrilir; sonuçlar APA tablosu olarak gelir.</p>
-        <p>Verileriniz bilgisayarınızdan ayrılmaz: hesaplama R'ın tarayıcıdaki sürümüyle (WebR) sizin cihazınızda yapılır, hiçbir sunucuya veri gönderilmez.</p>
-        <p className="text-muted">Sürüm 1.8.1 · Analiz kataloğu {catalog.version}</p>
+        <p><b>R-Ders</b>, istatistik dersleri için Türkçe, SPSS tarzı bir öğretim aracıdır. Analizlerin R kodunu inceleyebilir, sonuçları SPSS veya APA biçiminde görüntüleyebilirsiniz.</p>
+        <p>WebR hesaplamaları cihazınızda yapar. R panelindeki Kütüphane ile kendi .R dosyalarınızı inceleyip çalıştırabilirsiniz.</p>
+        <p className="text-muted">Sürüm 1.8.1 · 14 Aralık 2026 pilotu · Analiz kataloğu {catalog.version}</p>
       </div>
     </Modal>
   );

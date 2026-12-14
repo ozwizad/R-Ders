@@ -63,7 +63,7 @@
           "choices": [ ["observed","Gözlenen"], ["expected","Beklenen"], ["row_pct","Satır %"], ["col_pct","Sütun %"], ["total_pct","Toplam %"], ["std_resid","Standartlaştırılmış artık"], ["adj_resid","Düzeltilmiş std. artık"] ] },
         { "id": "chisq", "label": "Ki-kare testleri (Pearson, olabilirlik oranı, Fisher, doğrusal ilişki)", "type": "bool", "default": true, "group": "İstatistikler" },
         { "id": "measures", "label": "İlişki ölçüleri", "type": "multi", "group": "İstatistikler", "default": ["phi_v"],
-          "choices": [ ["phi_v","Phi ve Cramér V"], ["cc","Kontenjans katsayısı"], ["lambda","Lambda"], ["gamma","Gamma"], ["tau","Kendall tau-b / tau-c"], ["kappa","Kappa"], ["mcnemar","McNemar"], ["risk","Risk / Odds oranı (2×2)"] ] },
+          "choices": [ ["phi_v","Phi ve Cramér V"], ["cc","Kontenjans katsayısı"], ["lambda","Lambda"], ["gk_tau","Goodman-Kruskal tau"], ["somers","Somers d"], ["gamma","Gamma"], ["tau","Kendall tau-b / tau-c"], ["kappa","Kappa"], ["mcnemar","McNemar"], ["risk","Risk / Odds oranı (2×2)"] ] },
         { "id": "chart", "label": "Kümelenmiş çubuk grafik", "type": "bool", "default": false, "group": "Grafikler" }
       ]
     },
@@ -93,7 +93,7 @@
       "options": [
         { "id": "levels", "label": "Gruplar (iki değer, virgülle; boşsa ilk iki düzey)", "type": "text", "default": "", "group": "Model" },
         { "id": "conf", "label": "Güven aralığı (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "Seçenekler" },
-        { "id": "effect", "label": "Etki büyüklüğü (Cohen d, Hedges g)", "type": "bool", "default": true, "group": "Seçenekler" }
+        { "id": "effect", "label": "Etki büyüklüğü (Cohen d, Hedges g, Glass delta)", "type": "bool", "default": true, "group": "Seçenekler" }
       ]
     },
     "ttest_paired": {
@@ -245,16 +245,18 @@
         {"id": "kway", "label": "K-yönlü ve daha yüksek dereceli etki testleri", "type": "bool", "default": true, "group": "Çıktı"},
         {"id": "partial", "label": "Kısmi ilişki testleri", "type": "bool", "default": true, "group": "Çıktı"},
         {"id": "steps", "label": "Eleme adımları", "type": "bool", "default": true, "group": "Çıktı"},
-        {"id": "cells", "label": "Gözlenen ve beklenen frekanslar, artıklar", "type": "bool", "default": true, "group": "Çıktı"}
+        {"id": "cells", "label": "Gözlenen ve beklenen frekanslar, artıklar", "type": "bool", "default": true, "group": "Çıktı"},
+        {"id": "parameters", "label": "Son modelin parametre tahminleri", "type": "bool", "default": false, "group": "Çıktı"}
       ]
     },
     "genlin": {
-      "title": "Genelleştirilmiş Doğrusal Modeller", "help": "Normal, Poisson, binom ya da gamma dağılımı ve uygun bağ fonksiyonuyla (ör. Poisson-log, binom-logit) model kurar; SPSS GENLIN tablolarını verir. Kategorik yordayıcılar faktör, sayısal olanlar kovaryat sayılır.",
+      "title": "Genelleştirilmiş Doğrusal Modeller", "help": "Normal, Poisson, negatif binom, binom veya gamma dağılımıyla model kurar. Aşırı yayılımlı sayımlar için negatif binom, log bağı ve sabit θ kullanır (varyans = μ + μ²/θ). Kategorik yordayıcılar faktör, sayısal olanlar kovaryat sayılır.",
       "slots": [ { "id": "dv", "label": "Bağımlı Değişken", "min": 1, "max": 1, "measure": "any" },
-                 { "id": "ivs", "label": "Faktör(ler) ve Kovaryatlar", "min": 1, "max": 30, "measure": "any" },
+                 { "id": "ivs", "label": "Faktörler ve Ortak Değişkenler", "min": 1, "max": 30, "measure": "any" },
                  { "id": "offset", "label": "Offset (isteğe bağlı)", "min": 0, "max": 1, "measure": "scale" } ],
       "options": [
-        {"id": "dist", "label": "Olasılık dağılımı", "type": "enum", "default": "normal", "group": "Model", "choices": [["normal", "Normal"], ["poisson", "Poisson"], ["binomial", "Binom (iki düzeyli yanıt)"], ["gamma", "Gamma"]]},
+        {"id": "dist", "label": "Olasılık dağılımı", "type": "enum", "default": "normal", "group": "Model", "choices": [["normal", "Normal"], ["poisson", "Poisson"], ["negbin", "Negatif binom (sabit θ, log bağı)"], ["binomial", "Binom (iki düzeyli yanıt)"], ["gamma", "Gamma"]]},
+        {"id": "theta", "label": "Negatif binom için sabit θ", "type": "number", "default": 1, "min": 0.0001, "max": 1000000, "group": "Model"},
         {"id": "link", "label": "Bağ fonksiyonu", "type": "enum", "default": "auto", "group": "Model", "choices": [["auto", "Dağılıma göre varsayılan (normal: özdeşlik, Poisson: log, binom: logit, gamma: log)"], ["identity", "Özdeşlik"], ["log", "Log"], ["logit", "Logit"], ["probit", "Probit"], ["cloglog", "Tamamlayıcı log-log"], ["inverse", "Ters"]]},
         {"id": "event", "label": "Binom: modellenen olay", "type": "enum", "default": "last", "group": "Model", "choices": [["last", "Son (yüksek) düzey"], ["first", "İlk (düşük) düzey"]]},
         {"id": "scale", "label": "Ölçek parametresi", "type": "enum", "default": "auto", "group": "İstatistikler", "choices": [["auto", "Varsayılan (normal/gamma: maks. olabilirlik, Poisson/binom: 1)"], ["ml", "Maksimum olabilirlik"], ["pearson", "Pearson ki-kare / sd"], ["deviance", "Sapma / sd"], ["one", "Sabit 1"]]},
@@ -558,7 +560,7 @@
       "options": [
         { "id": "dist", "label": "Test dağılımı", "type": "enum", "default": "normal", "group": "Model", "choices": [ ["normal","Normal"], ["uniform","Düzgün"], ["poisson","Poisson"], ["exponential","Üstel"] ] },
         { "id": "lilliefors", "label": "Lilliefors düzeltmesi (normal için)", "type": "bool", "default": true, "group": "Model" },
-        { "id": "params", "label": "Parametreler (boşsa veriden): normal 'ort, ss'; düzgün 'min, maks'; poisson 'λ'; üstel 'oran'", "type": "text", "default": "", "group": "Model" },
+        { "id": "params", "label": "Parametreler (boşsa veriden): normal 'ort, ss'; düzgün 'min, maks'; Poisson 'λ'; üstel 'oran'", "type": "text", "default": "", "group": "Model" },
         { "id": "cvm", "label": "Cramér-von Mises testi de", "type": "bool", "default": false, "group": "Seçenekler" }
       ]
     },
@@ -642,7 +644,7 @@
       "options": [
         { "id": "stat", "label": "Çubuklar", "type": "enum", "default": "ci", "group": "Çubuk", "choices": [ ["ci","Ortalama ± güven aralığı"], ["se","Ortalama ± k × standart hata"], ["sd","Ortalama ± k × standart sapma"] ] },
         { "id": "level", "label": "Güven düzeyi (%)", "type": "number", "default": 95, "min": 50, "max": 99.9, "group": "Çubuk" },
-        { "id": "mult", "label": "Çarpan k (SH ve SS için)", "type": "number", "default": 2, "min": 0.1, "max": 10, "group": "Çubuk" }
+        { "id": "mult", "label": "Çarpan k (standart hata ve standart sapma için)", "type": "number", "default": 2, "min": 0.1, "max": 10, "group": "Çubuk" }
       ]
     },
     "graph_scattermatrix": {
@@ -672,7 +674,7 @@
         { "id": "maxit", "label": "En çok yineleme", "type": "number", "default": 10, "min": 1, "max": 1000, "group": "Yineleme" },
         { "id": "conv", "label": "Yakınsama ölçütü (başlangıç merkezleri arası en küçük uzaklığın oranı)", "type": "number", "default": 0, "min": 0, "max": 1, "group": "Yineleme" },
         { "id": "membership", "label": "Küme üyeliği tablosu (en çok 200 gözlem)", "type": "bool", "default": false, "group": "Çıktı" },
-        { "id": "plot", "label": "Dağılım grafiği (ilk iki değişken)", "type": "bool", "default": true, "group": "Çıktı" },
+        { "id": "plot", "label": "Saçılım grafiği (ilk iki değişken)", "type": "bool", "default": true, "group": "Çıktı" },
         { "id": "save", "label": "Veriye kaydet", "type": "multi", "default": [], "group": "Kaydet", "choices": [ ["cluster","Küme üyeliği"], ["dist","Küme merkezine uzaklık"] ] }
       ]
     },

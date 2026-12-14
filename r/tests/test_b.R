@@ -267,7 +267,8 @@ sc <- Filter(function(b) identical(b$kind, "scree"), o$blocks)[[1]]; check(near(
 check(code_runs(o, fd), "üretilen kod çalışıyor (pca)")
 # promax
 op <- run("factor", fd, list(vars = vn, rotation = "promax", n_mode = "fixed", n_factors = 3))
-pm <- promax(Lp[, 1:3] * 0 + (prcomp(fd, scale. = TRUE)$rotation[, 1:3] %*% diag(prcomp(fd, scale. = TRUE)$sdev[1:3])), m = 4); Phi <- solve(crossprod(pm$rotmat))
+pm <- promax(pc$rotation[, 1:3] %*% diag(pc$sdev[1:3]), m = 4)
+Phi <- solve(crossprod(pm$rotmat))
 fc <- blk(op, "factor_correlation")$rows; phi <- sapply(1:3, function(j) vapply(fc, function(r) r[[paste0("f", j)]], 0))
 check(near(abs(phi), abs(Phi), 1e-8) && near(diag(phi), rep(1, 3)), "promax: faktör korelasyon matrisi = solve(crossprod(rotmat))")
 check(!is.null(blk(op, "pattern")) && !is.null(blk(op, "structure")) && is.null(blk(op, "transformation")), "promax: örüntü + yapı matrisleri")

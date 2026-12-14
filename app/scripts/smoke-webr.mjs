@@ -89,6 +89,8 @@ for (const id of Object.keys(catalog.analyses)) {
 
 // ---- run(code) ve doğrulama denetimleri ----
 const extra = [];
+const aliases = await core.run('stopifnot(is.data.frame(data), identical(data, veri), identical(data, .rders_data))');
+extra.push(['Düz R örnekleri ve dönüşümler aynı veriyi kullanıyor', !aliases.error]);
 const r1 = await core.run('x <- 1:3\ncat("merhaba\\n")\nmean(x)');
 extra.push(['run(): stdout yakalama', r1.stdout.includes('merhaba') && r1.stdout.includes('[1] 2') && !r1.error]);
 const r2 = await core.run('stop("boom")');

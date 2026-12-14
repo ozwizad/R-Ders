@@ -9,7 +9,6 @@ export interface WebRFull extends WebRLike {
   FS: { mkdir(p: string): Promise<unknown>; writeFile(p: string, d: Uint8Array): Promise<unknown> };
   evalRString(code: string): Promise<string>;
   evalR(code: string): Promise<{ toArray(): Promise<(string | null)[]> }>;
-  destroy(obj: unknown): Promise<void>;
   RList: new (v: unknown) => Promise<unknown>;
 }
 
@@ -101,6 +100,14 @@ export class RCore {
     return p;
   }
 
+  private async bind(name: string, value: unknown) {
+    try {
+      await this.webR.objs.globalEnv.bind(name, value);
+    } finally {
+      await this.webR.destroy(value);
+    }
+  }
+
   /** R-Ders R dosyalarını VFS'ye yazar ve (UTF-8) source eder. Paket kurulumu YOK (K20). */
   async boot(files: { name: string; text: string }[], onProgress?: (msg: string) => void): Promise<void> {
     const { webR } = this;
@@ -111,7 +118,7 @@ export class RCore {
       if (!/^[A-Za-z0-9_.-]+\.R$/.test(f.name)) throw new Error(`Geçersiz R dosya adı: ${f.name}`);
       await webR.FS.writeFile(`${R_DIR}/${f.name}`, enc.encode(f.text));
     }
-    await webR.objs.globalEnv.bind('.rders_files', await new webR.RCharacter(files.map((f) => f.name)));
+    await this.bind('.rders_files', await new webR.RCharacter(files.map((f) => f.name)));
     await webR.evalRVoid('options(warn = 1, stringsAsFactors = FALSE)');
     const err = await webR.evalRString(
       `local({ msg <- character(0)
@@ -132,7 +139,7 @@ export class RCore {
    *  `source`: lockdown.ts > lockdownSource(). Kilitten sonra `webr::eval_js` artık JS çalıştıramamalıdır (iç eval süzgeci atar); bu da doğrulanır. */
   async lockRWorker(source: string): Promise<void> {
     const { webR } = this;
-    await webR.objs.globalEnv.bind('.rders_lock', await new webR.RCharacter([source]));
+    await this.bind('.rders_lock', await new webR.RCharacter([source]));
     const res = await webR.evalRString(
       'local({ r <- tryCatch(as.character(webr::eval_js(.rders_lock, FALSE)), error = function(e) paste0("fail:", conditionMessage(e))); rm(.rders_lock, envir = globalenv()); r })',
     );
@@ -161,10 +168,10 @@ export class RCore {
     return this.serial(async () => {
       try {
         const { webR } = this;
-        await webR.objs.globalEnv.bind('.rders_id', await new webR.RCharacter([id]));
+        await this.bind('.rders_id', await new webR.RCharacter([id]));
         // Olguları Ağırlıklandır / Dosyayı Böl: kullanıcı seçeneklerinden SONRA, doğrulamadan sonra eklenir (yalnızca motor ekler; paketlerden gelemez)
         const clean = cleanOpts({ ...v.opts, ...dataPrepOpts(this.data) });
-        if (Object.keys(clean).length) await webR.objs.globalEnv.bind('.rders_opts', await new webR.RList(clean));
+        if (Object.keys(clean).length) await this.bind('.rders_opts', await new webR.RList(clean));
         else await webR.evalRVoid('.rders_opts <- list()');
         const text = await webR.evalRString('rders_run(.rders_id, .rders_data, .rders_opts)');
         const parsed = parseContractJson(text);
@@ -181,10 +188,10 @@ export class RCore {
     return this.serial(async () => {
       const { webR } = this;
       try {
-        await webR.objs.globalEnv.bind('.rders_code', await new webR.RCharacter([String(code)]));
+        await this.bind('.rders_code', await new webR.RCharacter([String(code)]));
         const res = await webR.evalR('.rders_eval(.rders_code)');
-        const [stdout, stderr, errmsg, last] = (await res.toArray()).map((x) => x ?? '');
-        await webR.destroy(res);
+        const values = await res.toArray().finally(() => webR.destroy(res));
+        const [stdout, stderr, errmsg, last] = values.map((x) => x ?? '');
         let analysis: AnalysisResult | undefined = parseContractJson(stdout) ?? undefined;
         if (!analysis && last) analysis = parseContractJson(last) ?? undefined; // son değer tek elemanlı karakter + sözleşme JSON'u
         const error = errmsg && !analysis ? engineError(errmsg, 'UNKNOWN', errmsg) : undefined;

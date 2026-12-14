@@ -127,6 +127,7 @@ export const R_MAKE_DF = `
 
 /** Asgari WebR yüzeyi (tip bağımsızlığı için). */
 export interface WebRLike {
+  destroy(obj: unknown): Promise<void>;
   RDouble: new (v: (number | null)[]) => Promise<unknown>;
   RInteger: new (v: (number | null)[]) => Promise<unknown>;
   RCharacter: new (v: (string | null)[]) => Promise<unknown>;
@@ -138,25 +139,33 @@ export interface WebRLike {
 /** Hazırlanmış veriyi R'a yapılandırılmış nesne olarak yollar ve `veri` / `.rders_data` oluşturur. */
 export async function sendPrepared(webR: WebRLike, p: PreparedData): Promise<void> {
   const k = p.columns.length;
-  const colObjs: unknown[] = [];
-  for (const c of p.columns) {
-    const vals = p.nrow === 0 ? [null] : c.values; // boş vektör WebR'da hata verir; R tarafı n'e kırpar
-    colObjs.push(c.kind === 'numeric' ? await new webR.RDouble(vals) : await new webR.RInteger(vals));
-  }
-  const flatLevels = p.columns.flatMap((c) => c.levels);
-  const inp = await new webR.RList({
-    nrow: p.nrow,
-    names: k ? await new webR.RCharacter(p.columns.map((c) => c.name)) : await new webR.RCharacter([null]),
-    kinds: k ? await new webR.RCharacter(p.columns.map((c) => c.kind)) : await new webR.RCharacter([null]),
-    nlev: await new webR.RInteger(k ? p.columns.map((c) => c.levels.length) : [0]),
-    levels: await new webR.RCharacter(flatLevels.length ? flatLevels : [null]),
-    cols: await new webR.RList(colObjs.length ? colObjs : [await new webR.RDouble([null])]),
-  });
-  await webR.objs.globalEnv.bind('.rders_in', inp);
-  if (k === 0) {
-    await webR.evalRVoid('.rders_data <- data.frame(); veri <- .rders_data; rm(.rders_in)');
-  } else {
-    await webR.evalRVoid('.rders_data <- .rders_make_df(.rders_in); veri <- .rders_data; rm(.rders_in)');
+  const allocated: unknown[] = [];
+  const track = <T>(obj: T): T => {
+    allocated.push(obj);
+    return obj;
+  };
+  try {
+    const colObjs: unknown[] = [];
+    for (const c of p.columns) {
+      const vals = p.nrow === 0 ? [null] : c.values; // boş vektör WebR'da hata verir; R tarafı n'e kırpar
+      colObjs.push(track(c.kind === 'numeric' ? await new webR.RDouble(vals) : await new webR.RInteger(vals)));
+    }
+    const flatLevels = p.columns.flatMap((c) => c.levels);
+    const inp = track(await new webR.RList({
+      nrow: p.nrow,
+      names: track(k ? await new webR.RCharacter(p.columns.map((c) => c.name)) : await new webR.RCharacter([null])),
+      kinds: track(k ? await new webR.RCharacter(p.columns.map((c) => c.kind)) : await new webR.RCharacter([null])),
+      nlev: track(await new webR.RInteger(k ? p.columns.map((c) => c.levels.length) : [0])),
+      levels: track(await new webR.RCharacter(flatLevels.length ? flatLevels : [null])),
+      cols: track(await new webR.RList(colObjs.length ? colObjs : [track(await new webR.RDouble([null]))])),
+    }));
+    await webR.objs.globalEnv.bind('.rders_in', inp);
+    // Dönüşümler veri, bağımsız analiz örnekleri data adını kullanıyor.
+    const frame = k === 0 ? 'data.frame()' : '.rders_make_df(.rders_in)';
+    await webR.evalRVoid(`.rders_data <- ${frame}; veri <- .rders_data; data <- veri; rm(.rders_in)`);
+  } finally {
+    // R ortamındaki veri kalır, JS tarafındaki geçici tutamaçlar serbest bırakılır.
+    await Promise.allSettled(allocated.map((obj) => webR.destroy(obj)));
   }
 }
 

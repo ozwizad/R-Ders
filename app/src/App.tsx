@@ -9,7 +9,7 @@ import { Button } from './components/Button';
 import { Welcome } from './features/Welcome';
 import { FILTER_VAR } from './lib/ext';
 import { watchLaunchFiles } from './platform/tauri';
-import { applyTheme, cancelRun, doFilter, doSplit, doWeight, getEngine, isDarkNow, openFile, redo, runEditor, saveProject, setFont, setOutputStyle, setShowCode, setShowLabels, setSizes, setTheme, undo, toast } from './state/actions';
+import { applyTheme, cancelRun, doFilter, doSplit, doWeight, getEngine, isDarkNow, newDataset, openFile, redo, runEditor, saveProject, setFont, setOutputStyle, setShowCode, setShowLabels, setSizes, setTheme, undo, toast } from './state/actions';
 import { getState, setState, useStore } from './state/store';
 
 // Ağır ve ilk açılışta gerekmeyen bölümler ayrı parçalarda, ihtiyaç olunca yüklenir.
@@ -198,13 +198,22 @@ export default function App() {
   }, []);
   useEffect(() => { if (nOut > lastOut.current && narrow) setMobTab('out'); lastOut.current = nOut; }, [nOut, narrow]);
 
+  // Karşılama ekranında WebR indirmeyiz. Veri açılınca eşitlemeyle paralel başlat.
+  const hasData = ds !== null;
+  function startEditor() {
+    newDataset();
+    setState({ showCode: true });
+    setMobTab('code');
+  }
+  useEffect(() => {
+    if (hasData) void getEngine().catch(() => undefined);
+  }, [hasData]);
   useEffect(() => { applyTheme(); }, [theme, font]);
   useEffect(() => watchLaunchFiles((f) => void openFile(f)), []); // masaüstü: çift tıklanan/komut satırı dosyası
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const f = () => { if (getState().theme === 'system') applyTheme(); };
     mq.addEventListener('change', f);
-    void getEngine(); // R arka planda yüklenir; arayüz beklemez
     return () => mq.removeEventListener('change', f);
   }, []);
   useEffect(() => {
@@ -222,7 +231,7 @@ export default function App() {
       else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); void saveProject(); }
       else if (mod && e.key.toLowerCase() === 'z' && !inText) { e.preventDefault(); undo(); }
       else if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !inText) { e.preventDefault(); redo(); }
-      else if (mod && e.key === 'Enter' && !t.closest('.cm-editor') && getState().showCode) { e.preventDefault(); void runEditor(); }
+      else if (mod && e.key === 'Enter' && !t.closest('.cm-editor') && document.querySelector('.panel-code')) { e.preventDefault(); void runEditor(); }
     };
     const over = (e: DragEvent) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); setDragging(true); } };
     const leave = (e: DragEvent) => { if (e.relatedTarget === null) setDragging(false); };
@@ -250,7 +259,11 @@ export default function App() {
           <button type="button" className={chromeBtn} aria-pressed={menuOpen} aria-label={menuOpen ? 'Menüleri gizle' : 'Menüleri göster'} title="Menü çubuğunu göster/gizle" onClick={toggleMenu}><IconMenuLines />{!narrow && 'Menüler'}</button>
           {narrow && <button type="button" className={chromeBtn} aria-pressed={settingsOpen} aria-label="Görünüm ayarları" title="Görünüm ayarları" onClick={() => setSettingsOpen((v) => !v)}><span className="font-semibold" aria-hidden="true">Aa</span></button>}
           <div className={`chrome-controls items-center gap-2 ${narrow ? (settingsOpen ? 'flex w-full flex-wrap' : 'hidden') : 'flex'}`}>
-            {!narrow && <button type="button" className={chromeBtn} aria-pressed={showCode} title="R kodu panelini göster/gizle" onClick={() => setShowCode(!showCode)}><IconCode />{showCode ? 'Kodu gizle' : 'Kodu göster'}</button>}
+            {!narrow && <button type="button" className={chromeBtn} aria-pressed={hasData && showCode}
+              title={hasData ? 'R kodu panelini göster/gizle' : 'Boş veriyle R düzenleyicisini aç'}
+              onClick={hasData ? () => setShowCode(!showCode) : startEditor}>
+              <IconCode />{hasData && showCode ? 'Kodu gizle' : 'Kodu göster'}
+            </button>}
             <label className="flex items-center gap-1 text-xs text-chromemuted">Yazı
               <select aria-label="Yazı boyutu" value={font} onChange={(e) => setFont(e.target.value as 'small' | 'medium' | 'large')} className={chromeSelect}>
                 <option value="small">Küçük</option><option value="medium">Orta</option><option value="large">Büyük</option></select></label>
@@ -271,7 +284,7 @@ export default function App() {
       </header>
       <main ref={wrap} className="app-panels flex min-h-0 flex-1">
         {!ds ? (
-          <div className="min-w-0 flex-1"><Welcome /></div>
+          <div className="min-w-0 flex-1"><Welcome onStartEditor={startEditor} /></div>
         ) : narrow ? (
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="min-h-0 flex-1">

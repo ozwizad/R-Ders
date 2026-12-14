@@ -25,7 +25,7 @@ npm run tauri dev    # masaüstü kabuğu (Rust + Tauri v2)
 npm run tauri build  # Windows .exe / kurulum paketi
 ```
 
-İlk açılışta "Örnek veriyle dene" ile 100 gözlemli, 16 değişkenli öğrenci verisi yüklenir; 31 analizin hepsi bu tek veri kümesiyle denenebilir
+İlk açılışta "Örnek veriyle dene" ile 100 gözlemli, 16 değişkenli öğrenci verisi yüklenir; 54 analizin hepsi bu tek veri kümesiyle denenebilir
 (`ders_calisma_saati, devamsizlik, onceki_not, final_notu, cinsiyet, bolum` + tekrarlı ölçüm `on_test/son_test/takip`, ikili `gecti`, Likert `madde1..5`, sıralı `memnuniyet`).
 Örnek veri `../r/inst/sample/uret_ornek_veri.R` ile yeniden üretilir:
 
@@ -38,7 +38,7 @@ cd ../r && LC_ALL=C.UTF-8 Rscript inst/sample/uret_ornek_veri.R
 | Komut | Ne sınar | Süre |
 |---|---|---|
 | `npm test` | Vitest: veri katmanı, içe/dışa aktarma, dönüşümler, kod üretici, APA biçimleme, CSV enjeksiyonu, fuzz | ~5 sn |
-| `npm run smoke` | Node'da gerçek WebR: 31 analizin hepsi (`node scripts/smoke-webr.mjs --webr public/webr`) | ~1 dk |
+| `npm run smoke` | Node'da gerçek WebR: 54 analizin hepsi (`node scripts/smoke-webr.mjs --webr public/webr`) | ~1 dk |
 | `npm run e2e` | Chromium + gerçek WebR, tam arayüz (aşağıya bakın) | ~5 dk |
 | `cd ../r && LC_ALL=C.UTF-8 Rscript tests/test_all.R` (+ `test_a.R`, `test_b.R`) | R analiz işlevleri | ~1 dk |
 
@@ -48,14 +48,14 @@ Python Playwright + Chromium gerekir (`pip install playwright && playwright inst
 
 ```bash
 npm run e2e                                   # derler, vite preview başlatır, her şeyi çalıştırır
-python3 tests/e2e/run_e2e.py analizler        # yalnızca 31 analiz
+python3 tests/e2e/run_e2e.py analizler        # yalnızca 54 analiz
 python3 tests/e2e/run_e2e.py akislar          # yalnızca akışlar (içe aktarma, dönüşümler, iptal, proje, dışa aktarma…)
 python3 tests/e2e/run_e2e.py hepsi -k ttest_ind,project_save_reload   # seçili testler
 RDERS_TALL=1 python3 tests/e2e/run_e2e.py analizler   # her çıktıyı ayrı PNG olarak kaydeder (görsel inceleme)
 RDERS_URL=http://localhost:4173 RDERS_SHOTS=/tmp/rders-e2e …          # adres ve ekran görüntüsü klasörü
 ```
 
-- **31 analiz:** her biri gerçek menüden açılır, değişkenler arayüzle (ok düğmesi) atanır, tüm seçenekler açılır, Tamam'a basılır.
+- **54 analiz:** her biri gerçek menüden açılır, değişkenler arayüzle (ok düğmesi) atanır, tüm seçenekler açılır, Tamam'a basılır.
   Çıktı, projeyi `.rders` olarak indirip içindeki gerçek R sonucuyla (`blocks`) karşılaştırılır: tablo/satır/sütun sayıları, grafik işaretleri, APA ve Yorum kutuları, varsayımlar, uyarılar; hata kartı ve konsol hatası olmamalı.
 - **Akışlar:** .sav (değer etiketleri), .xlsx, `;` ve ondalık virgüllü .csv; Değişken hesapla, Yeniden kodla, Filtre, Sırala, Geri al; kaydedilen sütunların veriye eklenmesi; Türkçe hata kartları; sürükle-bırak/çift tıklama/klavye ile atama; editörde R kodu + `while(TRUE){}` sırasında İptal; proje kaydet → yeniden aç; Word (.docx, python-docx ile), HTML ve yazdırma; CSV formül enjeksiyonu.
 - Sonuç tablosu terminale ve `tests/e2e/sonuc.json`'a yazılır; başarısızlıkta çıkış kodu 1.
@@ -81,4 +81,4 @@ src-tauri/                  Tauri v2 kabuğu
 
 ## Boyut bütçesi
 
-İlk yükte ana JS ≈ 434 kB (140 kB gzip); diyaloglar, veri tablosu, çıktı/grafikler, kod editörü, Word/HTML dışa aktarma ve değişken görünümü gereksindiğinde yüklenir. WebR varlıkları (~21 MB) ayrıdır ve ilk açılıştan sonra önbelleğe alınır.
+Karşılama ekranında WebR indirilmez. Ana JS yaklaşık 153 kB gzip boyutundadır. Diyaloglar, veri tablosu, çıktı/grafikler, kod editörü, Word/HTML dışa aktarma ve değişken görünümü gereksindiğinde yüklenir. İlk kez veri, ders veya R düzenleyicisi açıldığında WebR varlıkları (~21 MB) yüklenir ve tarayıcı izin verdiğinde önbelleğe alınır.

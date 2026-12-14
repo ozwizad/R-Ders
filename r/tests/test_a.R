@@ -114,6 +114,32 @@ tab <- matrix(c(12, 5, 3, 7, 15, 8), 2, byrow = TRUE, dimnames = list(g = c("a",
 long <- as.data.frame(as.table(tab)); ctd <- long[rep(seq_len(nrow(long)), long$Freq), c("g", "k")]; ctd$g <- as.character(ctd$g); ctd$k <- as.character(ctd$k)
 o <- run(rders_crosstabs, ctd, list(row = "g", col = "k", cells = c("observed", "expected", "row_pct", "col_pct", "total_pct", "std_resid", "adj_resid"), measures = c("phi_v", "cc", "lambda", "gamma", "tau", "risk")))
 keep("crosstabs", o, ctd)
+direct <- run(rders_crosstabs, ctd, list(row = "g", col = "k", measures = c("somers", "gk_tau")))
+rows <- blk(direct, "xt_coefficients")$rows
+# DescTools::SomersDelta ve GoodmanKruskalTau, direction = "row" / "column".
+ref <- matrix(c(0.265760197775031, 0.137260765550239, 0.358333333333333, 0.0780799340749897), 2)
+check(near(vapply(rows, function(x) x$row, 0), ref[, 1]), "yönlü katsayılar: satır bağımlı")
+check(near(vapply(rows, function(x) x$col, 0), ref[, 2]), "yönlü katsayılar: sütun bağımlı")
+check(near(.a_xt_direction(t(tab), TRUE, TRUE), ref[, 2:1]), "tablo devrilince yönler değişir")
+check(near(.a_xt_direction(tab[2:1, ], TRUE, FALSE), -ref[1, ]), "sıra ters çevrilince Somers d işaret değiştirir")
+check(near(.a_xt_direction(diag(3), TRUE, TRUE), rep(1, 4)), "tam ilişki")
+check(near(.a_xt_direction(outer(1:2, 1:3), TRUE, TRUE), rep(0, 4)), "bağımsızlık")
+check(is.null(.a_xt_direction(matrix(c(1, 2, 0, 0), 2), TRUE, TRUE)), "tek dolu sütunda yönlü katsayı yok")
+local({
+  env <- new.env(parent = as.environment("package:stats"))
+  env$data <- ctd
+  invisible(capture.output(suppressWarnings(eval(parse(text = direct$code), env))))
+  check(near(env$yonlu(env$tab, TRUE, TRUE), ref), "yönlü katsayılar: bağımsız üretilen R kodu")
+})
+if (rders_has("DescTools")) {
+  for (counts in list(tab, t(tab), matrix(c(0, 3, 5, 7, 0, 9, 10, 2, 1), 3))) {
+    reference <- sapply(c("row", "column"), function(direction) {
+      c(DescTools::SomersDelta(counts, direction = direction),
+        DescTools::GoodmanKruskalTau(counts, direction = direction))
+    })
+    check(near(.a_xt_direction(counts, TRUE, TRUE), reference), "Somers d ve Goodman-Kruskal tau = DescTools")
+  }
+}
 ch <- blk(o, "xt_chisq")$rows; pr <- ch[[1]]; ct <- chisq.test(tab, correct = FALSE)
 check(near(c(pr$value, pr$df, pr$p_asym), c(unname(ct$statistic), 2, ct$p.value)), "çapraz: Pearson ki-kare = chisq.test")
 E <- ct$expected; lrv <- 2 * sum(tab * log(tab / E)); check(near(ch[[2]]$value, lrv) && near(ch[[2]]$p_asym, pchisq(lrv, 2, lower.tail = FALSE)), "çapraz: olabilirlik oranı")
@@ -196,6 +222,8 @@ check(length(blk(o, "means_final_notu")$rows) >= 8, "means: iki katmanlı rapor"
 x <- smp$final_notu[!is.na(smp$final_notu)]
 o <- run(rders_ttest_one, smp, list(vars = "final_notu", mu = 55, conf = 95, effect = TRUE)); keep("ttest_one", o, smp)
 tt <- t.test(x, mu = 55); r <- blk(o, "t1_test")$rows[[1]]
+spans <- function(groups) vapply(groups, function(g) g$span, 0)
+check(near(spans(blk(o, "t1_test")$columnGroups2), c(1, 7)), "tek örneklem: test değeri güven aralığını da kapsar")
 check(near(c(r$t, r$df, r$p2, r$p1, r$diff, r$lo, r$hi), c(unname(tt$statistic), unname(tt$parameter), tt$p.value, tt$p.value / 2, mean(x) - 55, tt$conf.int[1] - 55, tt$conf.int[2] - 55)), "tek örneklem: t, sd, p, GA = t.test")
 ef <- blk(o, "t1_effect")$rows; dv_ <- (mean(x) - 55) / sd(x)
 check(near(ef[[1]]$est, dv_) && near(ef[[2]]$est, dv_ * (1 - 3 / (4 * (length(x) - 1) - 1))), "tek örneklem: Cohen d ve Hedges g")
@@ -216,10 +244,26 @@ yy <- c(g1, g2); gg <- factor(rep(c("E", "K"), c(length(g1), length(g2))))
 check(near(rs[[1]]$lf, anova(lm(abs(yy - ave(yy, gg)) ~ gg))[["F value"]][1]), "bağımsız: Levene F (ortalamaya dayalı, mutlak sapma ANOVA)")
 if (rders_has("car")) { lt <- car::leveneTest(yy, gg, center = mean); check(near(c(rs[[1]]$lf, rs[[1]]$lp), c(lt[["F value"]][1], lt[["Pr(>F)"]][1])), "bağımsız: Levene = car::leveneTest(center = mean)") }
 check(is.null(rs[[2]]$lf), "bağımsız: Welch satırında Levene boş")
-gc <- blk(o, "t2_test")$columnGroups; check(length(gc) == 4 && sum(vapply(gc, function(z) z$span, 0)) == length(blk(o, "t2_test")$columns) && gc[[2]]$span == 2, "bağımsız: columnGroups (Levene 2, t testi) sütun sayısıyla uyumlu")
+tb <- blk(o, "t2_test")
+check(near(spans(tb$columnGroups2), c(1, 2, 8)) && near(spans(tb$columnGroups), c(1, 2, 6, 2)) &&
+      grepl("t Testi", tb$columnGroups2[[3]]$label) && grepl("Güven Aralığı", tb$columnGroups[[4]]$label),
+      "bağımsız: Levene ve t testi başlıkları, t testinin altında güven aralığı")
 check(near(blk(o, "t2_group")$rows[[1]]$mean, mean(g1)) && blk(o, "t2_group")$rows[[2]]$n == length(g2), "bağımsız: Grup İstatistikleri")
 ef <- blk(o, "t2_effect")$rows; sp <- sqrt(((length(g1) - 1) * var(g1) + (length(g2) - 1) * var(g2)) / (length(g1) + length(g2) - 2)); d_ <- (mean(g1) - mean(g2)) / sp
 check(near(ef[[1]]$est, d_) && near(ef[[1]]$std, sp), "bağımsız: Cohen d ve standartlaştırıcı (havuzlanmış SS)")
+check(near(ef[[3]]$est, (mean(g1) - mean(g2)) / sd(g2)) && near(ef[[3]]$std, sd(g2)), "Glass delta: referans ikinci grup")
+local({
+  sample <- data.frame(y = c(1, 2, 5, 8, 8, 8), group = rep(c("A", "B"), each = 3))
+  test <- function(levels) run(rders_ttest_ind, sample, list(dv = "y", group = "group", levels = levels))
+  ci90 <- run(rders_ttest_ind, sample, list(dv = "y", group = "group", conf = 90))
+  check(blk(ci90, "t2_effect")$columnGroups[[3]]$label == "%90 Güven Aralığı", "etki büyüklüğü GA etiketi seçimi izler")
+  constant <- blk(test("A, B"), "t2_effect")$rows[[3]]
+  check(constant$std == 0 && is.null(constant$est), "Glass delta: sıfır varyansta tahmin boş")
+  reversed <- test("B, A")
+  expected <- (8 - mean(c(1, 2, 5))) / sd(c(1, 2, 5))
+  check(near(blk(reversed, "t2_effect")$rows[[3]]$est, expected), "Glass delta: seçilen sıra")
+  check(near(eval(parse(text = reversed$code), list(data = sample)), expected), "Glass delta: üretilen kod")
+})
 if (rders_has("effectsize")) { ce <- effectsize::cohens_d(g1, g2, pooled_sd = TRUE); he <- effectsize::hedges_g(g1, g2, pooled_sd = TRUE)
   check(near(c(ef[[1]]$lo, ef[[1]]$hi), c(ce$CI_low, ce$CI_high), 5e-4), "bağımsız: d GA = effectsize::cohens_d (merkezi olmayan t)")
   check(near(ef[[2]]$est, he$Hedges_g, 2e-3), "bağımsız: Hedges g = effectsize::hedges_g") }
@@ -238,6 +282,7 @@ o <- run(rders_ttest_ind, data.frame(y = c(1, 2, 3, NA, 5, 6, 7, 9), g = c(0, 0,
 # eşleştirilmiş
 o <- run(rders_ttest_paired, sleep |> (\(s) data.frame(a = s$extra[s$group == 1], b = s$extra[s$group == 2]))(), list(pairs = c("a", "b"))); keep("ttest_paired", o, data.frame(a = sleep$extra[1:10], b = sleep$extra[11:20]))
 tp <- t.test(sleep$extra[1:10], sleep$extra[11:20], paired = TRUE); rt <- blk(o, "tp_test")$rows[[1]]
+check(near(spans(blk(o, "tp_test")$columnGroups2), c(1, 5, 4)), "eşleştirilmiş: farklar güven aralığını da kapsar")
 check(near(c(rt$t, rt$df, rt$p2, rt$mean, rt$lo, rt$hi, rt$sd, rt$se), c(unname(tp$statistic), 9, tp$p.value, unname(tp$estimate), tp$conf.int[1], tp$conf.int[2], sd(sleep$extra[1:10] - sleep$extra[11:20]), sd(sleep$extra[1:10] - sleep$extra[11:20]) / sqrt(10))), "eşleştirilmiş: t, p, GA = t.test(paired)")
 check(abs(rt$t - (-4.0621)) < 1e-3 && abs(rt$p2 - 0.002833) < 1e-5, "eşleştirilmiş: sleep verisi bilinen t = -4.062, p = .0028")
 rc <- blk(o, "tp_corr")$rows[[1]]; ctt <- cor.test(sleep$extra[1:10], sleep$extra[11:20]); check(near(c(rc$r, rc$p2), c(unname(ctt$estimate), ctt$p.value)), "eşleştirilmiş: korelasyon tablosu = cor.test")

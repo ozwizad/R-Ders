@@ -628,7 +628,7 @@ def f_ders_editor_veri(pw):
         if len(chk) != 1 or chk[0]['analysis'] != 'descriptives' or not isinstance(chk[0]['value'], (int, float)):
             pr.append(f'check kaydedilmedi: {chk}')
     # kaydedilen paket yeniden açılabilmeli (doğrulayıcı)
-    out = Path('/tmp/rders-e2e/kayit-ders.rders'); out.parent.mkdir(exist_ok=True)
+    out = SHOTS / 'kayit-ders.rders'; out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(saved, ensure_ascii=False), encoding='utf-8')
     p.reload(); load_file(s, out)
     p.get_by_role('heading', name=re.compile('Örnek Alıştırma')).wait_for()

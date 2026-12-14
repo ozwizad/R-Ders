@@ -67,7 +67,8 @@ def scenario(pw, mode):
     LEAKS.clear()
     leak = serve(Leak); lport = leak.server_address[1]
     static = serve(make_static(mode)); sport = static.server_address[1]
-    br = pw.chromium.launch(); ctx = br.new_context(locale='tr-TR'); p = ctx.new_page()
+    br = pw.chromium.launch(channel=os.environ.get('RDERS_CHANNEL'))
+    ctx = br.new_context(locale='tr-TR'); p = ctx.new_page()
     logs = []
     p.on('console', lambda m: logs.append(m.text))
     p.on('pageerror', lambda e: logs.append('PAGEERR ' + str(e)))

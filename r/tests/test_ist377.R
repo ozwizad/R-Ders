@@ -27,6 +27,15 @@ col <- function(tb, key) vapply(tb$rows, function(r) { v <- r[[key]]; if (is.nul
 code_runs <- function(o, data) tryCatch({ env <- new.env(); env$data <- data; utils::capture.output(suppressWarnings(suppressMessages(eval(parse(text = o$code), env)))); TRUE },
   error = function(e) { cat("      kod hatası:", conditionMessage(e), "\n"); FALSE })
 sw <- suppressWarnings
+# R 4.6 bağlarda da kesin p hesaplayabilir. İST377'nin geleneksel
+# Wilcoxon kuralını referans motora açıkça ver, istatistiği ve p'yi R hesaplasın.
+wilcox_reference <- function(x, y = NULL, ..., mu = 0, paired = FALSE, exact = NULL) {
+  if (paired || is.null(y)) {
+    diff <- if (paired) x - y - mu else x - mu
+    if (any(diff == 0) || anyDuplicated(abs(diff))) exact <- FALSE
+  } else if (anyDuplicated(na.omit(c(x, y)))) exact <- FALSE
+  stats::wilcox.test(x, y, ..., mu = mu, paired = paired, exact = exact)
+}
 long2 <- function(df) data.frame(v = c(df[[1]], df[[2]]), g = factor(rep(names(df)[1:2], c(nrow(df), nrow(df))), levels = names(df)[1:2]))[!is.na(c(df[[1]], df[[2]])), ]
 
 # ---- hocanın veri dosyaları (satır içi) -------------------------------------------------
@@ -96,21 +105,23 @@ W1 <- list(
   list(x = c(25, 29, 15, 31, 27, 24, 27, 29, 30, 32, 20, 15, 32, 30, 17, 36, 20, 32, 26, 33, 32, 32, 30, 35, 23, 28, 29, 14), mu = 30, alt = "greater", ex = FALSE))   # S8
 for (i in seq_along(W1)) { q <- W1[[i]]
   o <- run("np_one_sample", data.frame(x = q$x), list(vars = "x", tests = "wilcoxon", mu = q$mu, alternative = q$alt, exact = isTRUE(q$ex))); r <- rw(o, "test_wilcoxon")
-  wt <- sw(wilcox.test(q$x, mu = q$mu, alternative = c(two = "two.sided", greater = "greater", less = "less")[[q$alt]], exact = q$ex))
+  wt <- sw(wilcox_reference(q$x, mu = q$mu, alternative = c(two = "two.sided", greater = "greater", less = "less")[[q$alt]], exact = q$ex))
   check(near(r$V, unname(wt$statistic)) && near(r$pr, wt$p.value), sprintf("Soru %d: V ve p = wilcox.test (%s)", i + 4, r$meth))
   check(code_runs(o, data.frame(x = q$x)), sprintf("Soru %d: kod çalışıyor", i + 4))
+  code_p <- eval(parse(text = o$code), list(data = data.frame(x = q$x)))
+  check(near(code_p, r$pz), sprintf("Soru %d: üretilen asimptotik p ve yön", i + 4))
 }
 # rastgele: .np_wsr = wilcox.test (bağ, sıfır, n >= 50, exact/correct, 3 alternatif)
 set.seed(377); okk <- TRUE; cnt <- 0
 for (it in 1:150) { n <- sample(c(5:15, 30, 55), 1); d <- if (it %% 3 == 0) round(rnorm(n, .3) * 3) else if (it %% 3 == 1) rnorm(n, .4) else round(rnorm(n, .5) * 10) / 2
   for (alt in c("two", "greater", "less")) for (ex in list(NULL, TRUE, FALSE)) for (cr in c(TRUE, FALSE)) {
-    wt <- tryCatch(sw(wilcox.test(d, alternative = c(two = "two.sided", greater = "greater", less = "less")[[alt]], exact = ex, correct = cr)), error = function(e) NULL)
+    wt <- tryCatch(sw(wilcox_reference(d, alternative = c(two = "two.sided", greater = "greater", less = "less")[[alt]], exact = ex, correct = cr)), error = function(e) NULL)
     if (is.null(wt)) next; me <- .np_wsr(d, alt, ex, cr); cnt <- cnt + 1
     if (!near(me$V, unname(wt$statistic)) || !near(me$p, wt$p.value)) { okk <- FALSE } } }
 check(okk, sprintf(".np_wsr = wilcox.test (%d rastgele kombinasyon: bağ/sıfır/n>=50/exact/correct/alternative)", cnt))
 okk <- TRUE; cnt <- 0
 for (it in 1:150) { nx <- sample(3:12, 1); ny <- sample(c(3:12, 55), 1); x <- if (it %% 2) rnorm(nx) else round(rnorm(nx) * 4); y <- if (it %% 2) rnorm(ny, .5) else round(rnorm(ny, .5) * 4)
-  for (alt in c("two", "greater", "less")) for (ex in list(NULL, TRUE, FALSE)) { wt <- sw(wilcox.test(x, y, alternative = c(two = "two.sided", greater = "greater", less = "less")[[alt]], exact = ex)); me <- .np_wmw(x, y, alt, ex); cnt <- cnt + 1
+  for (alt in c("two", "greater", "less")) for (ex in list(NULL, TRUE, FALSE)) { wt <- sw(wilcox_reference(x, y, alternative = c(two = "two.sided", greater = "greater", less = "less")[[alt]], exact = ex)); me <- .np_wmw(x, y, alt, ex); cnt <- cnt + 1
     if (!near(me$W, unname(wt$statistic)) || !near(me$p, wt$p.value)) okk <- FALSE } }
 check(okk, sprintf(".np_wmw = wilcox.test iki örneklem (%d rastgele kombinasyon)", cnt))
 # SPSS notu Örnek 1: p = .093
@@ -193,12 +204,12 @@ cat("\n[Uygulama 2: eşli Wilcoxon]\n")
 WP <- list(list(d = u2_5, alt = "greater"), list(d = u2_6, alt = "less"), list(d = u2_7, alt = "two"), list(d = setNames(u2_8, c("X", "Y")), alt = "greater"))
 for (i in seq_along(WP)) { q <- WP[[i]]; dd <- q$d; names(dd) <- c("X", "Y")
   o <- run("np_two_related", dd, list(pairs = c("X", "Y"), tests = "wilcoxon", alternative = q$alt, rstyle = TRUE)); r <- rw(o, "test_wilcoxon_r")
-  wt <- sw(wilcox.test(dd$X, dd$Y, alternative = c(two = "two.sided", greater = "greater", less = "less")[[q$alt]], conf.level = .95, paired = TRUE))
+  wt <- sw(wilcox_reference(dd$X, dd$Y, alternative = c(two = "two.sided", greater = "greater", less = "less")[[q$alt]], conf.level = .95, paired = TRUE))
   check(near(r$V, unname(wt$statistic)) && near(r$p, wt$p.value), sprintf("Eşli Wilcoxon Soru %d (%s): V = %s, p = %.5f = wilcox.test (%s)", i + 4, q$alt, r$V, r$p, r$meth))
   wsp <- .np_wsr_spss(dd$X - dd$Y, q$alt); check(near(rw(o, "test_wilcoxon")$p, wsp$p), sprintf("Eşli Wilcoxon Soru %d: ana tablo SPSS asimptotik p (%s)", i + 4, q$alt))
   check(code_runs(o, dd), sprintf("Eşli Wilcoxon Soru %d: kod çalışıyor", i + 4)) }
-oe <- run("np_two_related", u2_7, list(pairs = c("X", "Y"), tests = "wilcoxon", exact = TRUE, alternative = "two")); wte <- sw(wilcox.test(u2_7$X, u2_7$Y, paired = TRUE, exact = TRUE))
-check(near(rw(oe, "test_wilcoxon")$p, wte$p.value) || wte$p.value >= 0, "exact seçeneği ana tabloda (bağ yoksa kesin p)")
+oe <- run("np_two_related", u2_7, list(pairs = c("X", "Y"), tests = "wilcoxon", exact = TRUE, alternative = "two")); wte <- wilcox.test(u2_7$X, u2_7$Y, paired = TRUE, exact = FALSE, correct = FALSE)
+check(near(rw(oe, "test_wilcoxon")$p, wte$p.value), "bağ varsa ana tabloda süreklilik düzeltmesiz asimptotik p")
 # SPSS notu: eşli Wilcoxon .005, işaret .002
 kilo <- data.frame(once = c(82, 81, 80, 68, 70, 71, 68, 67, 66, 61), sonra = c(65, 50, 62, 50, 65, 66, 62, 60, 59, 50))
 o <- run("np_two_related", kilo, list(pairs = c("once", "sonra"), tests = c("wilcoxon", "sign")))
@@ -219,7 +230,7 @@ cat("\n[Uygulama 2: bağımsız Mann-Whitney (Soru 10-13), KS (Soru 22)]\n")
 MW <- list(list(d = u2_10, alt = "less"), list(d = u2_11, alt = "greater"), list(d = u2_12, alt = "two"), list(d = u2_13, alt = "two"))
 for (i in seq_along(MW)) { q <- MW[[i]]; dd <- long2(q$d)
   o <- run("np_two_independent", dd, list(dv = "v", group = "g", tests = "mw", alternative = q$alt, rstyle = TRUE)); r <- rw(o, "test_mw_r")
-  wt <- sw(wilcox.test(q$d$A, q$d$B, alternative = c(two = "two.sided", greater = "greater", less = "less")[[q$alt]], conf.level = .95, paired = FALSE))
+  wt <- sw(wilcox_reference(q$d$A, q$d$B, alternative = c(two = "two.sided", greater = "greater", less = "less")[[q$alt]], conf.level = .95, paired = FALSE))
   check(near(r$W, unname(wt$statistic)) && near(r$p, wt$p.value), sprintf("Soru %d (%s): W = %s, p = %.5f = wilcox.test (%s)", i + 9, q$alt, r$W, r$p, r$meth))
   nA <- sum(!is.na(q$d$A)); nB <- sum(!is.na(q$d$B)); rk <- rank(dd$v); R1 <- sum(rk[dd$g == "A"]); U1 <- R1 - nA * (nA + 1) / 2; m <- rw(o, "test_mw")
   if (q$alt != "two") { pe <- if (q$alt == "greater") pwilcox(U1 - 1, nA, nB, lower.tail = FALSE) else pwilcox(U1, nA, nB); check(near(m$pe, pe), sprintf("Soru %d: ana tablo kesin tek yönlü p", i + 9)) }
@@ -245,7 +256,7 @@ st_ref <- function(N) {   # bağımsız ikinci uygulama: aritmetik dizilerle (Ma
   rl <- rl[rl <= N]; rh <- rh[rh <= N]; out <- numeric(N); out[seq_along(rl)] <- rl; if (length(rh)) out[N:(N - length(rh) + 1)] <- rh; out }
 check(all(sapply(1:60, function(N) identical(.np_st_scheme(N), st_ref(N)))), "Siegel-Tukey şeması N = 1..60: bağımsız aritmetik-dizi uygulamasıyla aynı")
 st_full <- function(x, y, alt) { z <- c(x, y); o <- order(z); rk <- st_ref(length(z)); zs <- z[o]; rk2 <- tapply(rk, zs, mean)[as.character(zs)]; st <- numeric(length(z)); st[o] <- rk2
-  w <- sw(wilcox.test(st[seq_along(x)], st[-seq_along(x)], alternative = alt)); list(ST = unname(w$statistic), p = w$p.value) }
+  w <- sw(wilcox_reference(st[seq_along(x)], st[-seq_along(x)], alternative = alt)); list(ST = unname(w$statistic), p = w$p.value) }
 ST <- list(list(x = u2_14$X, y = u2_14$Y, alt = "greater"), list(x = u2_15$Y[!is.na(u2_15$Y)], y = u2_15$X, alt = "greater"), list(x = u2_15$X, y = u2_15$Y[!is.na(u2_15$Y)], alt = "two.sided"))
 for (i in seq_along(ST)) { q <- ST[[i]]; dd <- data.frame(v = c(q$x, q$y), g = factor(rep(c("x", "y"), c(length(q$x), length(q$y)))))
   alt <- c(two.sided = "two", greater = "greater", less = "less")[[q$alt]]; o <- run("np_two_independent", dd, list(dv = "v", group = "g", tests = "siegel", alternative = alt)); r <- rw(o, "test_siegel"); rf <- st_full(q$x, q$y, q$alt)

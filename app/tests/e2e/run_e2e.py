@@ -89,7 +89,8 @@ def main():
                     probs = ['istisna: ' + ' '.join(str(e).split(chr(10))[:5])[:400]]
                     traceback.print_exc()
                 record(f'akış:{name}', not probs, probs, time.time() - t0)
-    Path(__file__).with_name('sonuc.json').write_text(json.dumps(RESULTS, ensure_ascii=False, indent=1), encoding='utf-8')
+    result_path = Path(os.environ.get('RDERS_RESULT', Path(__file__).with_name('sonuc.json')))
+    result_path.write_text(json.dumps(RESULTS, ensure_ascii=False, indent=1), encoding='utf-8')
     bad = [r for r in RESULTS if not r['ok']]
     print(f"\n{len(RESULTS) - len(bad)}/{len(RESULTS)} geçti")
     sys.exit(1 if bad else 0)

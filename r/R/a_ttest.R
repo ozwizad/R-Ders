@@ -8,10 +8,10 @@
   ci <- .a_nct_ncp_ci(tval, df, conf) / k; J <- .a_hedges_j(df)
   list(d = d, d_lo = ci[1], d_hi = ci[2], g = d * J, g_lo = ci[1] * J, g_hi = ci[2] * J, J = J)
 }
-.a_tt_eff_table <- function(ctx, id, title, rows, std_note) {
+.a_tt_eff_table <- function(ctx, id, title, rows, conf, std_note) {
   .a_table(ctx, id, title, rows,
     list(.a_c("label", "", "text"), .a_c("kind", "", "text"), .a_c("std", "Standartlaştırıcı (a)", "number", 3), .a_c("est", "Nokta tahmini", "number", 3), .a_c("lo", "Alt sınır", "number", 3), .a_c("hi", "Üst sınır", "number", 3)),
-    groups = list(.a_gm("", 2), .a_gm("", 2), .a_gm("%95 Güven Aralığı", 2)),
+    groups = list(.a_gm("", 2), .a_gm("", 2), .a_gm(sprintf("%%%s Güven Aralığı", format(conf)), 2)),
     footnotes = c(std_note, "Cohen d ve Hedges düzeltmesi için güven aralıkları merkezi olmayan t dağılımına dayanır."))
 }
 
@@ -50,9 +50,10 @@ rders_ttest_one <- function(data, opts = list()) {
     .a_table(ctx, "t1_test", "Tek Örneklem Testi", trows,
       list(.a_c("variable", "", "text"), .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "integer"), .a_c("p1", "Sig. (1 yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "Sig. (2 yönlü)", "pvalue", bounded = TRUE),
            .a_c("diff", "Ortalama Fark", "number", 3), .a_c("lo", "Alt", "number", 3), .a_c("hi", "Üst", "number", 3)),
-      groups = list(.a_gm("", 1), .a_gm(paste0("Test Değeri = ", format(mu)), 5), .a_gm(.a_tt_ci_label(conf), 2)),
+      groups2 = list(.a_gm("", 1), .a_gm(paste0("Test Değeri = ", format(mu)), 7)),
+      groups = list(.a_gm("", 1), .a_gm("", 5), .a_gm(.a_tt_ci_label(conf), 2)),
       footnotes = "Ortalama Fark = örneklem ortalaması − test değeri; güven aralığı farkın aralığıdır.")
-    if (do_eff) .a_tt_eff_table(ctx, "t1_effect", "Tek Örneklem Etki Büyüklükleri", erows, "a. Standartlaştırıcı: örneklem standart sapması (Hedges için SS / J).")
+    if (do_eff) .a_tt_eff_table(ctx, "t1_effect", "Tek Örneklem Etki Büyüklükleri", erows, conf, "a. Standartlaştırıcı: örneklem standart sapması (Hedges için SS / J).")
     .a_assump(ctx, items); .a_text(ctx, "apa", ap); .a_text(ctx, "interpretation", ip)
     ctx$code <- c("# Tek örneklem t testi (SPSS: Analiz > Ortalamaları Karşılaştır > Tek Örneklem t Testi)",
       sprintf("mu <- %s   # test değeri", format(mu)),
@@ -95,8 +96,11 @@ rders_ttest_ind <- function(data, opts = list()) {
       tt[[length(tt) + 1L]] <- c(list(term = "Eşit varyanslar varsayıldı", lf = lev$F, lp = lev$p), r$eq, list(`_group` = v))
       tt[[length(tt) + 1L]] <- c(list(term = "Eşit varyanslar varsayılmadı", lf = NA_real_, lp = NA_real_), r$uneq, list(`_group` = v))
       d <- r$diff / r$sp; e <- .a_tt_effect(d, r$eq$t, r$dfp, sqrt(prod(r$n) / sum(r$n)), conf)
+      reference_sd <- sqrt(r$v[2])
+      glass <- if (reference_sd > 0) r$diff / reference_sd else NA_real_
       ef <- c(ef, list(list(label = v, kind = "Cohen d", std = r$sp, est = e$d, lo = e$d_lo, hi = e$d_hi, `_group` = v),
-                       list(label = "", kind = "Hedges düzeltmesi", std = r$sp / e$J, est = e$g, lo = e$g_lo, hi = e$g_hi, `_group` = v)))
+                       list(label = "", kind = "Hedges düzeltmesi", std = r$sp / e$J, est = e$g, lo = e$g_lo, hi = e$g_hi, `_group` = v),
+                       list(label = "", kind = "Glass delta", std = reference_sd, est = glass, lo = NA_real_, hi = NA_real_, `_group` = v)))
       items[[length(items) + 1L]] <- .a_item(paste0("Varyans homojenliği (Levene): ", v), lev$F, lev$p, lev$p >= .05,
         if (lev$p >= .05) "Varyanslar eşit varsayılabilir; 'Eşit varyanslar varsayıldı' satırını kullanın." else "Varyanslar eşit değil; 'Eşit varyanslar varsayılmadı' (Welch) satırını kullanın.")
       for (i in 1:2) { xx <- if (i == 1) x1 else x2
@@ -120,9 +124,12 @@ rders_ttest_ind <- function(data, opts = list()) {
       list(.a_c("term", "", "text"), .a_c("lf", "F", "number", 3, italic = TRUE), .a_c("lp", "Sig.", "pvalue", bounded = TRUE),
            .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "number", 3), .a_c("p1", "Sig. (1 yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "Sig. (2 yönlü)", "pvalue", bounded = TRUE),
            .a_c("diff", "Ortalama Fark", "number", 3), .a_c("se", "Std. Hata Farkı", "number", 3), .a_c("lo", "Alt", "number", 3), .a_c("hi", "Üst", "number", 3)),
-      groups = list(.a_gm("", 1), .a_gm("Varyansların Eşitliği için Levene Testi", 2), .a_gm("Ortalamaların Eşitliği için t Testi", 6), .a_gm(.a_tt_ci_label(conf), 2)),
+      groups2 = list(.a_gm("", 1), .a_gm("Varyansların Eşitliği için Levene Testi", 2), .a_gm("Ortalamaların Eşitliği için t Testi", 8)),
+      groups = list(.a_gm("", 1), .a_gm("", 2), .a_gm("", 6), .a_gm(.a_tt_ci_label(conf), 2)),
       footnotes = sprintf("Ortalama Fark = %s − %s. Levene testi ortalamaya dayalıdır (SPSS varsayılanı).", lv[1], lv[2]))
-    if (do_eff) .a_tt_eff_table(ctx, "t2_effect", "Bağımsız Örneklemler Etki Büyüklükleri", ef, "a. Standartlaştırıcı: havuzlanmış standart sapma (Hedges için SS / J).")
+    if (do_eff) .a_tt_eff_table(ctx, "t2_effect", "Bağımsız Örneklemler Etki Büyüklükleri", ef, conf,
+      c("a. Cohen d için havuzlanmış standart sapma, Hedges için SS / J kullanılır.",
+        sprintf("Glass delta için referans ikinci gruptur (%s). Standart sapması sıfırsa tahmin boş bırakılır. Glass delta için güven aralığı hesaplanmaz.", lv[2])))
     .a_assump(ctx, items); .a_text(ctx, "apa", ap); .a_text(ctx, "interpretation", ip)
     ctx$code <- c("# Bağımsız örneklemler t testi (SPSS: Analiz > Ortalamaları Karşılaştır > Bağımsız Örneklemler t Testi)",
       sprintf("g <- factor(%s)", .a_dv(gv)),
@@ -135,7 +142,8 @@ rders_ttest_ind <- function(data, opts = list()) {
         sprintf("t.test(x1, x2, var.equal = TRUE, conf.level = %s)   # eşit varyanslar varsayıldı", format(conf / 100)),
         sprintf("t.test(x1, x2, var.equal = FALSE, conf.level = %s)  # Welch (eşit varyanslar varsayılmadı)", format(conf / 100)),
         if (do_eff) c("sp <- sqrt(((length(x1)-1)*var(x1) + (length(x2)-1)*var(x2)) / (length(x1)+length(x2)-2))",
-          "d <- (mean(x1) - mean(x2)) / sp   # Cohen d (havuzlanmış SS)", "d * (1 - 3 / (4 * (length(x1) + length(x2) - 2) - 1))  # Hedges g")))))
+          "d <- (mean(x1) - mean(x2)) / sp   # Cohen d (havuzlanmış SS)", "d * (1 - 3 / (4 * (length(x1) + length(x2) - 2) - 1))  # Hedges g",
+          "if (sd(x2) > 0) (mean(x1) - mean(x2)) / sd(x2) else NA_real_  # Glass delta (referans: 2. grup)")))))
     .a_done(ctx, "ttest_ind", "Bağımsız Örneklemler t Testi")
   })
 }
@@ -185,8 +193,9 @@ rders_ttest_paired <- function(data, opts = list()) {
     .a_table(ctx, "tp_test", "Eşleştirilmiş Örneklem Testi", tt,
       list(.a_c("pair", "", "text"), .a_c("mean", "Ortalama", "number", 3), .a_c("sd", "Std. sapma", "number", 3), .a_c("se", "Std. Hata Ortalaması", "number", 3), .a_c("lo", "Alt", "number", 3), .a_c("hi", "Üst", "number", 3),
            .a_c("t", "t", "number", 3, italic = TRUE), .a_c("df", "sd", "integer"), .a_c("p1", "Sig. (1 yönlü)", "pvalue", bounded = TRUE), .a_c("p2", "Sig. (2 yönlü)", "pvalue", bounded = TRUE)),
-      groups = list(.a_gm("", 1), .a_gm("Eşleştirilmiş Farklar", 3), .a_gm(.a_tt_ci_label(conf), 2), .a_gm("", 4)), footnotes = "Fark = 1. ölçüm − 2. ölçüm.")
-    if (do_eff) .a_tt_eff_table(ctx, "tp_effect", "Eşleştirilmiş Örneklem Etki Büyüklükleri", ef, "a. Standartlaştırıcı: farkların standart sapması (Hedges için SS / J).")
+      groups2 = list(.a_gm("", 1), .a_gm("Eşleştirilmiş Farklar", 5), .a_gm("", 4)),
+      groups = list(.a_gm("", 1), .a_gm("", 3), .a_gm(.a_tt_ci_label(conf), 2), .a_gm("", 4)), footnotes = "Fark = 1. ölçüm − 2. ölçüm.")
+    if (do_eff) .a_tt_eff_table(ctx, "tp_effect", "Eşleştirilmiş Örneklem Etki Büyüklükleri", ef, conf, "a. Standartlaştırıcı: farkların standart sapması (Hedges için SS / J).")
     .a_assump(ctx, items); .a_text(ctx, "apa", ap); .a_text(ctx, "interpretation", ip)
     ctx$code <- c("# Eşleştirilmiş örneklemler t testi (SPSS: Analiz > Ortalamaları Karşılaştır > Eşleştirilmiş Örneklemler t Testi)",
       unlist(lapply(seq_len(length(pr) / 2), function(k) c(sprintf("x <- %s; y <- %s", .a_dv(pr[2 * k - 1]), .a_dv(pr[2 * k])),

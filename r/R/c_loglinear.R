@@ -24,11 +24,40 @@
 }
 .ll_combn <- function(v, k) if (k == 0) list() else utils::combn(v, k, simplify = FALSE)
 
-.rders_loglinear_code <- function(fv, method, enter_order, alpha) {
+# Tablodan Poisson log bağlantılı model kur. Formülde yalnızca dahili
+# isimler kullanılır. İlk düzey referans, etkileşimler hiyerarşiktir.
+.ll_parameters <- function(tab, model) {
+  if (length(tab) > 400) return(NULL)
+  grid <- expand.grid(lapply(dim(tab), seq_len))
+  ids <- paste0("F", seq_along(grid))
+  names(grid) <- ids
+  labels <- list()
+  for (j in seq_along(ids)) {
+    categories <- dimnames(tab)[[j]]
+    grid[[j]] <- factor(grid[[j]], labels = paste0("L", seq_along(categories)))
+    contrasts(grid[[j]]) <- stats::contr.treatment(levels(grid[[j]]))
+    keys <- paste0(ids[j], levels(grid[[j]]))
+    labels[keys] <- paste0(names(dimnames(tab))[j], " = ", categories)
+  }
+  grid$count <- as.vector(tab)
+  terms <- vapply(model, function(idx) paste(ids[idx], collapse = "*"), "")
+  formula <- stats::reformulate(terms, response = "count")
+  fit <- stats::glm(formula, family = stats::poisson(), data = grid,
+                    control = stats::glm.control(epsilon = 1e-11, maxit = 50))
+  if (!fit$converged || fit$boundary || anyNA(coef(fit)) || any(fitted(fit) < 1e-8)) return(NULL)
+  values <- summary(fit)$coefficients
+  rownames(values) <- vapply(strsplit(rownames(values), ":", fixed = TRUE), function(keys) {
+    if (identical(keys, "(Intercept)")) return("(Sabit)")
+    paste(unlist(labels[keys]), collapse = " × ")
+  }, "")
+  values
+}
+
+.rders_loglinear_code <- function(fv, method, enter_order, alpha, parameters) {
   nf <- length(fv)
   c("# Loglineer model seçimi (SPSS: Analiz > Loglineer > Model Seçimi = HILOGLINEAR)",
     sprintf("d <- na.omit(data[, %s])   # liste bazında eksik değer silme", rders_b_qv(fv)),
-    "tab <- table(d)               # çok yönlü olumsallık tablosu (olgu verisinden)",
+    "tab <- table(droplevels(d))   # çok yönlü olumsallık tablosu (olgu verisinden)",
     "nf <- length(dim(tab)); O <- as.vector(tab)",
     "uyum <- function(model) loglin(tab, model, fit = TRUE, eps = 1e-10, iter = 1000, print = FALSE)",
     "# 1) K-yönlü ve daha yüksek dereceli etkilerin testi: derecesi < K olan tüm etkileri içeren modelin uyumu",
@@ -60,7 +89,10 @@
     "c(LR = son$lrt, Pearson = son$pearson, sd = son$df, p_LR = pchisq(son$lrt, son$df, lower.tail = FALSE))",
     "# 3) Beklenen frekanslar ve artıklar",
     "E <- as.vector(son$fit)",
-    "cbind(expand.grid(dimnames(tab)), Gozlenen = O, Beklenen = E, Artik = O - E, Std.Artik = (O - E) / sqrt(E))")
+    "cbind(expand.grid(dimnames(tab)), Gozlenen = O, Beklenen = E, Artik = O - E, Std.Artik = (O - E) / sqrt(E))",
+    if (parameters) c("# 4) Parametreler: her faktörün ilk düzeyi referanstır",
+                      paste0("parametreler <- ", paste(deparse(.ll_parameters), collapse = "\n")),
+                      "print(parametreler(tab, model))"))
 }
 `%+%` <- function(a, b) paste0(a, b)
 
@@ -76,6 +108,7 @@ rders_loglinear <- function(data, opts = list()) {
   eo <- as.integer(rders_b_num(opts, "enter_order", nf)); if (!is.finite(eo) || eo < 1 || eo > nf) eo <- nf
   show_k <- rders_b_bool(opts, "kway", TRUE); show_p <- rders_b_bool(opts, "partial", TRUE)
   show_s <- rders_b_bool(opts, "steps", TRUE); show_c <- rders_b_bool(opts, "cells", TRUE)
+  parameters <- rders_b_bool(opts, "parameters", FALSE)
 
   cc <- rders_b_cc(data, fv)
   if (cc$n == 0) rders_stop("ALL_NA", "Seçilen değişkenlerde eksik olmayan hiç gözlem kalmadı.", fix = "colSums(!is.na(data))", message = "0 (non-NA) cases")
@@ -169,6 +202,22 @@ rders_loglinear <- function(data, opts = list()) {
     list(list("item", "", "text"), list("v", "Ki-kare"), list("df", "sd", "integer"), list("p", "Sig.", "pvalue")),
     footnotes = if (saturated) "Doymuş model: gözlenen ve beklenen frekanslar eşittir, uyum testi tanımsızdır (sd = 0)." else NULL)
 
+  if (parameters) {
+    estimates <- tryCatch(suppressWarnings(.ll_parameters(tab, model)), error = function(e) NULL)
+    if (is.null(estimates)) {
+      reason <- if (length(tab) > 400) "Hücre sayısı 400'ü aştığı için parametre tablosu gösterilmedi." else
+        "Son modelde kararlı parametre tahminleri elde edilemedi. Boş hücreleri ve model derecesini kontrol edin."
+      warnings[[length(warnings) + 1]] <- rders_warning(if (length(tab) > 400) "TABLE_TOO_LARGE" else "NO_CONVERGENCE", reason)
+    } else {
+      rows <- rders_b_df(term = rownames(estimates), b = estimates[, 1], se = estimates[, 2],
+                         z = estimates[, 3], p = estimates[, 4])
+      reference <- paste(fv, vapply(fl, function(v) levels(v)[1], ""), sep = " = ", collapse = ", ")
+      blocks[[length(blocks) + 1]] <- rders_b_tbl("parameter_estimates", "Son Modelin Parametre Tahminleri", rows,
+        list(list("term", "Parametre", "text"), list("b", "B"), list("se", "Std. Hata"), list("z", "z"), list("p", "Sig.", "pvalue")),
+        footnotes = paste0("Poisson modeli, log bağlantısı. Referans düzeyleri: ", reference, "."))
+    }
+  }
+
   # ---- beklenen frekanslar ve artıklar ----
   if (show_c) {
     if (length(O) > 400) warnings[[length(warnings) + 1]] <- rders_warning("TABLE_TOO_LARGE", "Hücre sayısı 400'ü aştığı için beklenen frekans tablosu gösterilmedi.")
@@ -190,12 +239,12 @@ rders_loglinear <- function(data, opts = list()) {
   # ---- APA ve yorum ----
   mt <- .ll_terms_chr(model, fn)
   pf <- if (fin$df > 0) stats::pchisq(fin$lrt, fin$df, lower.tail = FALSE) else NA_real_
-  apa <- if (saturated) sprintf("Loglineer model seçiminde (N = %d) hiçbir etki sıfır kabul edilemedi; doymuş model (%s) korundu.", n, mt)
+  apa <- if (saturated) sprintf("Loglineer analizde (N = %d) doymuş model (%s) elde edildi. Artık serbestlik derecesi sıfır olduğu için uyum testi hesaplanamadı.", n, mt)
     else sprintf("Loglineer model seçimi (%s) sonucunda %s modeli elde edildi; model veriye %s uydu, G²(%d) = %s, %s (Pearson χ²(%d) = %s, %s).",
       if (method == "backward") sprintf("geriye doğru eleme, α = %s", rders_fmt_nolead(alpha, 2)) else "tek adım", mt, if (is.na(pf) || pf >= .05) "iyi" else "yeterince iyi olmayarak",
       as.integer(fin$df), rders_fmt(fin$lrt), rders_b_pp(pf), as.integer(fin$df), rders_fmt(fin$pearson), rders_b_pp(stats::pchisq(fin$pearson, fin$df, lower.tail = FALSE)))
-  interp <- if (saturated) "Tüm etkileşimler anlamlı bulunduğu için en karmaşık (doymuş) model gerekli: değişkenler arasındaki ilişki, diğer değişkenlerin düzeyine göre değişiyor."
+  interp <- if (saturated) "Doymuş model tüm etkileşimleri içerdiği için gözlenen hücre frekanslarını tam olarak verir. Her etkileşimin anlamlılığını incelemek için daha basit modellerle karşılaştırın."
     else sprintf("Final modelde yer alan terimler: %s. Birden fazla değişkeni içeren terimler (ör. A * B) bu değişkenler arasında ilişki olduğunu gösterir; modelde yer almayan etkileşimler istatistiksel olarak sıfırdan farklı bulunmamıştır. Uyum iyiliği testi anlamlı olmadığında (p > .05) model gözlenen frekansları iyi açıklar.", mt)
   if (any(fin$E > 0 & fin$E < 5)) interp <- paste0(interp, " Not: bazı beklenen frekanslar 5'in altında; ki-kare yaklaşımı dikkatle yorumlanmalı.")
-  rders_b_finish("loglinear", "Loglineer Model Seçimi", blocks, .rders_loglinear_code(fv, method, eo, alpha), warnings, apa, interp)
+  rders_b_finish("loglinear", "Loglineer Model Seçimi", blocks, .rders_loglinear_code(fv, method, eo, alpha, parameters), warnings, apa, interp)
 }

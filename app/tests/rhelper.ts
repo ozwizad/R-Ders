@@ -1,6 +1,6 @@
 // Testler için: üretilen R kodunu gerçek Rscript ile çalıştırıp JS sonucuyla karşılaştırma yardımcıları. Rscript yoksa testler atlanır.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { CellValue, Dataset } from '../src/engine/types.ts';
@@ -21,9 +21,9 @@ export function runR(ds: Dataset, code: string): { names: string[]; rows: CellVa
     writeFileSync(join(dir, 'in.csv'), toCsv(ds), 'utf8');
     const script = `veri <- read.csv(${JSON.stringify(join(dir, 'in.csv'))}, stringsAsFactors = FALSE, na.strings = "NA", encoding = "UTF-8", check.names = FALSE)\n${code}\nwrite.csv(veri, ${JSON.stringify(join(dir, 'out.csv'))}, row.names = FALSE, na = "NA", fileEncoding = "UTF-8")\n`;
     writeFileSync(join(dir, 's.R'), script, 'utf8');
-    const r = spawnSync('Rscript', [join(dir, 's.R')], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C.UTF-8' } });
+    const r = spawnSync('Rscript', [join(dir, 's.R')], { encoding: 'utf8', env: { ...process.env, LC_ALL: process.platform === 'win32' ? 'English_United States.utf8' : 'C.UTF-8' } });
     if (r.status !== 0) throw new Error(`Rscript hata: ${r.stderr}\n--- kod ---\n${code}`);
-    return parseCsv(spawnSync('cat', [join(dir, 'out.csv')], { encoding: 'utf8' }).stdout);
+    return parseCsv(readFileSync(join(dir, 'out.csv'), 'utf8').replace(/\r\n/g, '\n'));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 

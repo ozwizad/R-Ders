@@ -79,12 +79,6 @@ function patchNestedWorkerForDesktop(): void {
 async function init(base: string) {
   loading('R motoru hazırlanıyor…', 0);
   await prefetch(base);
-  // Başlangıç öz denetimi (yalnızca günlük): işçi yanıtında CSP başlığı var mı? Yoksa da güvenlidir: asıl kontrol ağ kilididir.
-  try {
-    const h = await fetch(`${base}webr/webr-worker.js`, { method: 'HEAD' });
-    const csp = h.headers.get('content-security-policy');
-    console.info(`[R-Ders] /webr işçi yanıtı CSP başlığı: ${csp ? 'var' : 'YOK (ağ kilidi yine de uygulanacak)'}; crossOriginIsolated=${String(self.crossOriginIsolated)}`);
-  } catch { /* günlük amaçlı */ }
   loading('R motoru başlatılıyor…', 0.88);
   patchNestedWorkerForDesktop();
   webR = new WebR({
