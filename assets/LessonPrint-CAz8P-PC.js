@@ -1,5 +1,5 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./server.browser-BM7AOUPM.js","./rolldown-runtime-BLXQ4ufn.js","./react-DFmRXFOZ.js","./react-dom-DW4Kp2Eg.js"])))=>i.map(i=>d[i]);
-import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{t}from"./react-DFmRXFOZ.js";import{It as n,Mt as r,R as i,i as a,ut as o}from"./index-B4-9XMJr.js";import{t as s}from"./Modal-CGk07Usf.js";import{I as c,b as l,n as u}from"./download-CdBSgypm.js";import{t as d}from"./jsx-runtime-DsDUoChv.js";var f=e(t(),1),p=n,m=`body{font-family:Segoe UI,system-ui,Arial,sans-serif;color:#000;background:#fff;margin:0;line-height:1.5;font-size:11pt}
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{t}from"./react-DFmRXFOZ.js";import{It as n,Mt as r,R as i,i as a,ut as o}from"./index-Dq6V_jKv.js";import{t as s}from"./Modal-D25WlLpI.js";import{I as c,b as l,n as u}from"./download-D5kCNGxh.js";import{t as d}from"./jsx-runtime-DsDUoChv.js";var f=e(t(),1),p=n,m=`body{font-family:Segoe UI,system-ui,Arial,sans-serif;color:#000;background:#fff;margin:0;line-height:1.5;font-size:11pt}
 main{max-width:800px;margin:0 auto;padding:20px}
 h1{font-size:1.5rem;margin:0 0 2px} h2{font-size:1.2rem;margin:0 0 6px} h3{font-size:1rem;margin:14px 0 4px}
 .sub{color:#333;margin:0 0 4px;font-size:.9rem} .who{margin:14px 0 18px;font-size:.95rem}

@@ -1,5 +1,5 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./server.browser-BM7AOUPM.js","./rolldown-runtime-BLXQ4ufn.js","./react-DFmRXFOZ.js","./react-dom-DW4Kp2Eg.js"])))=>i.map(i=>d[i]);
-import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{t}from"./react-DFmRXFOZ.js";import{I as n,O as r,b as i,k as a,t as o}from"./download-CdBSgypm.js";import{t as s}from"./tableEdit-BZll3pKv.js";import{t as c}from"./ApaTable-C0SVxZS_.js";import{i as l,t as u}from"./plots-Bz-ahMKx.js";import{Mt as d}from"./index-B4-9XMJr.js";var f=e(t(),1),p=`body{font-family:Segoe UI,system-ui,Arial,sans-serif;color:#22262B;background:#fff;margin:0;line-height:1.55}
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{t}from"./react-DFmRXFOZ.js";import{I as n,O as r,b as i,k as a,t as o}from"./download-D5kCNGxh.js";import{t as s}from"./tableEdit-sR_BK0z3.js";import{t as c}from"./ApaTable-CnitxtPE.js";import{i as l,t as u}from"./plots-DGmeORsZ.js";import{Mt as d}from"./index-Dq6V_jKv.js";var f=e(t(),1),p=`body{font-family:Segoe UI,system-ui,Arial,sans-serif;color:#22262B;background:#fff;margin:0;line-height:1.55}
 main{max-width:860px;margin:0 auto;padding:24px}
 h1.rt{font-size:1.5rem;margin:0 0 4px} .sub{color:#5A616A;font-size:.85rem;margin:0 0 24px}
 section.item{margin:0 0 40px;padding-bottom:16px;border-bottom:1px solid #D6D1C4;break-after:page}
