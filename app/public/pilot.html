@@ -59,7 +59,7 @@
   </section>
   <section>
     <h2><span>3–9 dk</span> Aynı hesabı iki yoldan yapın</h2>
-    <p>İkinci adımdaki <strong>tek örneklem Wilcoxon</strong> testini çalıştırın. Test değeri 30, alternatif iki yönlü. Dersin SPSS sütunu süreklilik düzeltmesiz normal yaklaşımı, R sütunu bu örnekte kesin hesabı kullanıyor.</p>
+    <p>Aynı örnekteki <strong>tek örneklem Wilcoxon</strong> testini çalıştırın. Test değeri 30, alternatif iki yönlü. Dersin SPSS sütunu süreklilik düzeltmesiz normal yaklaşımı, R sütunu bu örnekte kesin hesabı kullanıyor.</p>
     <p><strong>R kodu</strong> sekmesini açın. Aşağıdaki satırları yapıştırıp birlikte seçin ve <strong>Ctrl+Enter</strong> tuşlarına basın. Düzenleyicide yalnızca bu kod varsa <strong>Çalıştır</strong> düğmesini de kullanabilirsiniz.</p>
     <pre><code>gun &lt;- c(10, 65, 27, 34, 66, 40, 36, 200)
 median(gun)
@@ -79,7 +79,7 @@ wilcox.test(gun, mu = 30, exact = TRUE)</code></pre>
   <section>
     <h2><span>9–15 dk</span> Teslimi deneyin</h2>
     <ol>
-      <li>Çıktı stilini APA olarak seçin. <strong>Dosya → Çıktıyı dışa aktar → Word (.docx)</strong> yoluyla raporu indirin. Menüden üretilen tabloyu ve başlıklarını kontrol edin.</li>
+      <li>Görünüm ayarlarından çıktı stilini APA olarak seçin. Menü çubuğu kapalıysa Menüler düğmesiyle açın. <strong>Dosya → Çıktıyı dışa aktar → Word (.docx)</strong> yoluyla raporu indirin. Menüden üretilen tabloyu ve başlıklarını kontrol edin.</li>
       <li><strong>Dosya → Kaydet (.rders)</strong> ile projeyi indirin. İndirilen dosyayı yeniden açarak veriyi, çıktı tablosunu ve düzenleyicideki kodu kontrol edin. Tek başına konsol çıktısını saklamak istiyorsanız rapora ayrıca ekleyin.</li>
       <li>Öğrenciden iki cümle isteyin. Hangi hesaplama seçeneğini kullandı? Bulgusundan hangi sonuca varabilir?</li>
     </ol>

@@ -10,7 +10,7 @@ Karşılama ekranında **İST377 · Uygulama 1** paketini açın. **Örnek 1** i
 
 ## Sonraki 6 dakika · Aynı hesabı iki yoldan yapın
 
-İkinci adımdaki tek örneklem Wilcoxon testini çalıştırın. Test değeri 30, alternatif iki yönlü. Dersin SPSS sütunu süreklilik düzeltmesiz normal yaklaşımı, R sütunu bu örnekte kesin hesabı kullanıyor.
+Aynı örnekteki tek örneklem Wilcoxon testini çalıştırın. Test değeri 30, alternatif iki yönlü. Dersin SPSS sütunu süreklilik düzeltmesiz normal yaklaşımı, R sütunu bu örnekte kesin hesabı kullanıyor.
 
 **R kodu** sekmesini açın. Aşağıdaki satırları yapıştırıp birlikte seçin ve **Ctrl+Enter** tuşlarına basın. Düzenleyicide yalnızca bu kod varsa **Çalıştır** düğmesini de kullanabilirsiniz.
 
@@ -29,7 +29,7 @@ wilcox.test(gun, mu = 30, exact = TRUE)
 
 ## Son 6 dakika · Teslimi deneyin
 
-1. Çıktı stilini APA olarak seçin. **Dosya → Çıktıyı dışa aktar → Word (.docx)** yoluyla raporu indirin. Menüden üretilen tabloyu ve başlıklarını kontrol edin.
+1. Görünüm ayarlarından çıktı stilini APA olarak seçin. Menü çubuğu kapalıysa Menüler düğmesiyle açın. **Dosya → Çıktıyı dışa aktar → Word (.docx)** yoluyla raporu indirin. Menüden üretilen tabloyu ve başlıklarını kontrol edin.
 2. **Dosya → Kaydet (.rders)** ile projeyi indirin. İndirilen dosyayı yeniden açarak veriyi, çıktı tablosunu ve düzenleyicideki kodu kontrol edin. Tek başına konsol çıktısını saklamak istiyorsanız rapora ayrıca ekleyin.
 3. Öğrenciden iki cümle isteyin. Hangi hesaplama seçeneğini kullandı? Bulgusundan hangi sonuca varabilir?
 
