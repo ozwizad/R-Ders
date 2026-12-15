@@ -1,6 +1,6 @@
 # Yerel R kütüphanesi
 
-**Kodu göster → Kütüphane** yolunu izleyin. Telefonda **R kodu** sekmesini açın. Yerleşik `standart-hata.R` örneğini inceleyip **Bu kodu çalıştır** düğmesine basın. Düzenleyiciye aşağıdaki satırı yazın ve Ctrl+Enter ile çalıştırın.
+**R kodu → Kütüphane** yolunu izleyin. Yerleşik `standart-hata.R` örneğini inceleyip **Bu kodu çalıştır** düğmesine basın. Düzenleyiciye aşağıdaki satırı yazın ve Ctrl+Enter ile çalıştırın.
 
 ```r
 standart_hata(c(2, 4, 6, NA))

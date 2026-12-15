@@ -37,7 +37,7 @@ def run_analyses(pw, only=None):
                 s.page.get_by_role('button', name='Temizle').click()
             dlg = s.open_analysis(aid)
             s.assign(dlg, aid, spec['slots'])
-            s.set_options(dlg, aid, enum=spec.get('enum'), skip=spec.get('skip', ()), exclude=spec.get('exclude'))
+            s.set_options(dlg, aid, enum=spec.get('enum'), skip=spec.get('skip', ()), exclude=spec.get('exclude'), text=spec.get('text'))
             n = s.outputs().count()
             s.ok(dlg)
             s.wait_new_output(n)

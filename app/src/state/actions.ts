@@ -73,7 +73,9 @@ export function commit(ds: Dataset) {
   scheduleSync();
 }
 export function replaceDataset(ds: Dataset | null, opts?: { keepOutputs?: boolean }) {
-  setState((s) => ({ dataset: ds, undo: [], redo: [], dirty: false, sel: null, dataTab: 'data', lessonDs: null, outputs: opts?.keepOutputs ? s.outputs : [] }));
+  setState((s) => ({ dataset: ds, undo: [], redo: [], dirty: false, sel: null, dataTab: 'data', lessonDs: null,
+    ...(opts?.keepOutputs ? {} : { lesson: null, lessonItem: null, lessonDone: {} }),
+    outputs: opts?.keepOutputs ? s.outputs : [] }));
   synced = null;
   if (ds) scheduleSync();
 }
@@ -116,7 +118,6 @@ export async function openFile(file: File) {
       const { dataset } = res;
       const multi = !!res.sheets && res.sheets.length > 1;
       const warnings = multi ? res.warnings.filter((w) => !w.includes('çalışma kitabında')) : res.warnings;
-      setState({ lesson: null, lessonItem: null, lessonDone: {} });
       replaceDataset({ ...dataset, sourceFile: file.name });
       toast(`"${file.name}" açıldı: ${dataset.rows.length} gözlem, ${dataset.variables.length} değişken.`, 'ok');
       warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 8000));
@@ -291,9 +292,8 @@ function newItem(partial: Omit<OutputItem, 'id' | 'createdAt'>): OutputItem {
 }
 function pushOutput(item: OutputItem) {
   setState((s) => {
-    // İlk çıktıda (kullanıcı panel boyutunu hiç değiştirmediyse) çıktıya daha çok yer aç: geniş tablolar 1366 px'te sığsın.
-    const first = s.outputs.length === 0 && !localStorage.getItem('rders-sizes') && s.sizes.left > 26;
-    return { outputs: [...s.outputs, item], selectedOutput: item.id, ...(first ? { sizes: { ...s.sizes, left: 24 } } : {}) };
+    const showAll = s.dataTab === 'lesson' && (item.lessonStep === undefined || item.lessonItemId !== s.lessonItem);
+    return { outputs: [...s.outputs, item], selectedOutput: item.id, ...(showAll ? { dataTab: 'out' as const } : {}) };
   });
 }
 const errResult = (analysis: string, title: string, e: RError): AnalysisResult => ({ analysis, title, blocks: [], error: e });
@@ -304,9 +304,10 @@ export function previewCode(id: string, opts: AnalysisOptions): string {
   try { return wrapRunCode(generateRunCode(id, opts, ds), ds); } catch (e) { return `# Kod önizlemesi üretilemedi: ${errMsg(e)}`; }
 }
 
-export async function runAnalysis(id: string, opts: AnalysisOptions) {
+export async function runAnalysis(id: string, opts: AnalysisOptions, lessonStep?: number) {
   const s = getState();
   if (!s.dataset) return;
+  const lessonItemId = s.lesson ? s.lessonItem ?? undefined : undefined;
   const title = catalog.analyses[id]?.title ?? id;
   const my = ++runToken;
   setState({ busy: { label: `${title} çalışıyor…` } });
@@ -320,11 +321,11 @@ export async function runAnalysis(id: string, opts: AnalysisOptions) {
       const ds = getState().dataset;
       if (ds) { const out = guarded(() => dataApi.applySaved(ds, result.saved!)); if (out) commit(out); }
     }
-    pushOutput(newItem({ analysisId: id, title: result.error ? title : (result.title || title), opts, callCode, result }));
-    if (!result.error) markLessonDone(id);
+    pushOutput(newItem({ lessonItemId, lessonStep, analysisId: id, title: result.error ? title : (result.title || title), opts, callCode, result }));
+    if (!result.error && s.lesson === getState().lesson && lessonItemId === getState().lessonItem) markLessonDone(id);
   } catch (e) {
     if (my !== runToken) return;
-    pushOutput(newItem({ analysisId: id, title, opts, callCode, result: errResult(id, title, { code: 'ENGINE', message: errMsg(e), trMessage: 'Motor bir hata verdi.', fix: 'Sayfayı yenileyip tekrar deneyin.' }) }));
+    pushOutput(newItem({ lessonItemId, lessonStep, analysisId: id, title, opts, callCode, result: errResult(id, title, { code: 'ENGINE', message: errMsg(e), trMessage: 'Motor bir hata verdi.', fix: 'Sayfayı yenileyip tekrar deneyin.' }) }));
   } finally { if (my === runToken) setState({ busy: null }); }
 }
 
@@ -368,8 +369,7 @@ export async function cancelRun() {
 }
 
 export function pasteCode(code: string) {
-  setState((s) => ({ editorCode: s.editorCode.trim() ? `${s.editorCode.replace(/\s+$/, '')}\n\n${code}\n` : `${code}\n`, showCode: true }));
-  lsSet('rders-showcode', true);
+  setState((s) => ({ editorCode: s.editorCode.trim() ? `${s.editorCode.replace(/\s+$/, '')}\n\n${code}\n` : `${code}\n`, dataTab: 'code' }));
 }
 
 // ---------- Çıktı ----------
@@ -442,7 +442,7 @@ export function applyTheme() {
   document.documentElement.dataset.font = getState().font;
   try { localStorage.setItem('rders-theme', isDarkNow() ? 'dark' : 'light'); } catch { /* */ }
 }
-export function setShowCode(v: boolean) { setState({ showCode: v }); lsSet('rders-showcode', v); }
+
 export function setShowLabels(v: boolean) { setState({ showLabels: v }); lsSet('rders-labels', v); }
 export function setSizes(sz: { left: number; mid: number }) { setState({ sizes: sz }); lsSet('rders-sizes', sz); }
 export function saveMemory(id: string, m: { slots: Record<string, string[]>; opts: AnalysisOptions }) {
@@ -455,11 +455,13 @@ const errText = errMsg;
 /** Paketi açar: ilk veri kümesini yükler, Ders sekmesini seçer. */
 export function openLesson(pack: LessonPack, warnings: string[], fileName?: string) {
   const firstKey = pack.items.find((i) => i.dataset)?.dataset ?? Object.keys(pack.datasets)[0];
-  setState({ lesson: { pack, warnings, fileName }, lessonItem: null, lessonDone: loadProgress(pack.title, pack.items.map((i) => i.id)) });
   if (firstKey) replaceDataset(pack.datasets[firstKey]);
   else if (!getState().dataset) newDataset();
-  setState({ dataTab: 'lesson', lessonDs: firstKey ?? null });
-  toast(`Ders paketi açıldı: ${pack.title}`, 'ok');
+  setState({
+    lesson: { pack, warnings, fileName }, lessonItem: pack.items[0]?.id ?? null,
+    outputs: [], lessonDone: loadProgress(pack.title, pack.items.map((i) => i.id)),
+    dataTab: 'lesson', lessonDs: firstKey ?? null,
+  });
   warnings.slice(0, 3).forEach((w) => toast(w, 'warn', 9000));
   if (warnings.length > 3) toast(`Ayrıca ${warnings.length - 3} uyarı daha var (Ders sekmesinde).`, 'warn', 9000);
 }
@@ -476,7 +478,7 @@ export function closeLesson() { setState({ lesson: null, lessonItem: null, lesso
 /** Soruyu açar (null: listeye dön). Veri değiştirilmişse yükleme öncesi onay sorar; vazgeçilirse soru açılmaz. */
 export function selectLessonItem(id: string | null): boolean {
   const { lesson, lessonDs, dirty } = getState();
-  if (!lesson) return false;
+  if (!lesson || getState().busy) return false;
   if (id === null) { setState({ lessonItem: null }); return true; }
   const item = lesson.pack.items.find((i) => i.id === id);
   if (!item) return false;
@@ -494,6 +496,14 @@ export function markLessonDone(analysisId: string) {
   if (!lesson || !lessonItem) return;
   const item = lesson.pack.items.find((i) => i.id === lessonItem);
   if (item && itemAnalyses(item).has(analysisId)) {
+    const outputs = getState().outputs.filter((o) => o.lessonItemId === lessonItem && !o.result.error);
+    const complete = item.steps.every(({ action }, index) => {
+      if (!action) return true;
+      const unique = item.steps.filter((st) => st.action?.analysis === action.analysis).length === 1;
+      return outputs.some((o) => o.analysisId === action.analysis &&
+        (o.lessonStep === index || (unique && o.lessonStep === undefined)));
+    });
+    if (!complete) return;
     setState((s) => ({ lessonDone: { ...s.lessonDone, [lessonItem]: true } }));
     saveProgress(lesson.pack.title, getState().lessonDone);
   }
@@ -509,7 +519,9 @@ export function resetLessonProgress() {
   toast('İlerleme sıfırlandı.', 'info');
 }
 
-export function lessonAction(analysis: string, opts: AnalysisOptions) { openDialog({ kind: 'analysis', id: analysis, init: opts }); }
+export function lessonAction(analysis: string, opts: AnalysisOptions, step: number) {
+  openDialog({ kind: 'analysis', id: analysis, init: opts, step });
+}
 
 export function lessonItemById(id: string | null): LessonItem | undefined {
   return id ? getState().lesson?.pack.items.find((i) => i.id === id) : undefined;

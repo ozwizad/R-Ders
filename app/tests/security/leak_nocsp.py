@@ -82,7 +82,7 @@ def scenario(pw, mode):
     # başlıksız barındırmada işçi yanıtında CSP olmadığını doğrula (senaryonun gerçekten başlıksız olduğunu kanıtla)
     csp = p.evaluate(f"fetch('/webr/webr-worker.js', {{method:'HEAD'}}).then(r => r.headers.get('content-security-policy'))")
     if csp: problems.append(f'{mode}: sunucu CSP başlığı göndermemeliydi: {csp}')
-    p.get_by_role('button', name=re.compile('Kodu göster')).click(); p.locator('.cm-content').wait_for()
+    p.get_by_role('button', name='R kodu', exact=True).click(); p.locator('.cm-content').wait_for()
     for round_ in (1, 2):
         run_code(p, snippet(lport), r'SONUC:')
         time.sleep(3)

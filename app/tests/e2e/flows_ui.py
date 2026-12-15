@@ -1,4 +1,4 @@
-"""2026-12-11: A+C arayüzü (arama kutusu, sol şerit, menü gizleme, sonuç kartı, telefon ayarları)."""
+"""R-Ders 2.0 (arama kutusu, tam genişlikte veri, menü gizleme, sonuç kartı, telefon ayarları)."""
 import re, time
 from lib import *
 from flows import flow
@@ -29,14 +29,24 @@ def f_ui_arama_kutusu_analizi_acar(pw):
 
 
 @flow
-def f_ui_menuleri_gizle_ve_serit(pw):
-    """'Menüler' düğmesi menü çubuğunu gizler/gösterir (tercih kalıcı); sol şerit Değişkenler sekmesini açar."""
+def f_ui_menuleri_gizle_ve_veri(pw):
+    """'Menüler' düğmesi menü çubuğunu gizler/gösterir (tercih kalıcı); veri paneli ilk analizden önce çalışma alanını doldurur."""
     s = Session(pw).goto().sample(); pr = []
     p = s.page
     if not p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('menü çubuğu varsayılan görünür olmalı')
+    if p.locator('.panel-data').bounding_box()['width'] < p.locator('main').bounding_box()['width'] - 2:
+        pr.append('ilk sonuçtan önce veri alanı dar')
+    p.get_by_role('tab', name='Değişken Görünümü').click()
+    expect(p.locator('.panel-data table input').first).to_be_visible()
     p.get_by_role('button', name='Menüleri gizle').click(); time.sleep(0.2)
     if p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('menü gizlenmedi')
-    p.reload(); time.sleep(1.5)
+    p.get_by_label('Görünüm ayarları').click()
+    p.get_by_label('Yazı boyutu').select_option('large')
+    p.get_by_label('Çıktı stili').select_option('apa')
+    p.reload()
+    p.get_by_label('Görünüm ayarları').click()
+    expect(p.get_by_label('Yazı boyutu')).to_have_value('large')
+    expect(p.get_by_label('Çıktı stili')).to_have_value('apa')
     if p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('gizleme tercihi kalıcı değil')
     p.get_by_role('button', name='Menüleri göster').click(); time.sleep(0.2)
     if not p.get_by_role('menuitem', name='Analiz', exact=True).count(): pr.append('menü gösterilmedi')
@@ -122,3 +132,42 @@ def f_ui_veri_tablosu_tek_tab_duragi(pw):
     if n: pr.append(f'{n} sütun başlığı Tab durağı')
     s.errors and pr.append(str(s.errors)[:300]); s.close()
     return pr
+
+
+@flow
+def f_ui_ders_adimlari_ve_r_kodu(pw):
+    """İki analizli örnekte ilerlemeyi, değişken eklemeyi ve soru yalıtımını denetle."""
+    from playwright.sync_api import expect
+    problems = []
+    for width, height in [(1280, 720), (390, 844)]:
+        s = Session(pw, width=width, height=height).goto()
+        p = s.page
+        try:
+            p.locator('[data-lesson-pack="ist377-uygulama-1.rders"]').first.click()
+            done = p.locator('[aria-current=step] [aria-label="Tamamlandı"]')
+            for i in (1, 2):
+                p.get_by_role('button', name='Analizi başlat').first.click()
+                p.get_by_role('dialog').get_by_role('button', name='Tamam').click()
+                expect(p.locator('[data-step-done=true]')).to_have_count(i, timeout=90000)
+                expect(done).to_have_count(i - 1)
+                p.locator('summary').filter(has_text='Analiz sonucu').last.click()
+            p.get_by_role('button', name='R kodu', exact=True).click()
+            editor = p.locator('.cm-content').first
+            editor.click()
+            p.get_by_role('button', name='Değişkenler (1)').click()
+            p.get_by_role('searchbox', name='Değişken ara').fill('gun')
+            p.get_by_title('gun değişkenini koda ekle').click()
+            expect(editor).to_contain_text('veri[["gun"]]')
+            if width > 1000:
+                p.get_by_role('button', name='Çıktıyı gizle', exact=True).click()
+                p.get_by_role('button', name='Yan yana göster').click()
+            p.get_by_role('button', name='Ders', exact=True).click()
+            expect(p.locator('.output-item')).to_have_count(2)
+            p.get_by_role('button', name='Sonraki').first.click()
+            expect(p.locator('.output-item')).to_have_count(0)
+            p.get_by_role('button', name='Önceki').first.click()
+            expect(p.locator('.output-item')).to_have_count(2)
+            problems.extend(s.errors)
+        finally:
+            s.close()
+    return problems

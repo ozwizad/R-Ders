@@ -170,6 +170,8 @@ export type AnalysisOptions = Record<string, string[] | string | number | boolea
 
 // ---------- Çıktı penceresi ve proje dosyası ----------
 export interface OutputItem {
+  lessonItemId?: string;
+  lessonStep?: number;
   id: string;
   analysisId: string;            // katalog id'si veya 'console'
   title: string;
@@ -221,7 +223,7 @@ export interface LessonStep {
     analysis: string;
     /** slot id -> değişken adları, option id -> değer (AnalysisDialog'un kullandığı nesne) */
     opts: AnalysisOptions;
-    /** düğme metni, varsayılan "Diyaloğu aç" */
+    /** düğme metni, varsayılan "Analizi başlat" */
     label?: string;
   };
 }

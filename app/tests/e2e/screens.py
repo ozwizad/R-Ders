@@ -45,8 +45,8 @@ with sync_playwright() as pw:
     run(s, 'graph_scatter', {'x': ['ders_calisma_saati'], 'y': ['final_notu'], 'group': ['cinsiyet']}, opts=True); shot(s, '09-grafik-sacilim.png')
     p.get_by_role('button', name='Temizle').click()
     run(s, 'linreg', {'dv': ['final_notu'], 'ivs': ['ders_calisma_saati', 'devamsizlik', 'onceki_not', 'cinsiyet']}, opts=False); shot(s, '10-regresyon-cikti.png')
-    p.get_by_role('button', name='Kodu göster').click(); shot(s, '11-kod-paneli.png')
-    p.get_by_role('button', name='Kodu gizle').click()
+    p.get_by_role('button', name='R kodu', exact=True).click(); shot(s, '11-kod-paneli.png')
+    p.get_by_role('button', name='Analiz', exact=True).click()
     p.get_by_role('button', name='Temizle').click()
     dlg = s.open_analysis('ttest_one'); s.assign(dlg, 'ttest_one', {'vars': ['cinsiyet']}); s.ok(dlg); s.wait_new_output(0); time.sleep(0.6); shot(s, '12-hata-karti.png')
     p.get_by_role('button', name='Temizle').click()
@@ -57,6 +57,7 @@ with sync_playwright() as pw:
     # koyu tema + büyük yazı
     run(s, 'correlation', {'vars': ['ders_calisma_saati', 'devamsizlik', 'onceki_not', 'final_notu']}, opts=False)
     p.get_by_role('button', name='Koyu temaya geç').click(); time.sleep(0.5); shot(s, '15-koyu-tema-cikti.png')
+    p.get_by_label('Görünüm ayarları').click()
     p.get_by_label('Yazı boyutu').select_option('large'); shot(s, '16-koyu-buyuk-yazi.png')
     p.get_by_label('Yazı boyutu').select_option('medium'); p.get_by_role('button', name='Açık temaya geç').click()
     s.errors and print('KONSOL HATALARI', s.errors)

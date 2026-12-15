@@ -113,7 +113,7 @@ class Session:
                 break
             t.first.click()
 
-    def set_options(self, dlg, aid, enum=None, skip=(), exclude=None):
+    def set_options(self, dlg, aid, enum=None, skip=(), exclude=None, text=None):
         exclude = exclude or {}
         enum = enum or {}
         self.expand_all(dlg)
@@ -123,6 +123,8 @@ class Session:
             t = o['type']
             if t == 'bool':
                 dlg.get_by_role('checkbox', name=o['label'], exact=True).set_checked(True)
+            elif t == 'text' and text and o['id'] in text:
+                dlg.get_by_label(o['label'], exact=True).fill(text[o['id']])
             elif t == 'multi':
                 for v, l in o['choices']:
                     if v not in exclude.get(o['id'], ()):

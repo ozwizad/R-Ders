@@ -5,7 +5,7 @@ import type { AnalysisOptions, Dataset, EngineStatus, LessonPack, OutputItem } f
 /** cell: (row, col) = etkin hücre (bağ noktası); endRow/endCol varsa dikdörtgen seçimin karşı köşesi. */
 export type Sel = { kind: 'cell'; row: number; col: number; endRow?: number; endCol?: number } | { kind: 'row'; row: number } | { kind: 'col'; col: number } | null;
 export type DialogState =
-  | { kind: 'analysis'; id: string; init?: AnalysisOptions }
+  | { kind: 'analysis'; id: string; init?: AnalysisOptions; step?: number }
   | { kind: 'chartbuilder' }
   | { kind: 'lessonlist' } | { kind: 'lessoneditor' } | { kind: 'lessonprint' }
   | { kind: 'compute' } | { kind: 'recode'; same: boolean } | { kind: 'filter' } | { kind: 'sort' } | { kind: 'random' }
@@ -32,9 +32,8 @@ export interface State {
   engineStatus: EngineStatus;
   busy: { label: string } | null;
   loadingFile: boolean;
-  showCode: boolean;
   showLabels: boolean;
-  dataTab: 'data' | 'vars' | 'lesson';
+  dataTab: 'data' | 'vars' | 'lesson' | 'code' | 'out';
   lesson: { pack: LessonPack; warnings: string[]; fileName?: string } | null;
   /** Ders panelinde açık soru (null = soru listesi) */
   lessonItem: string | null;
@@ -66,7 +65,6 @@ const initial: State = {
   consoleOut: null,
   engineStatus: { state: 'idle' },
   busy: null, loadingFile: false,
-  showCode: ls('rders-showcode', false),
   showLabels: ls('rders-labels', false),
   dataTab: 'data', sel: null,
   lesson: null, lessonItem: null, lessonDone: {}, lessonDs: null,
@@ -76,7 +74,7 @@ const initial: State = {
   savedAt: null,
   toasts: [],
   memory: ls('rders-memory', {}),
-  sizes: ls('rders-sizes', { left: 34, mid: 26 }),
+  sizes: ls('rders-sizes', { left: 42, mid: 46 }),
   dialog: null,
   selectedOutput: null,
 };

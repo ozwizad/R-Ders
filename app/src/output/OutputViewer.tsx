@@ -148,6 +148,16 @@ function CodeBlock({ title, code }: { title: string; code: string }) {
   );
 }
 
+export function LessonResult({ item }: { item: OutputItem }) {
+  const outputs = useStore((s) => s.outputs);
+  const { nums, tip } = useMemo(() => buildTree(outputs), [outputs]);
+  return (
+    <ErrorBoundary label="Adım sonucu gösterilemedi.">
+      <ItemView it={item} index={outputs.indexOf(item)} nums={nums} tip={tip} />
+    </ErrorBoundary>
+  );
+}
+
 export function OutputViewer() {
   return <ErrorBoundary label="Çıktı paneli gösterilemedi."><OutputViewerInner /></ErrorBoundary>;
 }

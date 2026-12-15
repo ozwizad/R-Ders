@@ -4,7 +4,7 @@
 
 ## İlk 3 dakika · Veriyi inceleyin
 
-Karşılama ekranında **İST377 · Uygulama 1** paketini açın. **Örnek 1** içinde sekiz iyileşme süresi bulunuyor. İlk adımdaki **Diyaloğu aç** düğmesiyle Keşfet analizini çalıştırın. Kutu grafiğinde 200 günlük gözlemi bulun. Shapiro–Wilk testinde yaklaşık *p* = 0,003 görmelisiniz.
+Karşılama ekranında **İST377 · Uygulama 1** paketini açın. **Örnek 1** içinde sekiz iyileşme süresi bulunuyor. İlk adımdaki **Analizi başlat** düğmesine basıp seçili değişkeni kontrol edin. Tamam ile Keşfet analizini çalıştırın. Kutu grafiğinde 200 günlük gözlemi bulun. Shapiro–Wilk testinde yaklaşık *p* = 0,003 görmelisiniz.
 
 Öğrencilere sorun. Bu gözlem ortalamayı ve ortancayı nasıl etkiler? Farkların simetrik olduğunu varsaymak makul mü?
 
@@ -12,7 +12,7 @@ Karşılama ekranında **İST377 · Uygulama 1** paketini açın. **Örnek 1** i
 
 İkinci adımdaki tek örneklem Wilcoxon testini çalıştırın. Test değeri 30, alternatif iki yönlü. Dersin SPSS sütunu süreklilik düzeltmesiz normal yaklaşımı, R sütunu bu örnekte kesin hesabı kullanıyor.
 
-**Kodu göster** düğmesiyle düzenleyiciyi açın. Telefonda **R kodu** sekmesini kullanın. Aşağıdaki satırları yapıştırıp birlikte seçin ve **Ctrl+Enter** tuşlarına basın. Düzenleyicide yalnızca bu kod varsa **Çalıştır** düğmesini de kullanabilirsiniz.
+**R kodu** sekmesini açın. Aşağıdaki satırları yapıştırıp birlikte seçin ve **Ctrl+Enter** tuşlarına basın. Düzenleyicide yalnızca bu kod varsa **Çalıştır** düğmesini de kullanabilirsiniz.
 
 ```r
 gun <- c(10, 65, 27, 34, 66, 40, 36, 200)

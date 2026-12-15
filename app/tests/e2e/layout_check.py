@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Yerleşim denetimi (R gerekmez): 31 diyalog + ana ekran, 1366x768 ve 1920x1080, açık/koyu, 3 yazı boyutu.
+"""Yerleşim denetimi (R gerekmez): katalog diyalogları + ana ekran, 1366x768 ve 1920x1080, açık/koyu, 3 yazı boyutu.
 Sayfa yatay taşması, diyalogun görünüm alanına sığması, Tamam düğmesinin görünür olması denetlenir."""
 import sys, itertools, time
 from pathlib import Path

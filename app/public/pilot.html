@@ -54,13 +54,13 @@
   </header>
   <section>
     <h2><span>0–3 dk</span> Veriyi inceleyin</h2>
-    <p>Karşılama ekranında <strong>İST377 · Uygulama 1</strong> paketini açın. <strong>Örnek 1</strong> içinde sekiz iyileşme süresi bulunuyor. İlk adımdaki <strong>Diyaloğu aç</strong> düğmesiyle Keşfet analizini çalıştırın. Kutu grafiğinde 200 günlük gözlemi bulun. Shapiro–Wilk testinde yaklaşık <i>p</i> = 0,003 görmelisiniz.</p>
+    <p>Karşılama ekranında <strong>İST377 · Uygulama 1</strong> paketini açın. <strong>Örnek 1</strong> içinde sekiz iyileşme süresi bulunuyor. İlk adımdaki <strong>Analizi başlat</strong> düğmesine basıp seçili değişkeni kontrol edin. Tamam ile Keşfet analizini çalıştırın. Kutu grafiğinde 200 günlük gözlemi bulun. Shapiro–Wilk testinde yaklaşık <i>p</i> = 0,003 görmelisiniz.</p>
     <p class="question">Bu gözlem ortalamayı ve ortancayı nasıl etkiler? Farkların simetrik olduğunu varsaymak makul mü?</p>
   </section>
   <section>
     <h2><span>3–9 dk</span> Aynı hesabı iki yoldan yapın</h2>
     <p>İkinci adımdaki <strong>tek örneklem Wilcoxon</strong> testini çalıştırın. Test değeri 30, alternatif iki yönlü. Dersin SPSS sütunu süreklilik düzeltmesiz normal yaklaşımı, R sütunu bu örnekte kesin hesabı kullanıyor.</p>
-    <p><strong>Kodu göster</strong> düğmesiyle düzenleyiciyi açın. Telefonda <strong>R kodu</strong> sekmesini kullanın. Aşağıdaki satırları yapıştırıp birlikte seçin ve <strong>Ctrl+Enter</strong> tuşlarına basın. Düzenleyicide yalnızca bu kod varsa <strong>Çalıştır</strong> düğmesini de kullanabilirsiniz.</p>
+    <p><strong>R kodu</strong> sekmesini açın. Aşağıdaki satırları yapıştırıp birlikte seçin ve <strong>Ctrl+Enter</strong> tuşlarına basın. Düzenleyicide yalnızca bu kod varsa <strong>Çalıştır</strong> düğmesini de kullanabilirsiniz.</p>
     <pre><code>gun &lt;- c(10, 65, 27, 34, 66, 40, 36, 200)
 median(gun)
 shapiro.test(gun)

@@ -19,7 +19,7 @@ def grid_info(s):
 
 def load_file(s, path):
     s.page.set_input_files('#rders-file-input', str(path))
-    s.page.wait_for_selector('.panel-data')
+    s.page.wait_for_selector('.panel-data, .lesson-workspace')
 
 
 def toast_text(s):
@@ -242,7 +242,7 @@ def f_dialog_drag_dblclick_arrow_keyboard(pw):
 def f_editor_run_and_cancel_infinite_loop(pw):
     s = Session(pw).goto().sample(); pr = []
     p = s.page
-    p.get_by_role('button', name=re.compile('Kodu göster')).click()
+    p.get_by_role('button', name='R kodu', exact=True).click()
     ed = p.locator('.cm-content'); ed.wait_for()
     ed.click(); p.keyboard.press('Control+a'); p.keyboard.type('x <- mean(veri$final_notu, na.rm = TRUE)\nprint(round(x, 2))')
     p.get_by_role('button', name='Çalıştır').click()
@@ -382,11 +382,12 @@ def f_ders_paketi(pw):
     s = Session(pw).goto(); pr = []
     p = s.page
     load_file(s, LESSON_FIXTURE)
-    p.get_by_role('tab', name='Ders', exact=True).wait_for()
-    if p.get_by_role('tab', name='Ders', exact=True).get_attribute('aria-selected') != 'true':
+    p.get_by_role('button', name='Ders', exact=True).wait_for()
+    if p.get_by_role('button', name='Ders', exact=True).get_attribute('aria-pressed') != 'true':
         pr.append('Ders sekmesi seçili açılmadı')
     s.wait_ready()
     p.get_by_role('heading', name='Örnek Ders · Uygulama 1').wait_for()
+    expect(p.locator('#lesson-item-title')).to_have_text('Soru 1 · Betimsel istatistikler')
     # soru listesi: bölüm başlıkları
     for w in ['Giriş', 'k Örneklem']:
         if p.get_by_role('heading', name=w).count() == 0:
@@ -394,11 +395,12 @@ def f_ders_paketi(pw):
     # klavye ile seçim: düğmeye odak + Enter
     p.locator('[data-lesson-item=soru_1]').focus(); p.keyboard.press('Enter')
     p.get_by_role('heading', name='Soru 1 · Betimsel istatistikler').wait_for()
+    p.get_by_role('button', name='Analiz', exact=True).click()
     p.get_by_role('tab', name='Veri Görünümü').click()
     g = grid_info(s)
     if g != {'cols': 2, 'rows': 12}:
         pr.append(f'ders verisi yüklenmedi: {g}')
-    p.get_by_role('tab', name='Ders', exact=True).click()
+    p.get_by_role('button', name='Ders', exact=True).click()
     # yorum, kod, kontrol
     if p.get_by_text('Ortalama yaklaşık 18,67.').count():
         pr.append('yorum baştan görünüyor')
@@ -406,10 +408,13 @@ def f_ders_paketi(pw):
     p.get_by_text('Ortalama yaklaşık 18,67.').wait_for()
     p.get_by_text('Hocanın R kodu').click()
     p.get_by_role('button', name='Editöre kopyala').click()
+    expect(p.locator('.cm-content')).to_contain_text('mean(d$puan)')
+    p.get_by_role('button', name='Ders', exact=True).click()
     p.get_by_text('Kontrol', exact=True).wait_for()
     # action düğmesi: diyalog önceden doldurulmuş
-    p.get_by_role('button', name=re.compile('Betimsel diyaloğunu aç')).click()
+    p.get_by_role('button', name='Analizi başlat', exact=True).click()
     dlg = p.get_by_role('dialog'); dlg.wait_for()
+    dlg.get_by_role('button', name='Ayarları düzenle').click()
     chips = dlg.locator('[role=listbox][aria-labelledby=slot-vars] [data-var]')
     if chips.count() != 1 or chips.first.get_attribute('data-var') != 'puan':
         pr.append('diyalog değişkenleri önceden doldurulmadı')
@@ -418,17 +423,23 @@ def f_ders_paketi(pw):
     s.wait_new_output(n)
     if s.outputs().count() != n + 1:
         pr.append('çıktı gelmedi')
-    p.get_by_role('tab', name='Ders', exact=True).click()
-    p.get_by_role('button', name='Sorular', exact=True).click()
+    step = p.locator('[data-step-done=true]')
+    expect(step.locator('section.output-item table').first).to_be_visible()
+    p.get_by_role('button', name='Çıktı (1)', exact=True).click()
+    expect(s.outputs()).to_have_count(1)
+    p.get_by_role('button', name='Ders', exact=True).click()
+    expect(step.get_by_role('button', name='Tekrar çalıştır')).to_be_visible()
     if p.locator('[data-lesson-item=soru_1] [aria-label="Tamamlandı"]').count() != 1:
         pr.append('tamamlandı işareti yok')
     # ikinci soru: çok değişkenli action
     p.locator('[data-lesson-item=soru_2]').click()
-    p.get_by_role('button', name=re.compile('Diyaloğu aç')).click()
+    p.get_by_role('button', name='Analizi başlat', exact=True).click()
     dlg = p.get_by_role('dialog'); dlg.wait_for()
+    dlg.get_by_role('button', name='Ayarları düzenle').click()
     if dlg.locator('[role=listbox][aria-labelledby=slot-group] [data-var=grup]').count() != 1:
         pr.append('gruplama değişkeni önceden doldurulmadı')
     p.keyboard.press('Escape')
+    p.get_by_role('button', name='Menüleri göster').click()
     # hoca düzenleyicisi
     s.menu('Dosya', 'Ders Paketini Düzenle…')
     ed = p.get_by_role('dialog'); ed.wait_for()
@@ -455,7 +466,7 @@ FIX = Path(__file__).resolve().parents[1] / 'fixtures'
 
 
 def _open_item(p, item):
-    p.get_by_role('tab', name='Ders', exact=True).click()
+    p.get_by_role('button', name='Ders', exact=True).click()
     p.locator(f'[data-lesson-item={item}]').click()
 
 
@@ -492,11 +503,11 @@ def f_ders_alistirma(pw):
     if '0,001' in p.locator('[aria-label=Kontrol]').inner_text():
         pr.append('check toleransı arayüzde görünüyor')
     # analizi çalıştır: çıktıdaki hücre ✓ / ✗
-    p.get_by_role('button', name=re.compile('Betimsel diyaloğunu aç')).click()
+    p.get_by_role('button', name='Analizi başlat', exact=True).click()
     dlg = p.get_by_role('dialog'); dlg.wait_for()
     n = s.outputs().count()
     s.ok(dlg); s.wait_new_output(n)
-    p.get_by_role('tab', name='Ders', exact=True).click()
+    p.get_by_role('button', name='Ders', exact=True).click()
     for _ in range(40):
         if chk(0).get_attribute('data-check-status') != 'pending':
             break
@@ -518,6 +529,7 @@ def f_ders_alistirma(pw):
     if p.locator('[data-lesson-item=soru_1] [aria-label="Tamamlandı"]').count() != 1:
         pr.append('tamamlanma işareti yenilemeden sonra kalıcı değil')
     # sıfırla
+    p.get_by_text('Ders bilgileri ve ayarlar').click()
     p.get_by_role('button', name='İlerlemeyi sıfırla').click()
     p.wait_for_selector('[data-lesson-item=soru_1] [aria-label="Henüz yapılmadı"]')
     p.reload(); load_file(s, ALISTIRMA_FIXTURE)
@@ -537,6 +549,8 @@ def f_ders_yazdir(pw):
     load_file(s, ALISTIRMA_FIXTURE)
     s.wait_ready()
     p.get_by_role('heading', name='Örnek Alıştırma · Uygulama 1').wait_for()
+
+    p.get_by_role('button', name='Menüleri göster').click()
 
     def sheet(mode_label):
         s.menu('Dosya', 'Ders Paketini Yazdır / PDF…')
@@ -584,9 +598,10 @@ def f_ders_editor_veri(pw):
     p.get_by_role('heading', name='Örnek Alıştırma · Uygulama 1').wait_for()
     # çıktı üret (hücre seçici için)
     p.locator('[data-lesson-item=soru_1]').click()
-    p.get_by_role('button', name=re.compile('Betimsel diyaloğunu aç')).click()
+    p.get_by_role('button', name='Analizi başlat', exact=True).click()
     dlg = p.get_by_role('dialog'); dlg.wait_for()
     n = s.outputs().count(); s.ok(dlg); s.wait_new_output(n)
+    p.get_by_role('button', name='Menüleri göster').click()
     s.menu('Dosya', 'Ders Paketini Düzenle…')
     ed = p.get_by_role('dialog'); ed.wait_for()
     ed.get_by_role('button', name='+ Soru ekle').click()

@@ -42,8 +42,10 @@ SPEC = {
     'manova': dict(slots={'dvs': ['final_notu', 'onceki_not'], 'factors': ['cinsiyet', 'bolum']}),
     'cancor': dict(slots={'set1': ['ders_calisma_saati', 'devamsizlik'], 'set2': ['onceki_not', 'final_notu']}),
     'qc_charts': dict(slots={'var': ['final_notu']}),
-    # km / cox / lifetable: örnek veride süre-durum çifti yok ve 'Olay değeri' metin seçeneği e2e'de ayarlanamıyor -> e2e'de ATLANDI;
-    # R testleri (r/tests/test_d.R) ve smoke-webr bunları kapsar.
+    # Yalnızca arayüz akışı için devamsızlığı süre, geçti etiketini olay olarak kullan.
+    'km': dict(slots={'time': ['devamsizlik'], 'status': ['gecti'], 'factor': ['bolum']}, text={'event': 'Geçti'}),
+    'cox': dict(slots={'time': ['devamsizlik'], 'status': ['gecti'], 'covariates': ['on_test']}, text={'event': 'Geçti'}),
+    'lifetable': dict(slots={'time': ['devamsizlik'], 'status': ['gecti']}, text={'event': 'Geçti'}),
     # Analiz-1 (Faz C): yeni analizler (sıralı yanıt için Değişken Görünümü'nde memnuniyet 'sıralı' ölçülüdür)
     'ordreg': dict(slots={'dv': ['memnuniyet'], 'ivs': ['ders_calisma_saati', 'cinsiyet']}),
     'curvefit': dict(slots={'dv': ['final_notu'], 'x': ['ders_calisma_saati']}),

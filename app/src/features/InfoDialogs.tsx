@@ -98,7 +98,7 @@ export function AboutDialog() {
       <div className="flex flex-col gap-2 text-sm">
         <p><b>R-Ders</b>, istatistik dersleri için Türkçe, SPSS tarzı bir öğretim aracıdır. Analizlerin R kodunu inceleyebilir, sonuçları SPSS veya APA biçiminde görüntüleyebilirsiniz.</p>
         <p>WebR hesaplamaları cihazınızda yapar. R panelindeki Kütüphane ile kendi .R dosyalarınızı inceleyip çalıştırabilirsiniz.</p>
-        <p className="text-muted">Sürüm 1.8.1 · 14 Aralık 2026 pilotu · Analiz kataloğu {catalog.version}</p>
+        <p className="text-muted">Sürüm 2.0 · Önizleme · Analiz kataloğu {catalog.version}</p>
       </div>
     </Modal>
   );

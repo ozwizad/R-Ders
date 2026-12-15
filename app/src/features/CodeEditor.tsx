@@ -36,7 +36,8 @@ const theme = EditorView.theme({
 });
 
 /** K3: CodeMirror 6 (R sözdizimi). Bu modül tembel yüklenir. */
-export default function CodeEditor({ value, onChange, onRun, isDark, readOnly }: {
+export default function CodeEditor({ value, onChange, onRun, isDark, readOnly, onReady }: {
+  onReady?: (editor: EditorView | null) => void;
   value: string; onChange?: (v: string) => void; onRun?: (selection?: string) => void; isDark: boolean; readOnly?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -65,7 +66,11 @@ export default function CodeEditor({ value, onChange, onRun, isDark, readOnly }:
       }),
     });
     view.current = v;
-    return () => v.destroy();
+    onReady?.(v);
+    return () => {
+      onReady?.(null);
+      v.destroy();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

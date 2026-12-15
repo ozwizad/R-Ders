@@ -63,7 +63,7 @@ export function focusSibling(e: React.KeyboardEvent, dir: 1 | -1) {
   items[Math.max(0, Math.min(items.length - 1, i + dir))]?.focus();
 }
 
-export function AnalysisDialog({ id, init }: { id: string; init?: AnalysisOptions }) {
+export function AnalysisDialog({ id, init, step }: { id: string; init?: AnalysisOptions; step?: number }) {
   const ds = useStore((s) => s.dataset)!;
   const a = catalog.analyses[id];
   const vars = useMemo(() => ds.variables.filter((v) => v.name !== FILTER_VAR), [ds.variables]);
@@ -86,6 +86,7 @@ export function AnalysisDialog({ id, init }: { id: string; init?: AnalysisOption
   const [srcSel, setSrcSel] = useState<string[]>([]);
   const [slotSel, setSlotSel] = useState<{ slot: string; names: string[] } | null>(null);
   const [search, setSearch] = useState('');
+  const [compact, setCompact] = useState(step !== undefined);
   const [showHelp, setShowHelp] = useState(false);
   const lastClick = useRef<string | null>(null);
 
@@ -135,7 +136,7 @@ export function AnalysisDialog({ id, init }: { id: string; init?: AnalysisOption
     e.dataTransfer.effectAllowed = 'move';
   };
 
-  const run = () => { saveMemory(id, { slots, opts }); closeDialog(); void runAnalysis(id, merged); };
+  const run = () => { saveMemory(id, { slots, opts }); closeDialog(); void runAnalysis(id, merged, step); };
   const paste = () => { saveMemory(id, { slots, opts }); pasteCode(code); closeDialog(); toast('Kod düzenleyiciye yapıştırıldı.', 'ok'); };
   const reset = () => { setSlots(Object.fromEntries(a.slots.map((s) => [s.id, []]))); setOpts(defaults(id)); setSrcSel([]); setSlotSel(null); };
 
@@ -155,6 +156,28 @@ export function AnalysisDialog({ id, init }: { id: string; init?: AnalysisOption
     setSlotSel(null);
   };
 
+  if (compact) return (
+    <Modal open onClose={closeDialog} title={a.title} width={540}
+      footer={<>
+        <Button variant="primary" disabled={problems.length > 0} onClick={run}>Tamam</Button>
+        <Button disabled={problems.length > 0} onClick={paste}>Kodu Yapıştır</Button>
+        <Button onClick={closeDialog}>İptal</Button>
+      </>}>
+      <div className="space-y-4">
+        <p>Ders için seçilen değişkenleri kontrol edin.</p>
+        <dl className="rounded-lg bg-panel2 px-4 py-2">
+          {a.slots.filter((s) => slots[s.id]?.length).map((s) => (
+            <div key={s.id} className="py-2">
+              <dt className="text-sm text-muted">{s.label}</dt>
+              <dd className="break-words font-medium">{slots[s.id].join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+        {problems.length > 0 && <p role="alert" className="text-warn">{problems[0]}</p>}
+        <Button onClick={() => setCompact(false)}>Ayarları düzenle</Button>
+      </div>
+    </Modal>
+  );
   return (
     <Modal open onClose={closeDialog} title={a.title} width={1080} tall
       footer={<>
